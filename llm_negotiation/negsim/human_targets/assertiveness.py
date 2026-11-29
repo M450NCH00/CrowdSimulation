@@ -12,6 +12,10 @@ Reads finished runs only; no model is called. Three parts:
   one person holds their ground and both runs' plans resolve, whether the assertive person passed first,
   RF-55 against RF-57, by McNemar's exact test (the discordant pairs, a two-sided sign test).
 * **Resolved** in ``plan_only``, paired the same way over all design sessions.
+
+Added after the run (2026-11-29, my choice, not planned): few sessions have one person passing first in
+*both* runs (most resolved passes are ``together``), so the paired test has little to work with. The
+unpaired counts are also tested, by Fisher's exact test, with each run's share of passes made together.
 """
 
 from __future__ import annotations
@@ -24,6 +28,7 @@ from typing import Any, Mapping, Optional, Sequence
 
 from . import recent as N
 from . import report as R
+from ..probe.report import fisher_two_sided
 from .judge import sign_test
 from .targets import TargetFile
 
@@ -68,6 +73,12 @@ def compare(runs: Path) -> dict[str, Any]:
         "assertive_first_each": {
             name: {"first": sum(v is True for v in vals), "second": sum(v is False for v in vals)}
             for name, vals in ((BEFORE[0], [a for a, _ in first]), (AFTER[0], [b for _, b in first]))},
+        "assertive_first_unpaired_fisher_p": round(fisher_two_sided(
+            *(n for vals in ([a for a, _ in first], [b for _, b in first]) for n in (sum(v is True for v in vals), sum(v is False for v in vals)))), 6),
+        "passes_with_one_assertive": {
+            name: {"one_first": sum(r[s]["who_passed_first_plan_only"].isdigit() for s in one_assertive if r[s]["resolved_plan_only"] == "True"),
+                   "together": sum(r[s]["who_passed_first_plan_only"] == "together" for s in one_assertive if r[s]["resolved_plan_only"] == "True")}
+            for name, r in ((BEFORE[0], before), (AFTER[0], after))},
         "assertive_first_paired": mcnemar([(a, b) for a, b in first if a is not None and b is not None]),
         "resolved_paired": mcnemar([(before[s]["resolved_plan_only"] == "True", after[s]["resolved_plan_only"] == "True") for s in both]),
         "resolved_with_one_assertive_paired": mcnemar([(before[s]["resolved_plan_only"] == "True", after[s]["resolved_plan_only"] == "True")
@@ -76,7 +87,7 @@ def compare(runs: Path) -> dict[str, Any]:
 
 
 def markdown(file: TargetFile, summary: Mapping[str, Any]) -> str:
-    c, names = summary["compare"], summary["targets"]["subjects"]
+    c, names = summary["compare"], list(summary["targets"]["subjects"])
     a, f, r, r1 = c["assertive_first_each"], c["assertive_first_paired"], c["resolved_paired"], c["resolved_with_one_assertive_paired"]
     p = lambda m: "–" if m["p"] is None else f"{m['p']:.3g}"
     lines = [f"# Who passes first, by assertiveness: RF-55 against RF-57 (issue #161)", "",
@@ -88,6 +99,9 @@ def markdown(file: TargetFile, summary: Mapping[str, Any]) -> str:
              "| Run | Assertive first | Assertive second |", "| --- | --- | --- |",
              f"| {BEFORE[2]} | {a[BEFORE[0]]['first']} | {a[BEFORE[0]]['second']} |",
              f"| {AFTER[2]} | {a[AFTER[0]]['first']} | {a[AFTER[0]]['second']} |", "",
+             f"Unpaired, Fisher exact (added after the run): p {c['assertive_first_unpaired_fisher_p']:.3g}. Resolved passes in these "
+             "sessions with one person first / together: " + "; ".join(
+                 f"{n} {v['one_first']} / {v['together']}" for n, v in c["passes_with_one_assertive"].items()) + ".", "",
              f"Paired (resolved in both, one passed first in both): n {f['n']}; assertive first {f['before']} before, {f['after']} after;",
              f"first only before {f['only_before']}, only after {f['only_after']}; McNemar exact p {p(f)}.", "",
              "## Resolved by the plans (paired)", "",

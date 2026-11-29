@@ -74,6 +74,21 @@ difference, waits for run 1's result), and **"trait words only"**: "You are conf
 - Outcomes against RF-55's same 24 (too few to read): resolved 22 against 16.
 - Decision [mine, within the approved plan]: nothing to fix; the remaining 248 started at 04:41 UTC.
 
+### 2026-11-29 06:18 UTC — the run (248 sessions, paid, off-peak) and the analysis
+- `--client deepseek --confirm`, 04:41 to 06:18:18 UTC. All 272 completed. Ledger for the experiment: 1,968
+  calls (1,424 decisions, 544 debriefs), **USD 0.3208** (cap 0.60), all `off_peak`, no errors; fingerprint
+  `bc19ba97…` on all 1,968. Balance at 06:19 UTC: **USD 4.59** (4.91 less 0.32). `CLAUDE.md`'s Budget updated.
+- Analysis (`python -m negsim.human_targets.assertiveness`). Its first run failed: `markdown()` indexed the
+  subjects dict as a list. Fixed. It now writes `analysis/rf57_assertiveness.{json,md}`.
+- Decision [mine, after the run, post hoc]: the paired McNemar test had only 10 sessions with one person
+  first in both runs (most resolved passes are "together"). So I added an unpaired Fisher test and the
+  one-first/together split to the analysis, and labelled both as post hoc.
+- Results (`comparison_report.md`): the assertive person goes first in 28 of 42 against 37 of 42 (p 0.044
+  within the run, above H7's 0.0167); H7 is still "opposite", now on gender (48 to 26, p 0.014), which is
+  borderline; resolved 228 against 206 of 256 (p 0.008); the other targets unchanged. Keyword counts:
+  v2's line was quoted back in decisions, v3's rarely.
+- README RF-57 row added.
+
 ## Open questions / risks
 - If the effect stays with trait words, it is the model's own link from assertiveness to going first, and
   Knorr2016 contradicts it (if it measured a comparable trait). If it vanishes, round 1's persona line was
@@ -82,3 +97,11 @@ difference, waits for run 1's result), and **"trait words only"**: "You are conf
 - Run 2's design (which person is faster, by how much, which wording) waits for run 1.
 
 ## Summary (fill in at the end)
+- **Run 1 done** (USD 0.3208 of 0.60; balance USD 4.59). With trait words, the share of assertive people who
+  pass first falls from 88% to 67%, and the effect is no longer significant under H7's correction. So
+  round 1's assertiveness effect was partly the persona line naming the behaviour, and RF-11's and RF-14's
+  assertiveness findings need that caveat. A smaller association remains (p 0.044 uncorrected).
+- H7 still fails, now borderline on gender (women first, p 0.014; present but not significant in RF-55).
+- v3 resolves more sessions (228 against 206 of 256), with no target lost.
+- Open: run 2 (a speed difference, counterbalanced against assertiveness) needs its own design, approval
+  and cap; #161 stays open for it. Knorr2016's full text is still to be read (browser download).
