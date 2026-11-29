@@ -29,7 +29,7 @@
 
 ## Progress log
 
-### 2026-11-29 11:55 UTC — losses table, config, tests, mock rehearsal (no paid call)
+### 2026-11-29 11:51 UTC — losses table, config, tests, mock rehearsal (no paid call)
 - `losses.py`: `own_speed_mps` and `other_speed_mps` map to `agent.speed_mps`, and `speed_vs_other` to
   roles by ordering `agent.speed_mps`. All three are `readable` in formats 3 and 4. These are new keys
   only: a test re-derives RF-12's and RF-31's recorded `factor_losses` and finds them unchanged.

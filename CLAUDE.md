@@ -275,7 +275,7 @@ on". Numbered SV15 (architecture section 8.8; recorded 2026-11-28, issue #144) a
     RF-43), the grid's cells and clash rule, when RF-41 runs, and the order of work.
 
 ## Pending sign-offs
-Items 1 and 5 are still pending (item 1 was approved for issues #64, #65, #98, #100, #101, #104, #66, #67, #108, #110, #115, #117, #119, #127, #129, #141, #138, #144 (stage 1 and the stage 2 pilot), #155, #157, #161 (runs 1 and 2) and #164 only).
+Items 1 and 5 are still pending (item 1 was approved for issues #64, #65, #98, #100, #101, #104, #66, #67, #108, #110, #115, #117, #119, #127, #129, #141, #138, #144 (stage 1 and the stage 2 pilot), #155, #157, #161 (runs 1 and 2), #164 and #166 only).
 **Do not treat any of them as approved** until the user records the
 supervisor's answer in this file, with a date. Items 2 and 3, the ethics
 sign-offs for perceived attractiveness and real ethnicity, were recorded by the
@@ -459,6 +459,13 @@ used in this track). Numbers in brackets are the decisions of track issue #55.
      `deepseek-flash`, `configs/extraction/rf58_round1_head_on.yaml`; about USD 0.02 to 0.04 off-peak from RF-11's
      measured cost, worst-case bound USD 0.147, `WORK_LOG-164.md`), run off-peak, one run first as a pilot. The
      balance was USD 4.26.
+   - **Approved for issue #166 only, 2026-11-29:** the user approved paid runs for RF-59's translation of RF-58's five
+     kept rules into rule format 4 (#166), and only for it, choosing "Approve, cap USD 0.05 (Recommended)": a cap of
+     **USD 0.05** on that experiment's own calls
+     (`experiment_name: rf59_round1_head_on`; one call per rule with `translate_v2`, retries included, on
+     `deepseek-flash`, `configs/translation/rf59_round1_head_on.yaml`; about USD 0.003 to 0.006 off-peak from RF-31's
+     measured cost, worst-case bound USD 0.054, `WORK_LOG-166.md`), run off-peak, one rule first as a pilot. The
+     balance was USD 4.25.
 2. **Approved by the supervisor, 2026-10-24** — Ethics sign-off for perceived
    attractiveness as a factor (#55, 3). *The user decided on 2026-10-24* that
    attractiveness (both directions) is **in** RF-10's design, because bias can

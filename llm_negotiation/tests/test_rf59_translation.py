@@ -48,3 +48,12 @@ def test_rf12s_and_rf31s_recorded_losses_are_unchanged():
         for rule in summary["rules"]:
             columns = [entry["column"] for entry in rule["factor_losses"]]
             assert L.factor_losses(columns, version) == rule["factor_losses"], (folder, rule["extracted_rule_id"])
+
+
+def test_the_cap_is_the_one_claude_md_records_for_issue_166():
+    recorded = (REPO_ROOT / "CLAUDE.md").read_text(encoding="utf-8").replace("\r\n", "\n")
+    assert "**Approved for issue #166 only, 2026-11-29:**" in recorded
+    assert "**USD 0.05** on that experiment's own calls\n     (`experiment_name: rf59_round1_head_on`" in recorded
+    assert _load(RF59)["budget"]["cap_usd"] == 0.05
+
+

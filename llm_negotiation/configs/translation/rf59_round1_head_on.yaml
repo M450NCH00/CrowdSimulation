@@ -6,8 +6,8 @@
 #   python run_experiment.py configs/translation/rf59_round1_head_on.yaml --plan
 #   python run_experiment.py configs/translation/rf59_round1_head_on.yaml --out runs_mock/rf59   # mock rehearsal
 #
-# PAID RUN: not approved yet. This config names the mock client; a paid run needs the user's approval
-# and cap recorded in CLAUDE.md first, then
+# PAID RUN: approved by the user for issue #166 only, 2026-11-29, cap USD 0.05 (CLAUDE.md, pending
+# item 1). This config names the mock client; the paid run is (first with --limit 1, the pilot)
 #   python run_experiment.py configs/translation/rf59_round1_head_on.yaml --client deepseek --confirm
 # off-peak.
 schema_version: 1
@@ -36,7 +36,7 @@ llm:
   transport_retries: 0       # one send per attempt; a transport failure aborts the translation, which a rerun redoes
 
 budget:
-  cap_usd: 0.0               # [placeholder] no paid call until the user approves a cap (CLAUDE.md)
+  cap_usd: 0.05              # the cap CLAUDE.md records for #166 (approved by the user, 2026-11-29); the worst case is 0.054
   ledger: spend_ledger.jsonl
 
 identity:
