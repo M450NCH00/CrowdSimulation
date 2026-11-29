@@ -371,7 +371,10 @@ def extract_once(
             "started_utc": response.started_utc, "failed_sends": response.failed_attempts,
         })
         try:
-            rules_raw = R.read_reply(response.content)
+            if template["version"] >= 2:  # the colon repair, from extract_v2 on (issue #164; rules.py)
+                rules_raw, entry["repaired"] = R.read_reply_repairing(response.content)
+            else:
+                rules_raw = R.read_reply(response.content)
             entry["parse_error"] = None
             record["attempts"].append(entry)
             break

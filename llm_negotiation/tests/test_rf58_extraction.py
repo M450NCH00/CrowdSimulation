@@ -128,6 +128,80 @@ def test_rf58s_config_is_rf11s_method_on_rf57s_two_runs(rf58_plan):
     assert (len(head_on.tables.main_sessions), len(head_on.tables.held_out_sessions), len(head_on.tables.failed_sessions)) == (82, 28, 18)
 
 
+# --- the colon repair (from extract_v2 on; the user's decision, 2026-11-29) ---------------------------------
+
+
+def test_the_repair_reads_every_failed_reply_on_record_and_leaves_readable_ones_alone():
+    paths = [PACKAGE_ROOT / f"runs/rf11_round1_head_on/head_on/runs/run_{k}.json" for k in (1, 2, 3)]
+    paths.append(PACKAGE_ROOT / "runs/rf58_round1_head_on/head_on/runs/run_1.unreadable1.json")  # RF-58's pilot, set aside
+    repaired_n = readable = cut_off = 0
+    for path in paths:
+        for attempt in json.loads(path.read_text(encoding="utf-8"))["attempts"]:
+            raw = attempt["raw"]
+            try:
+                plain = R.read_reply(raw)
+            except R.ReplyError:
+                plain = None
+            if attempt["finish_reason"] == "length":  # RF-11 run 3's first reply, cut off at its 4,000 tokens:
+                cut_off += 1                           # no closing fence, and the repair must not read half a reply
+                assert plain is None
+                with pytest.raises(R.ReplyError):
+                    R.read_reply_repairing(raw)
+                continue
+            rules, repaired = R.read_reply_repairing(raw)
+            if plain is None:
+                repaired_n += 1
+                assert repaired and len(rules) >= 6 and all("predict" in rule for rule in rules)
+            else:
+                readable += 1
+                assert not repaired and rules == plain
+    assert (repaired_n, readable, cut_off) == (4, 3, 1)
+
+
+def test_the_repair_quotes_only_plain_values_with_a_colon():
+    body = "\n".join([
+        "rules:",
+        "  - rule: X is given room: the other moves",
+        "    exceptions:",
+        "      - opposite sides: all 18 failed",
+        "      - none of them",
+        '    note: "already: quoted"',
+        "    when: {condition: silent}",
+        "    coverage: rows 1, 2 # and 3",
+        "    applies_when: always",
+    ])
+    data = yaml.safe_load(R.repair_colons(body))["rules"][0]
+    assert data["rule"] == "X is given room: the other moves"
+    assert data["exceptions"] == ["opposite sides: all 18 failed", "none of them"]
+    assert data["note"] == "already: quoted" and data["when"] == {"condition": "silent"}
+    assert data["coverage"] == "rows 1, 2 # and 3" and data["applies_when"] == "always"
+    with pytest.raises(R.ReplyError, match="no list 'rules'"):
+        R.read_reply_repairing("```yaml\nfoo: 1\n```")
+
+
+def test_extract_v2_repairs_a_colon_reply_and_extract_v1_still_asks_again(tmp_path):
+    from test_extraction import GIT, config_for, hand_made
+    from negsim.llm.mock import MockClient
+    from negsim.extraction.mock import POLICIES
+
+    good = POLICIES["extract_rehearsal_v1"]
+
+    def broken(request):
+        return good(request).replace("- rule: Each person turns", "- rule: Each person turns: so", 1)
+
+    source = hand_made(tmp_path)
+    for name, template in (("v2", "extract_v2"), ("v1", "extract_v1")):
+        config = config_for([source], name=name, template=template, runs={"seeds": [1]}, matching={"min_runs": 1})
+        X.run_extraction(config, client=MockClient(policy=broken), out_root=tmp_path / "out", report=lambda _: None, git=GIT)
+        (record,) = [json.loads(p.read_text(encoding="utf-8")) for p in (tmp_path / "out" / name / "head_on" / "runs").glob("run_*.json")]
+        if template == "extract_v2":
+            assert record["outcome"] == "completed" and len(record["attempts"]) == 1 and record["attempts"][0]["repaired"] is True
+            assert record["rules"][0]["raw"]["rule"].startswith("Each person turns: so")
+        else:
+            assert record["outcome"] == X.RUN_UNREADABLE and len(record["attempts"]) == X.MAX_ATTEMPTS
+            assert all("repaired" not in attempt for attempt in record["attempts"])
+
+
 def test_the_cap_is_the_one_claude_md_records_for_issue_164():
     from negsim.configutil import REPO_ROOT
 
