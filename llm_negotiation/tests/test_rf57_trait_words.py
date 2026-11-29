@@ -95,10 +95,13 @@ def test_no_earlier_config_uses_the_new_template():
         assert (raw.get("templates") or {}).get("factors") != "resolve_factors_v3", path.name
 
 
-def test_the_cap_is_a_placeholder_until_the_users_approval():
-    from negsim.configutil import load_yaml, resolve_path
+def test_the_cap_is_the_one_claude_md_records_for_issue_161():
+    from negsim.configutil import REPO_ROOT, load_yaml, resolve_path
 
-    assert load_yaml(resolve_path(RF57))["budget"]["cap_usd"] == 0.01
+    recorded = (REPO_ROOT / "CLAUDE.md").read_text(encoding="utf-8").replace("\r\n", "\n")
+    assert "**Approved for issue #161 only, run 1, 2026-11-29:**" in recorded
+    assert "**USD 0.60** on that experiment's own calls\n     (`experiment_name: rf57_round1_head_on_trait_words`" in recorded
+    assert load_yaml(resolve_path(RF57))["budget"]["cap_usd"] == 0.60
 
 
 # --- the analysis (negsim.human_targets.assertiveness) ----------------------------------------------

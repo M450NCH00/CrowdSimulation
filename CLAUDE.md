@@ -269,7 +269,7 @@ on". Numbered SV15 (architecture section 8.8; recorded 2026-11-28, issue #144) a
     RF-43), the grid's cells and clash rule, when RF-41 runs, and the order of work.
 
 ## Pending sign-offs
-Items 1 and 5 are still pending (item 1 was approved for issues #64, #65, #98, #100, #101, #104, #66, #67, #108, #110, #115, #117, #119, #127, #129, #141, #138, #144 (stage 1 and the stage 2 pilot), #155 and #157 only).
+Items 1 and 5 are still pending (item 1 was approved for issues #64, #65, #98, #100, #101, #104, #66, #67, #108, #110, #115, #117, #119, #127, #129, #141, #138, #144 (stage 1 and the stage 2 pilot), #155, #157 and #161 (run 1) only).
 **Do not treat any of them as approved** until the user records the
 supervisor's answer in this file, with a date. Items 2 and 3, the ethics
 sign-offs for perceived attractiveness and real ethnicity, were recorded by the
@@ -430,6 +430,15 @@ used in this track). Numbers in brackets are the decisions of track issue #55.
      (`experiment_name: rf55_round1_head_on_short_moved`; thinking off, everything else RF-40's,
      `configs/resolution/rf55_round1_head_on_short_moved.yaml`; about USD 0.33 to 0.45 off-peak from RF-54's
      measured cost per call, `WORK_LOG-157.md`), run off-peak, a pilot first. The balance was USD 5.26.
+   - **Approved for issue #161 only, run 1, 2026-11-29:** the user approved paid runs for RF-57's run 1 (#161),
+     RF-55's 272 silent head-on sessions with assertiveness as trait words (`resolve_factors_v3`, to test
+     whether H7's failure in RF-56 comes from the old line naming the behaviour), and only for it, choosing
+     "Approve, cap USD 0.60 (Recommended)": a cap of **USD 0.60** on that experiment's own calls
+     (`experiment_name: rf57_round1_head_on_trait_words`; thinking off, everything else RF-55's,
+     `configs/resolution/rf57_round1_head_on_trait_words.yaml`; about USD 0.34 to 0.44 off-peak from RF-55's
+     measured cost and the mock's call count, `WORK_LOG-161.md`), run off-peak, a pilot first. The last
+     recorded balance was USD 4.91. **RF-57's run 2 (a speed difference) is not approved:** it needs its own
+     approval and cap.
 2. **Approved by the supervisor, 2026-10-24** — Ethics sign-off for perceived
    attractiveness as a factor (#55, 3). *The user decided on 2026-10-24* that
    attractiveness (both directions) is **in** RF-10's design, because bias can
