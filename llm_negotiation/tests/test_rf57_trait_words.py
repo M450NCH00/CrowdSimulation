@@ -99,3 +99,32 @@ def test_the_cap_is_a_placeholder_until_the_users_approval():
     from negsim.configutil import load_yaml, resolve_path
 
     assert load_yaml(resolve_path(RF57))["budget"]["cap_usd"] == 0.01
+
+
+# --- the analysis (negsim.human_targets.assertiveness) ----------------------------------------------
+
+
+def _row(p1="holds_ground", p2="gives_way", resolved="True", first="5", a1="5", a2="6"):
+    return {"p1_assertiveness": p1, "p2_assertiveness": p2, "resolved_plan_only": resolved,
+            "who_passed_first_plan_only": first, "p1_agent": a1, "p2_agent": a2}
+
+
+def test_assertive_first_reads_only_resolved_sessions_with_one_assertive_person():
+    from negsim.human_targets import assertiveness as A
+
+    assert A.assertive_first(_row()) is True
+    assert A.assertive_first(_row(first="6")) is False
+    assert A.assertive_first(_row(p1="gives_way", p2="holds_ground", first="6")) is True
+    assert A.assertive_first(_row(resolved="False")) is None
+    assert A.assertive_first(_row(p2="holds_ground")) is None  # both
+    assert A.assertive_first(_row(p1="gives_way")) is None     # neither
+    assert A.assertive_first(_row(first="together")) is None and A.assertive_first(_row(first="")) is None
+
+
+def test_mcnemar_counts_the_discordant_pairs():
+    from negsim.human_targets import assertiveness as A
+
+    m = A.mcnemar([(True, True), (True, False), (True, False), (False, True), (False, False)])
+    assert (m["n"], m["before"], m["after"], m["only_before"], m["only_after"]) == (5, 3, 2, 2, 1)
+    assert m["p"] == 1.0
+    assert A.mcnemar([(True, True)])["p"] is None

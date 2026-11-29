@@ -46,6 +46,19 @@ difference, waits for run 1's result), and **"trait words only"**: "You are conf
   starts with v2's word for word (tested).
 - Next step: the mock rehearsal (running).
 
+### 2026-11-29 04:35 UTC — mock rehearsal, the analysis, the cost estimate
+- Mock rehearsal: `python run_experiment.py configs/resolution/rf57_round1_head_on_trait_words.yaml --out
+  runs_mock/rf57`, 04:04 to 04:28 UTC. 272 sessions completed, USD 0. 2,717 calls (RF-55's mock: 2,717),
+  1,358 prompt tokens a call (RF-55's mock: 1,360). In the session records "confident and assertive"
+  1,880 times and "mild-mannered and agreeable" 6,183 times; "hold your ground" and "tend to give way" never.
+- Analysis built before the run: `negsim/human_targets/assertiveness.py` (`python -m
+  negsim.human_targets.assertiveness`): RF-56's targets for both runs; paired by session, whether the
+  assertive person passed first (one assertive person, resolved in both), McNemar exact; resolved, paired.
+  Two unit tests added (10 in `test_rf57_trait_words.py`, all pass).
+- **Cost estimate** (off-peak): RF-55's real run cost USD 0.3420 for 2,116 calls; the mock's call count is
+  the same as RF-55's mock. **About USD 0.34** at RF-55's real count, up to 0.44 at the mock's.
+- Next step: ask the user for approval and a cap; record them in `CLAUDE.md` before any paid call.
+
 ## Open questions / risks
 - If the effect stays with trait words, it is the model's own link from assertiveness to going first, and
   Knorr2016 contradicts it (if it measured a comparable trait). If it vanishes, round 1's persona line was
