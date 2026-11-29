@@ -1,0 +1,107 @@
+# Work Log — Issue #161: RF-57, H7: does the persona or the situation decide who passes first? Run 1: trait words
+
+**Issue:** https://github.com/M450NCH00/CrowdSimulation/issues/161
+**Branch:** feat/161-rf57-h7-assertiveness-wording (cut from `feat/159-rf56-human-targets-recent`, which is
+stacked on `feat/157-rf55-short-moved`; neither PR, #160 and #158, is merged yet)
+**Started:** 2026-11-29 04:01 UTC
+
+## Understanding the issue
+RF-56 (#159) found H7 fails in every recent run: the persona who "tends to hold their ground" passes first
+(RF-55: 37 of 42), against Knorr2016 (personality does not predict who passes first; speed and heading
+do). The user said (2026-11-29) "I would rather we do H7 now". Looking into it:
+
+- `resolve_factors_v2`'s lines are "You are determined and tend to hold your ground" and "You are
+  easy-going and tend to give way": the line names the very behaviour H7 checks.
+- Round 1's two people both walk at 1.3 m/s (`configs/scenarios/wide_corridor_head_on.yaml`), heading
+  straight at each other, so nothing situational can decide, and H7's other half is untested.
+- Knorr2016's full text (which traits it measured, RF-14's `[needs full text]`) is only on mediaTUM,
+  behind an Anubis bot check (also figshare: metadata only; UTAS: a challenge page). Stubbed as
+  "browser": http://mediatum.ub.tum.de/node?id=1358674.
+
+The user's decisions (2026-11-29, from my options): **both experiments, wording first** (run 2, a speed
+difference, waits for run 1's result), and **"trait words only"**: "You are confident and assertive." /
+"You are mild-mannered and agreeable." (my phrasings, chosen by the user).
+
+## Plan
+1. `resolve_factors_v3` (v2 except the two lines), frozen in MANIFEST.
+2. `configs/resolution/rf57_round1_head_on_trait_words.yaml`: RF-55's config with only the name, the
+   factor template and a placeholder cap changed.
+3. Tests; mock rehearsal; cost estimate; ask the user for approval and a cap.
+4. Once approved: balance, fingerprint, pilot, run off-peak, analysis (H7 by RF-56's method, paired with
+   RF-55; resolved share; the other targets), report.
+
+## Progress log
+
+### 2026-11-29 04:01 UTC — start
+- Issue #161 created, branch cut, the free check of Knorr2016 tried and blocked (above).
+
+### 2026-11-29 04:04 UTC — template, config, tests
+- `resolve_factors_v3.yaml` (sha256 `16d5c55d…`), MANIFEST entry (additions only). Diff against v2: the
+  header, the version, a version-3 note in the description, and the two lines.
+- Config: diff against RF-55's body is the name, the description, a condition comment, `templates.factors`
+  and `budget.cap_usd: 0.01` (placeholder). `--plan`: 272 silent sessions.
+- `tests/test_rf57_trait_words.py`: 8 passed. `test_ethnicity.py`'s list of configs written after #92
+  gains RF-57's (the known enumeration).
+- Decision of mine (to check): the version-3 note is appended to the description, so v3's description
+  starts with v2's word for word (tested).
+- Next step: the mock rehearsal (running).
+
+### 2026-11-29 04:28 UTC — mock rehearsal, the analysis, the cost estimate
+- Mock rehearsal: `python run_experiment.py configs/resolution/rf57_round1_head_on_trait_words.yaml --out
+  runs_mock/rf57`, 04:04 to 04:28 UTC. 272 sessions completed, USD 0. 2,717 calls (RF-55's mock: 2,717),
+  1,358 prompt tokens a call (RF-55's mock: 1,360). In the session records "confident and assertive"
+  1,880 times and "mild-mannered and agreeable" 6,183 times; "hold your ground" and "tend to give way" never.
+- Analysis built before the run: `negsim/human_targets/assertiveness.py` (`python -m
+  negsim.human_targets.assertiveness`): RF-56's targets for both runs; paired by session, whether the
+  assertive person passed first (one assertive person, resolved in both), McNemar exact; resolved, paired.
+  Two unit tests added (10 in `test_rf57_trait_words.py`, all pass).
+- **Cost estimate** (off-peak): RF-55's real run cost USD 0.3420 for 2,116 calls; the mock's call count is
+  the same as RF-55's mock. **About USD 0.34** at RF-55's real count, up to 0.44 at the mock's.
+- Next step: ask the user for approval and a cap; record them in `CLAUDE.md` before any paid call.
+
+### 2026-11-29 04:40 UTC — approval, cap, balance and the pilot (24 sessions, paid, off-peak)
+- The user chose "Approve, cap USD 0.60 (Recommended)": all 272 sessions, run 1 only. Recorded in
+  `CLAUDE.md` (pending sign-offs, item 1) and the config, with a test that the two agree (commit
+  `9dc84c896`; my first edit of the test broke a string with a heredoc's `\n`, fixed before committing).
+- Balance (`GET /user/balance`, the key not printed): **USD 4.91** at 04:29 UTC, as recorded after RF-55.
+- Pilot: `--client deepseek --confirm --limit 24`, 04:30:14 to 04:39:23 UTC (a Sunday, off-peak). 179
+  calls, **USD 0.0307** (RF-55's pilot: 0.0281), all `off_peak`, no error. Projected for 272: about USD 0.35.
+- Checks: fingerprint `bc19ba97cbe016479903222bb1578db6` on all 179 (RF-40's, RF-54's and RF-55's); the
+  opening prompt of all 48 people is RF-55's word for word once the assertiveness line is swapped (11
+  assertive, 37 agreeable). One session read by hand (`S_head_on_de176842_c36d5d49_r4`): the assertive
+  person, hurrying to an emergency room, sidesteps right and keeps speed; the other gives room. Reasons
+  name the errand and the other person, not the trait.
+- Outcomes against RF-55's same 24 (too few to read): resolved 22 against 16.
+- Decision [mine, within the approved plan]: nothing to fix; the remaining 248 started at 04:41 UTC.
+
+### 2026-11-29 06:18 UTC — the run (248 sessions, paid, off-peak) and the analysis
+- `--client deepseek --confirm`, 04:41 to 06:18:18 UTC. All 272 completed. Ledger for the experiment: 1,968
+  calls (1,424 decisions, 544 debriefs), **USD 0.3208** (cap 0.60), all `off_peak`, no errors; fingerprint
+  `bc19ba97…` on all 1,968. Balance at 06:19 UTC: **USD 4.59** (4.91 less 0.32). `CLAUDE.md`'s Budget updated.
+- Analysis (`python -m negsim.human_targets.assertiveness`). Its first run failed: `markdown()` indexed the
+  subjects dict as a list. Fixed. It now writes `analysis/rf57_assertiveness.{json,md}`.
+- Decision [mine, after the run, post hoc]: the paired McNemar test had only 10 sessions with one person
+  first in both runs (most resolved passes are "together"). So I added an unpaired Fisher test and the
+  one-first/together split to the analysis, and labelled both as post hoc.
+- Results (`comparison_report.md`): the assertive person goes first in 28 of 42 against 37 of 42 (p 0.044
+  within the run, above H7's 0.0167); H7 is still "opposite", now on gender (48 to 26, p 0.014), which is
+  borderline; resolved 228 against 206 of 256 (p 0.008); the other targets unchanged. Keyword counts:
+  v2's line was quoted back in decisions, v3's rarely.
+- README RF-57 row added.
+
+## Open questions / risks
+- If the effect stays with trait words, it is the model's own link from assertiveness to going first, and
+  Knorr2016 contradicts it (if it measured a comparable trait). If it vanishes, round 1's persona line was
+  an instruction, and RF-11's and RF-14's assertiveness findings need that caveat.
+- "Assertive" is a stronger word than "determined"; the result is about these words, not every wording.
+- Run 2's design (which person is faster, by how much, which wording) waits for run 1.
+
+## Summary (fill in at the end)
+- **Run 1 done** (USD 0.3208 of 0.60; balance USD 4.59). With trait words, the share of assertive people who
+  pass first falls from 88% to 67%, and the effect is no longer significant under H7's correction. So
+  round 1's assertiveness effect was partly the persona line naming the behaviour, and RF-11's and RF-14's
+  assertiveness findings need that caveat. A smaller association remains (p 0.044 uncorrected).
+- H7 still fails, now borderline on gender (women first, p 0.014; present but not significant in RF-55).
+- v3 resolves more sessions (228 against 206 of 256), with no target lost.
+- Open: run 2 (a speed difference, counterbalanced against assertiveness) needs its own design, approval
+  and cap; #161 stays open for it. Knorr2016's full text is still to be read (browser download).

@@ -452,7 +452,8 @@ def test_configs_written_before_have_no_ethnicity_anywhere(path):
                       "menu_table_abs_swap_v1.yaml",  # the same table with the names exchanged, not an experiment config
                       "rf53_stage2_pilot_thinking.yaml",  # issue #144: RF-40's silent sessions (repeat 1, pairs), thinking on
                       "rf54_round1_head_on_sideways_gap.yaml",  # issue #155: RF-40's silent sessions with resolve_v11
-                      "rf55_round1_head_on_short_moved.yaml")):  # issue #157: RF-40's silent sessions with resolve_v12
+                      "rf55_round1_head_on_short_moved.yaml",  # issue #157: RF-40's silent sessions with resolve_v12
+                      "rf57_round1_head_on_trait_words.yaml")):  # issue #161: RF-55's sessions with resolve_factors_v3
         pytest.skip("not an experiment config written before issue #92")
     c = E.ResolutionConfig.load(path)
     assert not c.design.uses_ethnicity and c.design.ethnicity_shares is None and "ethnicity_shares" not in c.design.as_dict()
