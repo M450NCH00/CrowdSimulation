@@ -27,7 +27,7 @@
 
 ## Progress log
 
-### 2026-11-29 13:05 UTC — configs and report.py (no run yet)
+### 2026-11-29 13:01 UTC — configs and report.py (no run yet)
 - Three configs written and planned without errors. The both-rules arm needs a priority: both rules are
   500 and both match a fragile pair. I applied the user's choice for RF-38 again, so the narrower rule
   wins at 600 [design: the user's earlier rule, applied by me].
