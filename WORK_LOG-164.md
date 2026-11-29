@@ -123,6 +123,13 @@
     116 passed in the extraction and translation files after it. `analysis/tests/test_extraction_tables.py`
     passes.
   - Mock rehearsals before and after the repair.
+  - Full negsim suite: 2,572 passed, 29 skipped, 2 failed.
+    - `test_repo_hygiene` failed because the new test imports `test_extraction`; it is now on the
+      local list, and the test passes.
+    - `test_reexecute.py::test_keep_line_changes_nothing_for_a_plan_without_a_move_aside` also fails
+      on an export of `origin/main`: the installed pytest's `approx()` no longer accepts nested
+      tuples. It is not this branch's doing and is left as it is.
+  - PR #165 is open. Track #55 now lists RF-58, and RF-57 is marked done.
 - **Next (each its own issue):** translate the kept rules into rule format 4 (RF-31) and check the
   fragile-person rule against the human targets (RF-37's promotion table). Optionally, an extractor
   template that asks about outcomes such as `passed_first` directly (a user decision).
