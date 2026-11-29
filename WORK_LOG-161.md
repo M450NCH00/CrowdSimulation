@@ -161,3 +161,22 @@ difference, waits for run 1's result), and **"trait words only"**: "You are conf
 - Enumeration tests, updated with a note (the known ones): `test_resolution.py` (`len(PAIRS)`, +2 cases),
   `test_avoidance_runs.py` (`versions[5]`, +4 source runs) and `test_rf57_trait_words.py` (run 2's config
   also uses `resolve_factors_v3`). 323 passed in the ten files touched, then the 3 fixed and run 2's 9 pass.
+
+### 2026-11-29 07:47 UTC — approval, cap, balance and the pilot (24 sessions, paid, off-peak)
+- The user chose "Approve, cap USD 0.60 (Recommended)" for run 2 only. Recorded in `CLAUDE.md` (pending
+  sign-offs, item 1; run 1's entry gets a pointer to it) and the config, with a test that the two agree
+  (commit `c3f9e3a23`; a heredoc again turned the test's `\r\n` into real newlines, fixed with Edit
+  before committing).
+- Balance (`GET /user/balance`, the key not printed): **USD 4.59** at 07:33 UTC, as recorded after run 1.
+- Pilot: `--client deepseek --confirm --limit 24`, 07:33:20 to 07:43:20 UTC (a Sunday, off-peak). 184
+  calls (136 decisions, 48 debriefs), **USD 0.0320**, all `off_peak`, no error. Projected for 272: about
+  USD 0.36. Fingerprint `bc19ba97…` on all 184.
+- Opening prompts against run 1's same sessions: they differ only in the speed line ("You are walking at
+  1.48 / 1.10 m/s") and, in 12, the wall line. **Caveat [found, not fixed]:** in the aligned case each person
+  is 0.875 m from both walls, so the sub-millimetre perturbation decides "0.87" or "0.88". In run 1 the two
+  people got opposite roundings; in run 2 both read their right wall as 1 cm farther. That may move which
+  side is chosen in the aligned geometry, so side comparisons between runs 1 and 2 carry this caveat; who
+  passed first should not depend on it.
+- Pilot outcomes (too few to read): resolved 18 of 24; first out: the faster 14, together 4, the slower 0.
+  Plain ORCA: the faster first in 24 of 24.
+- Decision [mine, within the approved plan]: nothing to fix; the remaining 248 started at 07:47 UTC.
