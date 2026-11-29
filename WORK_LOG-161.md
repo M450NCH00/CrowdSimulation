@@ -162,7 +162,7 @@ difference, waits for run 1's result), and **"trait words only"**: "You are conf
   `test_avoidance_runs.py` (`versions[5]`, +4 source runs) and `test_rf57_trait_words.py` (run 2's config
   also uses `resolve_factors_v3`). 323 passed in the ten files touched, then the 3 fixed and run 2's 9 pass.
 
-### 2026-11-29 07:47 UTC — approval, cap, balance and the pilot (24 sessions, paid, off-peak)
+### 2026-11-29 07:44 UTC — approval, cap, balance and the pilot (24 sessions, paid, off-peak)
 - The user chose "Approve, cap USD 0.60 (Recommended)" for run 2 only. Recorded in `CLAUDE.md` (pending
   sign-offs, item 1; run 1's entry gets a pointer to it) and the config, with a test that the two agree
   (commit `c3f9e3a23`; a heredoc again turned the test's `\r\n` into real newlines, fixed with Edit
@@ -179,4 +179,4 @@ difference, waits for run 1's result), and **"trait words only"**: "You are conf
   passed first should not depend on it.
 - Pilot outcomes (too few to read): resolved 18 of 24; first out: the faster 14, together 4, the slower 0.
   Plain ORCA: the faster first in 24 of 24.
-- Decision [mine, within the approved plan]: nothing to fix; the remaining 248 started at 07:47 UTC.
+- Decision [mine, within the approved plan]: nothing to fix; the remaining 248 started at 07:44:02 UTC.
