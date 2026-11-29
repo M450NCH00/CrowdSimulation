@@ -130,3 +130,34 @@ difference, waits for run 1's result), and **"trait words only"**: "You are conf
    cap) changed; tests; mock rehearsal; cost estimate; ask for approval and a cap.
 
 ## Progress log (run 2)
+
+### 2026-11-29 07:20 UTC — run 2's cases, config, analysis and mock rehearsal (no paid call)
+- Source: `python run_experiment.py configs/cases/rf57_source_head_on_speeds.yaml` (06:51 UTC, plain ORCA, 4
+  runs, no model calls). Recorded `dirty: true` only for the untracked `presentations/` folder (the user's;
+  no tracked change, `git status --untracked-files=no` empty). Both agents at 1.48 / 1.10 m/s, as configured.
+- Cases: `python -m negsim.rulegen.cases extract configs/cases/rf57_speed_cases_v1.yaml`: set `rf57_speed_v1`,
+  `head_on_eeca610e` (aligned) and `head_on_b9b68d1f` (20 cm apart), format 2, perception schema 3, T3 (plain
+  ORCA passes 0.2 and 0.5 mm apart), formed at 1.4 s, 12.39 m apart. `cases check`: the store matches its
+  manifest.
+- Config `configs/resolution/rf57_round1_head_on_speeds.yaml`: run 1's, with only the name, the description,
+  `design.geometries` and a placeholder cap (0.01) changed. All 272 sessions map one to one onto run 1's
+  (same people, cells, repeats); assertive-and-faster 64, assertive-and-slower 64 design sessions.
+- Analysis built before the run: `negsim/human_targets/speed_gap.py` (`python -m
+  negsim.human_targets.speed_gap`): faster first in plan_only against plain ORCA; the assertive person's
+  side (faster or slower) against who passed first, with Fisher's exact test; RF-37's H7 checks unchanged,
+  plain and with "the faster walker" as the known factor (#124's method), with the judge's "speed does not
+  differ" note replaced; resolved, paired with run 1; RF-56's targets.
+- Decision [mine, to check]: the judge (`judge.py`) is not changed; its H7 note is replaced in this report
+  only, and speed is tested in this report's own tables.
+- Tests: `tests/test_rf57_speeds.py`, 9 passed. `test_ethnicity.py`'s list of configs written after #92
+  gains run 2's config (the known enumeration).
+- Mock rehearsal (`--out runs_mock/rf57_speeds`, 06:52 to 07:19 UTC): 272 completed, 2,731 calls (run 1's
+  mock 2,717), 1,358 prompt tokens a call. Agents are told their own speed ("You are walking at 1.48 m/s")
+  and see the other's ("They are walking at 1.48 m/s", 120 times). The analysis runs on it. Plain ORCA:
+  the faster walker first in 256 of 256 sessions, so the mechanical baseline is total.
+- **Cost estimate** (off-peak): run 1's real cost USD 0.3208 scaled by the mocks' call counts: **about USD
+  0.32**, up to 0.45 at the mock's count.
+- Next step: ask the user for approval and a cap; record them in `CLAUDE.md` before any paid call.
+- Enumeration tests, updated with a note (the known ones): `test_resolution.py` (`len(PAIRS)`, +2 cases),
+  `test_avoidance_runs.py` (`versions[5]`, +4 source runs) and `test_rf57_trait_words.py` (run 2's config
+  also uses `resolve_factors_v3`). 323 passed in the ten files touched, then the 3 fixed and run 2's 9 pass.
