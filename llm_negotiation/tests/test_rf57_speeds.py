@@ -92,11 +92,11 @@ def test_whether_the_assertive_person_is_faster_is_counterbalanced():
     assert counts == {("p1", True): 64, ("p1", False): 64, ("neither", True): 64, ("neither", False): 64}
 
 
-def test_the_cap_is_a_placeholder_until_claude_md_records_approval_for_run_2():
-    recorded = (REPO_ROOT / "CLAUDE.md").read_text(encoding="utf-8")
-    cap = load_yaml(resolve_path(RUN2))["budget"]["cap_usd"]
-    if "rf57_round1_head_on_speeds" not in recorded:
-        assert cap <= 0.01
+def test_the_cap_is_the_one_claude_md_records_for_issue_161_run_2():
+    recorded = (REPO_ROOT / "CLAUDE.md").read_text(encoding="utf-8").replace("\r\n", "\n")
+    assert "**Approved for issue #161 only, run 2, 2026-11-29:**" in recorded
+    assert "**USD 0.60** on that experiment's own calls\n     (`experiment_name: rf57_round1_head_on_speeds`" in recorded
+    assert load_yaml(resolve_path(RUN2))["budget"]["cap_usd"] == 0.60
 
 
 def test_no_earlier_config_uses_the_speed_cases():
