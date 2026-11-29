@@ -34,11 +34,11 @@ def test_rf59s_config_is_rf31s_with_only_the_extraction_the_name_and_the_cap_cha
 
 
 def test_every_column_of_column_set_2_has_a_status_and_the_speed_columns_are_readable():
-    for version in (3, 4):
-        table = L.column_fields(version)
-        assert not [c for c in column_set(2)[0] if c not in table]
-        assert all(table[c][0] == L.READABLE for c in SPEED_COLUMNS)
-    assert "agent.speed_mps" in L.column_fields(4)["speed_vs_other"][1]
+    table = L.column_fields(4)
+    assert not [c for c in column_set(2)[0] if c not in table]
+    assert all(table[c][0] == L.READABLE for c in SPEED_COLUMNS)
+    assert "agent.speed_mps" in table["speed_vs_other"][1]
+    assert not set(SPEED_COLUMNS) & set(L.column_fields(3))  # format 3's table is RF-11's, unchanged
 
 
 def test_rf12s_and_rf31s_recorded_losses_are_unchanged():
