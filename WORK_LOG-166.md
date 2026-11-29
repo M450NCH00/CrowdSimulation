@@ -29,6 +29,22 @@
 
 ## Progress log
 
+### 2026-11-29 11:55 UTC — losses table, config, tests, mock rehearsal (no paid call)
+- `losses.py`: `own_speed_mps` and `other_speed_mps` map to `agent.speed_mps`, and `speed_vs_other` to
+  roles by ordering `agent.speed_mps`. All three are `readable` in formats 3 and 4. These are new keys
+  only: a test re-derives RF-12's and RF-31's recorded `factor_losses` and finds them unchanged.
+- Config `configs/translation/rf59_round1_head_on.yaml`: RF-31's with only the extraction, the
+  experiment name, the description and the cap changed (a test).
+- Mock rehearsals:
+  - A probe with RF-31's config pointed at RF-58, then the real config (`--out runs_mock/rf59`).
+  - Both completed: 5 translations, the identity check on the 82 RF-57 sessions each rule came from,
+    and crowd screening. About 4 minutes.
+  - Plain ORCA reproduces 0.24 of those sessions (RF-31's, on RF-11's: 0.36).
+- **Cost estimate:** the worst case is USD 0.054 for 5 rules (peak, no cache, every reply at 2,500
+  tokens, every retry). RF-31 spent USD 0.0025 on 4 rules, so expect about **USD 0.003 to 0.006**.
+  The recommended cap is **USD 0.05**, RF-31's: the largest single call's bound fits many times over.
+- Next step: ask the user for approval and a cap.
+
 ## Open questions / risks
 
 ## Summary (fill in at the end)

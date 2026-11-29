@@ -85,6 +85,11 @@ def _column_fields() -> dict[str, tuple[str, str]]:
     out["first_decision_distance_m"] = (READABLE, "pair.distance_m, in a condition")
     out["signalled"] = (COMMUNICATION, "a signal")
     out["spoke"] = (COMMUNICATION, "words")
+    # Column set 2 (extract_v2, issue #164; added for issue #166). RF-11's table has none of these
+    # columns, so no earlier translation's losses change.
+    out["own_speed_mps"] = (READABLE, "agent.speed_mps (the present speed), in a role by a condition or an order")
+    out["other_speed_mps"] = (READABLE, "agent.speed_mps (the present speed), in a role by a condition or an order")
+    out["speed_vs_other"] = (READABLE, "roles by ordering agent.speed_mps (by: field, order, tie_within)")
     missing = [name for name in COLUMNS if name not in out]
     assert not missing, f"columns with no status: {missing}"
     return out
