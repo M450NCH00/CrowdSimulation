@@ -180,3 +180,29 @@ difference, waits for run 1's result), and **"trait words only"**: "You are conf
 - Pilot outcomes (too few to read): resolved 18 of 24; first out: the faster 14, together 4, the slower 0.
   Plain ORCA: the faster first in 24 of 24.
 - Decision [mine, within the approved plan]: nothing to fix; the remaining 248 started at 07:44:02 UTC.
+
+### 2026-11-29 09:33 UTC — the run (248 sessions, paid, off-peak) and the analysis
+- Run: 07:44:02 to 09:28:34 UTC, 248 sessions, exit 0. With the pilot: 272 completed, 2,047 calls (1,504
+  decisions, 543 debriefs), **USD 0.3356** in the ledger (cap 0.60; pilot 0.0320, rest 0.3037), all
+  `off_peak`, no error, `deepseek-flash`, fingerprint `bc19ba97…` on all 2,047. Balance after: **USD 4.26**
+  (`GET /user/balance`, the key not printed); recorded in `CLAUDE.md`'s Budget.
+- Analysis (`python -m negsim.human_targets.speed_gap`): `runs/rf57_round1_head_on_speeds/analysis/`.
+  Fix [mine]: p values below the 6-place rounding printed as "0"; they now print "< 1e-6".
+- Results: the faster walker passed first in 173 of 177 resolved one-first sessions (plain ORCA 256 of
+  256). Assertive and slower: 2 first, 42 the other; assertive and faster: 44 to 0. H7 agrees on the verdict
+  of record and with the faster walker held fixed; gender's borderline result from run 1 is gone. H6 moves
+  from agrees to not shown (97 to 79, p 0.20). Resolved 223 against run 1's 228 (p 0.60). Passing sides
+  barely move (aligned right 84% against 89%), so the wall-rounding caveat matters little.
+- Report: `runs/rf57_round1_head_on_speeds/comparison_report.md`; README's RF-57 row updated.
+
+## Summary (run 2)
+- **Run 2 done** (USD 0.3356 of 0.60; balance USD 4.26). With a 0.38 m/s speed gap, speed decides who
+  passes first (98% the faster), and an assertive person who is slower almost never goes first (2 of 44).
+  H7 agrees: no trait predicts who passes first once speeds differ, as Knorr2016 reports for people.
+- The agreement is cheap: plain ORCA does the same with no LLM. What run 2 shows is that the agents' plans
+  do not override the mechanics, not that they reason about speed (the replies have not been read for it).
+- Together with run 1: at equal speeds the persona line decides who passes first (partly as an
+  instruction); once speeds differ, speed decides. RF-11's and RF-14's assertiveness findings hold only at
+  equal speeds.
+- H6's change is read [assumption, untested] as "passes second" no longer marking the one who gave way.
+- Open: Knorr2016's full text is still unread (browser download); RF-54 to RF-57 are not yet listed in #55.
