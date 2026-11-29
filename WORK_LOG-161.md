@@ -205,7 +205,7 @@ difference, waits for run 1's result), and **"trait words only"**: "You are conf
   instruction); once speeds differ, speed decides. RF-11's and RF-14's assertiveness findings hold only at
   equal speeds.
 - H6's change is read [assumption, untested] as "passes second" no longer marking the one who gave way.
-- Open: Knorr2016's full text is still unread (browser download). Tried again at 09:50 UTC: OpenAlex's only
+- Open: Knorr2016's full text is still unread (browser download). Tried again just before 09:46 UTC: OpenAlex's only
   open copy is mediaTUM's submitted version, still behind the Anubis bot check (figshare and UTAS give
   metadata only, Europe PMC no full text); waiting for the user to download it.
 - Done (the user's request, 2026-11-29): RF-54 to RF-57 added to track #55, with RF-53's stage 2 pilot, the
