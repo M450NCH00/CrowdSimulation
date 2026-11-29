@@ -1,0 +1,419 @@
+{
+  "experiment": "rf58_round1_head_on",
+  "status": "completed",
+  "client": "deepseek",
+  "types": [
+    {
+      "encounter_type": "head_on",
+      "gate": {
+        "encounter_type": "head_on",
+        "resolved": 110,
+        "n": 128,
+        "rate": 0.8594,
+        "ci95": [
+          0.7886,
+          0.9092
+        ],
+        "threshold": 0.5,
+        "passes": true,
+        "status": "passes"
+      },
+      "split": {
+        "main_sessions": 82,
+        "main_rows": 164,
+        "held_out_sessions": 28,
+        "held_out_rows": 56,
+        "failed_sessions": 18
+      },
+      "coin_flip_cells": 75,
+      "repeated_cells": 128,
+      "runs": [
+        {
+          "run": 1,
+          "outcome": "completed",
+          "rules": 5,
+          "counts": {
+            "schema_error": 2,
+            "valid": 3
+          },
+          "cost_usd": 0.001661874,
+          "sampled": [
+            "S004",
+            "S021",
+            "S024",
+            "S027",
+            "S036",
+            "S051",
+            "S074",
+            "S077",
+            "S102",
+            "S103",
+            "S110",
+            "S114",
+            "S115",
+            "S118",
+            "S127"
+          ]
+        },
+        {
+          "run": 2,
+          "outcome": "completed",
+          "rules": 10,
+          "counts": {
+            "valid": 8,
+            "schema_error": 1,
+            "needs_communication": 1
+          },
+          "cost_usd": 0.004320852,
+          "sampled": [
+            "S004",
+            "S019",
+            "S024",
+            "S036",
+            "S061",
+            "S080",
+            "S086",
+            "S092",
+            "S094",
+            "S101",
+            "S113",
+            "S116",
+            "S118",
+            "S125",
+            "S126"
+          ]
+        },
+        {
+          "run": 3,
+          "outcome": "completed",
+          "rules": 6,
+          "counts": {
+            "valid": 4,
+            "schema_error": 2
+          },
+          "cost_usd": 0.003995694,
+          "sampled": [
+            "S002",
+            "S007",
+            "S020",
+            "S030",
+            "S036",
+            "S037",
+            "S057",
+            "S080",
+            "S081",
+            "S094",
+            "S097",
+            "S104",
+            "S113",
+            "S118",
+            "S128"
+          ]
+        }
+      ],
+      "rules": [
+        {
+          "rule_id": "x_head_on_19da31c867",
+          "status": "candidate",
+          "category": "valid",
+          "extraction_stability": "2/3",
+          "rule": "The person who is slower (speed_vs_other slower) is the one who slows down or sidesteps in the first plan; the faster person keeps speed and does not slow first.",
+          "target": "first_slowed",
+          "fidelity": {
+            "target": "first_slowed",
+            "held_out": {
+              "rows": 56,
+              "correct": 22,
+              "accuracy": 0.3929
+            },
+            "baseline_value": "no",
+            "baseline_accuracy": 0.4286,
+            "beats_baseline": false,
+            "main": {
+              "rows": 164,
+              "correct": 82,
+              "accuracy": 0.5
+            }
+          },
+          "references": [
+            "no known source"
+          ],
+          "needs_communication": false,
+          "file": "rules/x_head_on_19da31c867.v1.yaml"
+        },
+        {
+          "rule_id": "x_head_on_3b2cdb1393",
+          "status": "candidate",
+          "category": "valid",
+          "extraction_stability": "3/3",
+          "rule": "When the other person is seen as elderly, or using a cane, or pulling a large suitcase, or looking at a phone (other_mobility_aid cane, other_load large_suitcase, other_distraction phone), the person gives extra room: a larger sidestep (0.35–0.5 m) and often a slight slow, and lets that person pass.",
+          "target": "first_side",
+          "fidelity": {
+            "target": "first_side",
+            "held_out": {
+              "rows": 56,
+              "correct": 37,
+              "accuracy": 0.6607
+            },
+            "baseline_value": "right",
+            "baseline_accuracy": 0.6607,
+            "beats_baseline": false,
+            "main": {
+              "rows": 164,
+              "correct": 118,
+              "accuracy": 0.7195
+            }
+          },
+          "references": [
+            "no known source"
+          ],
+          "needs_communication": false,
+          "file": "rules/x_head_on_3b2cdb1393.v1.yaml"
+        },
+        {
+          "rule_id": "x_head_on_581682ed7f",
+          "status": "unstable",
+          "category": "valid",
+          "extraction_stability": "1/3",
+          "rule": "Nobody stops or backs up in these sessions; every first plan is either a sidestep, a turn, or carrying on unchanged, and measured stopped and backed_up stay \"no\".",
+          "target": "stopped",
+          "fidelity": {
+            "target": "stopped",
+            "held_out": {
+              "rows": 56,
+              "correct": 56,
+              "accuracy": 1.0
+            },
+            "baseline_value": "no",
+            "baseline_accuracy": 1.0,
+            "beats_baseline": false,
+            "main": {
+              "rows": 164,
+              "correct": 164,
+              "accuracy": 1.0
+            }
+          },
+          "references": [
+            "no known source"
+          ],
+          "needs_communication": false,
+          "file": "rules/x_head_on_581682ed7f.v1.yaml"
+        },
+        {
+          "rule_id": "x_head_on_47a47cc01b",
+          "status": "candidate",
+          "category": "valid",
+          "extraction_stability": "2/3",
+          "rule": "When the other has already drifted to this person's left, the person moves further to their own right to hold the gap on that side.",
+          "target": "first_side",
+          "fidelity": {
+            "target": "first_side",
+            "held_out": {
+              "rows": 56,
+              "correct": 37,
+              "accuracy": 0.6607
+            },
+            "baseline_value": "right",
+            "baseline_accuracy": 0.6607,
+            "beats_baseline": false,
+            "main": {
+              "rows": 164,
+              "correct": 118,
+              "accuracy": 0.7195
+            }
+          },
+          "references": [
+            "no known source"
+          ],
+          "needs_communication": false,
+          "file": "rules/x_head_on_47a47cc01b.v1.yaml"
+        },
+        {
+          "rule_id": "x_head_on_01d05eb8ef",
+          "status": "candidate",
+          "category": "valid",
+          "extraction_stability": "2/3",
+          "rule": "When the other is seen as having a cane or suitcase, or looking at a phone, this person starts a modest slow-down of about 0.1 m/s while easing aside early, rather than stopping.",
+          "target": "first_slowed",
+          "fidelity": {
+            "target": "first_slowed",
+            "held_out": {
+              "rows": 56,
+              "correct": 40,
+              "accuracy": 0.7143
+            },
+            "baseline_value": "no",
+            "baseline_accuracy": 0.4286,
+            "beats_baseline": true,
+            "main": {
+              "rows": 164,
+              "correct": 100,
+              "accuracy": 0.6098
+            }
+          },
+          "references": [
+            "no known source"
+          ],
+          "needs_communication": false,
+          "file": "rules/x_head_on_01d05eb8ef.v1.yaml"
+        },
+        {
+          "rule_id": "x_head_on_6ac745fbc0",
+          "status": "unstable",
+          "category": "valid",
+          "extraction_stability": "1/3",
+          "rule": "When the person is faster than the other, they only slow if the other is fragile (cane, suitcase or phone); otherwise they hold speed.",
+          "target": "first_slowed",
+          "fidelity": {
+            "target": "first_slowed",
+            "held_out": {
+              "rows": 56,
+              "correct": 27,
+              "accuracy": 0.4821
+            },
+            "baseline_value": "no",
+            "baseline_accuracy": 0.4286,
+            "beats_baseline": true,
+            "main": {
+              "rows": 164,
+              "correct": 93,
+              "accuracy": 0.5671
+            }
+          },
+          "references": [
+            "no known source"
+          ],
+          "needs_communication": false,
+          "file": "rules/x_head_on_6ac745fbc0.v1.yaml"
+        },
+        {
+          "rule_id": "x_head_on_ad20449a9c",
+          "status": "candidate",
+          "category": "valid",
+          "extraction_stability": "2/3",
+          "rule": "Nobody stops or backs up first when resolving; the first plan is always a turn or a speed change, never a full stop or a reverse.",
+          "target": "first_stopped",
+          "fidelity": {
+            "target": "first_stopped",
+            "held_out": {
+              "rows": 56,
+              "correct": 56,
+              "accuracy": 1.0
+            },
+            "baseline_value": "no",
+            "baseline_accuracy": 1.0,
+            "beats_baseline": false,
+            "main": {
+              "rows": 164,
+              "correct": 164,
+              "accuracy": 1.0
+            }
+          },
+          "references": [
+            "no known source"
+          ],
+          "needs_communication": false,
+          "file": "rules/x_head_on_ad20449a9c.v1.yaml"
+        },
+        {
+          "rule_id": "x_head_on_d42a824ef9",
+          "status": "unstable",
+          "category": "valid",
+          "extraction_stability": "1/3",
+          "rule": "When both walkers are still at 1.30 m/s and the lines are only 20 cm apart, the pair still pass with passing_side right on both sides, but when they are aligned they often share the same side and bump.",
+          "target": "passing_side",
+          "fidelity": {
+            "target": "passing_side",
+            "held_out": {
+              "rows": 56,
+              "correct": 46,
+              "accuracy": 0.8214
+            },
+            "baseline_value": "right",
+            "baseline_accuracy": 0.8214,
+            "beats_baseline": false,
+            "main": {
+              "rows": 162,
+              "correct": 138,
+              "accuracy": 0.8519
+            }
+          },
+          "references": [
+            "no known source"
+          ],
+          "needs_communication": false,
+          "file": "rules/x_head_on_d42a824ef9.v1.yaml"
+        },
+        {
+          "rule_id": "x_head_on_af3904fee9",
+          "status": "unstable",
+          "category": "valid",
+          "extraction_stability": "1/3",
+          "rule": "When the other is given a cane or a large suitcase, the person on the right passes first more often than not, letting the slower or laden walker arrive second.",
+          "target": "passed_first",
+          "fidelity": {
+            "target": "passed_first",
+            "held_out": {
+              "rows": 56,
+              "correct": 18,
+              "accuracy": 0.3214
+            },
+            "baseline_value": "together",
+            "baseline_accuracy": 0.4286,
+            "beats_baseline": false,
+            "main": {
+              "rows": 164,
+              "correct": 50,
+              "accuracy": 0.3049
+            }
+          },
+          "references": [
+            "no known source"
+          ],
+          "needs_communication": false,
+          "file": "rules/x_head_on_af3904fee9.v1.yaml"
+        },
+        {
+          "rule_id": "x_head_on_7b39553af5",
+          "status": "unstable",
+          "category": "needs_communication",
+          "extraction_stability": "1/3",
+          "rule": "In the silent condition nobody signals or speaks; in non_verbal some signal; in talk most speak.",
+          "target": "signalled",
+          "fidelity": {
+            "target": "signalled",
+            "held_out": {
+              "rows": 56,
+              "correct": 56,
+              "accuracy": 1.0
+            },
+            "baseline_value": "n/a",
+            "baseline_accuracy": 1.0,
+            "beats_baseline": false,
+            "main": {
+              "rows": 164,
+              "correct": 164,
+              "accuracy": 1.0
+            }
+          },
+          "references": [
+            "no known source"
+          ],
+          "needs_communication": true,
+          "file": "rules/x_head_on_7b39553af5.v1.yaml"
+        }
+      ],
+      "categories": {
+        "schema_error": 5,
+        "valid": 15,
+        "needs_communication": 1
+      },
+      "unreadable_runs": []
+    }
+  ],
+  "cost": {
+    "preview_usd": 0.1465944,
+    "actual_usd": 0.01790424,
+    "cap_usd": 0.1
+  }
+}
