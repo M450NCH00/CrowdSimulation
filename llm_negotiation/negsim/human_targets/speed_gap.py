@@ -140,7 +140,7 @@ def h7_given_speed(runs2: Path) -> dict[str, Any]:
 def markdown(file: TargetFile, summary: Mapping[str, Any]) -> str:
     c, h = summary["compare"], summary["h7"]
     names = list(summary["targets"]["subjects"])
-    p = lambda v: "–" if v is None else f"{v:.3g}"
+    p = lambda v: "–" if v is None else ("< 1e-6" if v == 0 else f"{v:.3g}")  # p values are rounded to 6 places
     ff, fo, a = c["faster_first_plan_only"], c["faster_first_plain_orca"], c["assertive_by_speed"]
     r = c["resolved_paired_with_run1"]
     lines = [
