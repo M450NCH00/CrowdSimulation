@@ -35,7 +35,7 @@ difference, waits for run 1's result), and **"trait words only"**: "You are conf
 ### 2026-11-29 04:01 UTC — start
 - Issue #161 created, branch cut, the free check of Knorr2016 tried and blocked (above).
 
-### 2026-11-29 04:20 UTC — template, config, tests
+### 2026-11-29 04:04 UTC — template, config, tests
 - `resolve_factors_v3.yaml` (sha256 `16d5c55d…`), MANIFEST entry (additions only). Diff against v2: the
   header, the version, a version-3 note in the description, and the two lines.
 - Config: diff against RF-55's body is the name, the description, a condition comment, `templates.factors`
@@ -46,7 +46,7 @@ difference, waits for run 1's result), and **"trait words only"**: "You are conf
   starts with v2's word for word (tested).
 - Next step: the mock rehearsal (running).
 
-### 2026-11-29 04:35 UTC — mock rehearsal, the analysis, the cost estimate
+### 2026-11-29 04:28 UTC — mock rehearsal, the analysis, the cost estimate
 - Mock rehearsal: `python run_experiment.py configs/resolution/rf57_round1_head_on_trait_words.yaml --out
   runs_mock/rf57`, 04:04 to 04:28 UTC. 272 sessions completed, USD 0. 2,717 calls (RF-55's mock: 2,717),
   1,358 prompt tokens a call (RF-55's mock: 1,360). In the session records "confident and assertive"
@@ -58,6 +58,21 @@ difference, waits for run 1's result), and **"trait words only"**: "You are conf
 - **Cost estimate** (off-peak): RF-55's real run cost USD 0.3420 for 2,116 calls; the mock's call count is
   the same as RF-55's mock. **About USD 0.34** at RF-55's real count, up to 0.44 at the mock's.
 - Next step: ask the user for approval and a cap; record them in `CLAUDE.md` before any paid call.
+
+### 2026-11-29 04:40 UTC — approval, cap, balance and the pilot (24 sessions, paid, off-peak)
+- The user chose "Approve, cap USD 0.60 (Recommended)": all 272 sessions, run 1 only. Recorded in
+  `CLAUDE.md` (pending sign-offs, item 1) and the config, with a test that the two agree (commit
+  `9dc84c896`; my first edit of the test broke a string with a heredoc's `\n`, fixed before committing).
+- Balance (`GET /user/balance`, the key not printed): **USD 4.91** at 04:29 UTC, as recorded after RF-55.
+- Pilot: `--client deepseek --confirm --limit 24`, 04:30:14 to 04:39:23 UTC (a Sunday, off-peak). 179
+  calls, **USD 0.0307** (RF-55's pilot: 0.0281), all `off_peak`, no error. Projected for 272: about USD 0.35.
+- Checks: fingerprint `bc19ba97cbe016479903222bb1578db6` on all 179 (RF-40's, RF-54's and RF-55's); the
+  opening prompt of all 48 people is RF-55's word for word once the assertiveness line is swapped (11
+  assertive, 37 agreeable). One session read by hand (`S_head_on_de176842_c36d5d49_r4`): the assertive
+  person, hurrying to an emergency room, sidesteps right and keeps speed; the other gives room. Reasons
+  name the errand and the other person, not the trait.
+- Outcomes against RF-55's same 24 (too few to read): resolved 22 against 16.
+- Decision [mine, within the approved plan]: nothing to fix; the remaining 248 started at 04:41 UTC.
 
 ## Open questions / risks
 - If the effect stays with trait words, it is the model's own link from assertiveness to going first, and
