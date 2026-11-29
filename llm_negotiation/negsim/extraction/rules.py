@@ -145,8 +145,9 @@ class Predict:
         return {"target": self.target, "if": [{"when": dict(when), "then": then} for when, then in self.branches], "default": self.default}
 
 
-def read_predict(raw: Any) -> Predict:
-    """A ``predict`` block, checked against the table's columns; ``ValueError`` if it is not usable."""
+def read_predict(raw: Any, readable: Sequence[str] = CONDITION_COLUMNS) -> Predict:
+    """A ``predict`` block, checked against the table's columns (``readable``: those a rule may read,
+    the template's column set; RF-11's by default); ``ValueError`` if it is not usable."""
     if not isinstance(raw, Mapping):
         raise ValueError("predict: expected a mapping with target, if and default")
     target = raw.get("target")
@@ -165,8 +166,8 @@ def read_predict(raw: Any) -> Predict:
         for column, test in branch["when"].items():
             if column == target:
                 raise ValueError(f"{where}: reads its own target {column!r}")
-            if column not in CONDITION_COLUMNS and column not in PROTECTED_COLUMNS:
-                raise ValueError(f"{where}: {column!r} is not a column a rule may read ({list(CONDITION_COLUMNS)})")
+            if column not in readable and column not in PROTECTED_COLUMNS:
+                raise ValueError(f"{where}: {column!r} is not a column a rule may read ({list(readable)})")
             if isinstance(test, Mapping):
                 if len(test) != 1 or next(iter(test)) not in OPERATORS:
                     raise ValueError(f"{where}.when.{column}: a comparison is one of {list(OPERATORS)} with a value")
@@ -261,8 +262,8 @@ def read_references(raw: Any) -> list[dict[str, str]]:
     return out
 
 
-def check_rule(raw: Any) -> Checked:
-    """Categorise one rule of the reply (protected attribute first)."""
+def check_rule(raw: Any, readable: Sequence[str] = CONDITION_COLUMNS) -> Checked:
+    """Categorise one rule of the reply (protected attribute first); ``readable`` as in :func:`read_predict`."""
     if not isinstance(raw, Mapping):
         return Checked(raw, SCHEMA_ERROR, "a rule must be a mapping")
     predict_raw = raw.get("predict") if isinstance(raw.get("predict"), Mapping) else {}
@@ -290,7 +291,7 @@ def check_rule(raw: Any) -> Checked:
         return Checked(raw, SCHEMA_ERROR, "needs_communication: true or false")
     try:
         references = read_references(raw["references"])
-        predict = read_predict(raw["predict"])
+        predict = read_predict(raw["predict"], readable)
     except ValueError as exc:
         return Checked(raw, SCHEMA_ERROR, str(exc))
     communication = any(column in COMMUNICATION_COLUMNS for column in predict.columns)
