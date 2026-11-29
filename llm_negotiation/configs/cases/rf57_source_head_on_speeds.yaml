@@ -1,0 +1,32 @@
+# Issue #161 (RF-57, run 2): the baseline runs that the speed-gap head-on cases are taken from. Round 1's
+# corridor (configs/scenarios/wide_corridor_head_on.yaml, unchanged) with one walker faster than the other,
+# under the primary baseline (plain ORCA, perturbed). No model is called.
+#
+#   python run_experiment.py configs/cases/rf57_source_head_on_speeds.yaml
+#
+# The user's choices of 2026-11-29: head-on with a speed gap, of 1.48 against 1.10 m/s (the measured mean
+# plus and minus one standard deviation, 1.29 +/- 0.19, Moussaid et al. 2009, Sec 4(a), as the overtaking
+# and passage scenarios already use). Agent 0 (eastbound) is always the faster one; the resolution
+# design's `mapping` factor then makes person 1 the faster walker in half the sessions, so whether the
+# assertive person is faster is counterbalanced. The layouts are round 1's two geometries: aligned, and
+# the lines of walking 20 cm apart (si3_source_head_on's aligned and apart_20cm).
+schema_version: 1
+layer: avoidance
+experiment_name: rf57_source_head_on_speeds
+description: Conflict-case source (issue #161). Head-on in round 1's corridor, one walker at 1.48 m/s and the other at 1.10 m/s, two layouts, primary baseline, plain ORCA.
+scenario: configs/scenarios/wide_corridor_head_on.yaml
+baseline: orca_perturbed_v1
+
+design:
+  seed: 57100
+  seeding: paired
+  repeats: 2
+  factors:
+    layout:
+      - name: aligned_speeds
+        scenario_overrides:
+          agents: {overrides: {0: {preferred_speed: 1.48}, 1: {preferred_speed: 1.10}}}
+      - name: apart_20cm_speeds
+        scenario_overrides:
+          geometry: {lateral_offsets: [0.1, -0.1]}
+          agents: {overrides: {0: {preferred_speed: 1.48}, 1: {preferred_speed: 1.10}}}

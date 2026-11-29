@@ -89,7 +89,7 @@ def test_no_earlier_config_uses_the_new_template():
     from negsim.configutil import PACKAGE_ROOT, load_yaml
 
     for path in (PACKAGE_ROOT / "configs" / "resolution").glob("*.yaml"):
-        if path.name == "rf57_round1_head_on_trait_words.yaml":
+        if path.name in ("rf57_round1_head_on_trait_words.yaml", "rf57_round1_head_on_speeds.yaml"):  # run 2 (issue #161) keeps run 1's template
             continue
         raw = load_yaml(path)
         assert (raw.get("templates") or {}).get("factors") != "resolve_factors_v3", path.name
