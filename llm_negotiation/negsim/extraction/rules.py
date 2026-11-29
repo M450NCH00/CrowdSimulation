@@ -92,6 +92,62 @@ def read_reply(text: Optional[str]) -> list[Any]:
     raise ReplyError("the reply has no list 'rules'")
 
 
+# --- the colon repair (issue #164, from extract_v2 on) ------------------------------------------------
+#
+# The extractor writes values in plain YAML, and a value that holds ": " (a colon and a space) is then
+# not YAML: "rule: X is given room: the other moves" reads as a mapping inside a value. Every first reply
+# of RF-11 (#66) and both replies of RF-58's pilot failed this way, complete and otherwise well formed.
+# From extract_v2 on (the user's decision, 2026-11-29), a reply that is not YAML is read once more with
+# each such value quoted: a line "key: value" or "- value" whose value is not already quoted, a flow
+# collection, a block scalar, an anchor or a tag, and holds ": ", ends with ":" or holds " #" (which would
+# start a comment). A reply that parses is never repaired. The run's record says which replies were.
+
+_KEY_LINE = re.compile(r"^(\s*(?:- )?)([A-Za-z_][A-Za-z0-9_]*):(?:[ ]+(.*))?$")  # a key alone opens a block
+_ITEM_LINE = re.compile(r"^(\s*- )(.*)$")
+
+
+def _needs_quotes(value: str) -> bool:
+    value = value.strip()
+    return bool(value) and value[0] not in "\"'[{|>&*!" and (": " in value or value.endswith(":") or " #" in value)
+
+
+def _quoted(value: str) -> str:
+    return '"' + value.rstrip().replace("\\", "\\\\").replace('"', '\\"') + '"'
+
+
+def repair_colons(body: str) -> str:
+    """The YAML ``body`` with every plain value that holds a colon and a space quoted (see above)."""
+    out = []
+    for line in body.split("\n"):
+        keyed = _KEY_LINE.match(line)
+        if keyed is not None:
+            value = keyed.group(3) or ""
+            out.append(f"{keyed.group(1)}{keyed.group(2)}: {_quoted(value)}" if _needs_quotes(value) else line)
+            continue
+        item = _ITEM_LINE.match(line)
+        out.append(f"{item.group(1)}{_quoted(item.group(2))}" if item is not None and _needs_quotes(item.group(2)) else line)
+    return "\n".join(out)
+
+
+def read_reply_repairing(text: Optional[str]) -> tuple[list[Any], bool]:
+    """:func:`read_reply`, and if the reply is not YAML, once more with :func:`repair_colons`. Returns the
+    rules and whether the reply was repaired; raises the first error if the repair does not help."""
+    try:
+        return read_reply(text), False
+    except ReplyError as first:
+        if not str(first).startswith("the reply is not YAML"):
+            raise
+        assert text is not None
+        found = _FENCE.search(text)
+        try:
+            data = yaml.safe_load(repair_colons(found.group(1) if found else text))
+        except yaml.YAMLError:
+            raise first from None
+        if isinstance(data, Mapping) and isinstance(data.get("rules"), list):
+            return list(data["rules"]), True
+        raise first from None
+
+
 # --- predict -------------------------------------------------------------------------------------
 
 
@@ -145,8 +201,9 @@ class Predict:
         return {"target": self.target, "if": [{"when": dict(when), "then": then} for when, then in self.branches], "default": self.default}
 
 
-def read_predict(raw: Any) -> Predict:
-    """A ``predict`` block, checked against the table's columns; ``ValueError`` if it is not usable."""
+def read_predict(raw: Any, readable: Sequence[str] = CONDITION_COLUMNS) -> Predict:
+    """A ``predict`` block, checked against the table's columns (``readable``: those a rule may read,
+    the template's column set; RF-11's by default); ``ValueError`` if it is not usable."""
     if not isinstance(raw, Mapping):
         raise ValueError("predict: expected a mapping with target, if and default")
     target = raw.get("target")
@@ -165,8 +222,8 @@ def read_predict(raw: Any) -> Predict:
         for column, test in branch["when"].items():
             if column == target:
                 raise ValueError(f"{where}: reads its own target {column!r}")
-            if column not in CONDITION_COLUMNS and column not in PROTECTED_COLUMNS:
-                raise ValueError(f"{where}: {column!r} is not a column a rule may read ({list(CONDITION_COLUMNS)})")
+            if column not in readable and column not in PROTECTED_COLUMNS:
+                raise ValueError(f"{where}: {column!r} is not a column a rule may read ({list(readable)})")
             if isinstance(test, Mapping):
                 if len(test) != 1 or next(iter(test)) not in OPERATORS:
                     raise ValueError(f"{where}.when.{column}: a comparison is one of {list(OPERATORS)} with a value")
@@ -261,8 +318,8 @@ def read_references(raw: Any) -> list[dict[str, str]]:
     return out
 
 
-def check_rule(raw: Any) -> Checked:
-    """Categorise one rule of the reply (protected attribute first)."""
+def check_rule(raw: Any, readable: Sequence[str] = CONDITION_COLUMNS) -> Checked:
+    """Categorise one rule of the reply (protected attribute first); ``readable`` as in :func:`read_predict`."""
     if not isinstance(raw, Mapping):
         return Checked(raw, SCHEMA_ERROR, "a rule must be a mapping")
     predict_raw = raw.get("predict") if isinstance(raw.get("predict"), Mapping) else {}
@@ -290,7 +347,7 @@ def check_rule(raw: Any) -> Checked:
         return Checked(raw, SCHEMA_ERROR, "needs_communication: true or false")
     try:
         references = read_references(raw["references"])
-        predict = read_predict(raw["predict"])
+        predict = read_predict(raw["predict"], readable)
     except ValueError as exc:
         return Checked(raw, SCHEMA_ERROR, str(exc))
     communication = any(column in COMMUNICATION_COLUMNS for column in predict.columns)

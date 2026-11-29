@@ -1,5 +1,6 @@
 """The extractor's prompt (issue #66, RF-11, task 3): the sample of sessions shown in full, and the
-two messages rendered from the frozen template ``extract_v1``.
+two messages rendered from a frozen ``rule_extraction`` template (``extract_v1``, RF-11; ``extract_v2``,
+RF-58, which shows column set 2: the speed columns).
 
 **The sample** of each run is 10 to 20 resolved sessions of the main table (never held-out, never
 failed), chosen with the run's seed to cover each outcome and condition: the strata are the
@@ -18,7 +19,7 @@ from typing import Any, Mapping, Sequence
 
 from ..configutil import ConfigError
 from ..negotiation.prompts import load_template_data
-from .table import COLUMNS, CONDITION_COLUMNS, TARGETS, Session, Tables, as_csv, factor_margins, failed_table, geometry_name, physical
+from .table import TARGETS, Session, column_set, Tables, as_csv, factor_margins, failed_table, geometry_name, physical
 
 KIND = "rule_extraction"
 #: The design factors whose levels the factor table counts (``negsim.resolution.design``).
@@ -35,6 +36,13 @@ class ExtractTemplate:
     def __init__(self, key: str):
         self.key = key
         self.data, self.sha256 = load_template_data(key, KIND)
+
+    @property
+    def column_set(self) -> int:
+        """The table's column set this template describes (``table.COLUMN_SETS``); 1 when it names none."""
+        number = int(self.data.get("column_set", 1))
+        column_set(number)
+        return number
 
     def identity(self) -> dict[str, Any]:
         return {"key": self.key, "id": self.data["template_id"], "version": self.data["version"], "sha256": self.sha256}
@@ -144,12 +152,14 @@ class RenderedExtraction:
 
 
 def render(template: ExtractTemplate, tables: Tables, sampled: Sequence[Session], encounter_description: str) -> RenderedExtraction:
-    present = [column for column in COLUMNS if column in template["columns"]]
-    missing = [column for column in COLUMNS if column not in template["columns"]]
+    if tables.column_set != template.column_set:
+        raise ConfigError(f"template {template.key} describes column set {template.column_set}, the tables have {tables.column_set}")
+    present = [column for column in tables.columns if column in template["columns"]]
+    missing = [column for column in tables.columns if column not in template["columns"]]
     if missing:
         raise ConfigError(f"template {template.key} describes no column {missing}")
     system = template["system"].format(
-        targets=", ".join(TARGETS), conditions=", ".join(CONDITION_COLUMNS), reply_format=template["reply_format"].strip(),
+        targets=", ".join(TARGETS), conditions=", ".join(tables.readable), reply_format=template["reply_format"].strip(),
     )
     flips = [cell for cell in tables.coin_flips.values()]
     flipped_rows = sum(row["cell_stability"] == "coin_flip" for row in tables.main)

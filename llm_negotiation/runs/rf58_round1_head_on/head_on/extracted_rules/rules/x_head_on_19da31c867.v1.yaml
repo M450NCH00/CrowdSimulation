@@ -1,0 +1,295 @@
+rule_id: x_head_on_19da31c867
+version: 1
+status: candidate
+encounter_type: head_on
+category: valid
+extraction_stability: 2/3
+rule: The person who is slower (speed_vs_other slower) is the one who slows down or sidesteps in the first
+  plan; the faster person keeps speed and does not slow first.
+applies_when: silent, apart_20cm_speeds or aligned_speeds, speed_vs_other slower or faster.
+action: the slower person at ~9.8 m sets first_slowed yes and/or slows to about 0.9–1.1 m/s; the faster
+  person sets first_slowed no at 1.48 m/s.
+exceptions:
+- Rows 39, 45, 51, 65, 71, 75, 89, 105, 119, 121, 125, 131, 135, 141, 145, 147, 149, 151, 153, 155, 157,
+  161, 163 show the slower person not slowing (first_slowed no).
+- Rows 38, 40, 42, 48, 60, 70, 82, 98, 122, 126, 130, 140, 142, 146, 154, 156, 158, 160, 162, 164 show
+  the faster person slowing.
+- Many of these cells are coin_flip, so the pattern is weak.
+factors_used:
+- condition
+- geometry
+- speed_vs_other
+- own_speed_mps
+- other_speed_mps
+- first_slowed
+- cell_stability
+needs_communication: false
+debrief_support:
+  share: 0.4
+  note: debriefs of rows 37, 38, 41, 42, 125, 127 mention pace and "keep my pace" or "slow a little",
+    partly agreeing that speed difference shaped who slowed.
+coverage: the speed-geometry rows (37–72, 117–164), about 84 rows.
+references:
+- citation: no known source
+  locator: none
+  kind: none
+  claim: no known source states that the slower walker yields in a corridor meeting.
+  check_status: unchecked
+predict:
+  target: first_slowed
+  if:
+  - when:
+      speed_vs_other: slower
+    then: 'yes'
+  - when:
+      speed_vs_other: faster
+    then: 'no'
+  default: 'no'
+measured:
+  fidelity:
+    target: first_slowed
+    held_out:
+      rows: 56
+      correct: 22
+      accuracy: 0.3929
+    baseline_value: 'no'
+    baseline_accuracy: 0.4286
+    beats_baseline: false
+    main:
+      rows: 164
+      correct: 82
+      accuracy: 0.5
+  debrief_kinds_where_it_holds:
+    common_sense: 69
+    habit: 8
+    local_custom: 1
+    none: 4
+  matched_in_runs:
+  - run: 1
+    rule_index: 2
+    agreement_with_first: 1.0
+    rule: The person who is slower (speed_vs_other slower) is the one who slows down or sidesteps in the
+      first plan; the faster person keeps speed and does not slow first.
+    fidelity:
+      target: first_slowed
+      held_out:
+        rows: 56
+        correct: 22
+        accuracy: 0.3929
+      baseline_value: 'no'
+      baseline_accuracy: 0.4286
+      beats_baseline: false
+      main:
+        rows: 164
+        correct: 82
+        accuracy: 0.5
+  - run: 2
+    rule_index: 5
+    agreement_with_first: 1.0
+    rule: When the person is slower than the other, they yield by slowing from their slower speed (about
+      1.1 m/s) to 1.0 m/s and shifting aside, letting the faster one arrive first.
+    fidelity:
+      target: first_slowed
+      held_out:
+        rows: 56
+        correct: 22
+        accuracy: 0.3929
+      baseline_value: 'no'
+      baseline_accuracy: 0.4286
+      beats_baseline: false
+      main:
+        rows: 164
+        correct: 82
+        accuracy: 0.5
+provenance:
+  source_type: extracted
+  experiment: rf58_round1_head_on
+  created_utc: '2026-11-29T10:16:33+00:00'
+  author: negsim.extraction, from deepseek-flash with prompt template extract_v2
+  notes: 'Extracted by a language model from the resolved sessions of Step 1 (RF-11, issue #66); its id,
+    status, measured values and provenance are the code''s, never the model''s. A candidate, not checked
+    against evidence about people (RF-14).'
+  sources:
+  - runs/rf57_round1_head_on_trait_words
+  - runs/rf57_round1_head_on_speeds
+  sessions_used:
+  - S_head_on_02dfbadb_0f57f8a5_r1
+  - S_head_on_02dfbadb_1caa9a84_r1
+  - S_head_on_02dfbadb_231c8154_r1
+  - S_head_on_02dfbadb_2ec958bb_r1
+  - S_head_on_02dfbadb_3cb16ae9_r1
+  - S_head_on_02dfbadb_3dee0df5_r1
+  - S_head_on_02dfbadb_5767d932_r1
+  - S_head_on_02dfbadb_800a3b04_r1
+  - S_head_on_02dfbadb_9950986f_r1
+  - S_head_on_02dfbadb_9b752a36_r1
+  - S_head_on_02dfbadb_b1d97a31_r1
+  - S_head_on_02dfbadb_b6a40c60_r1
+  - S_head_on_02dfbadb_b7fe7ead_r1
+  - S_head_on_02dfbadb_c36d5d49_r1
+  - S_head_on_02dfbadb_cb859069_r1
+  - S_head_on_02dfbadb_e57e5fb0_r1
+  - S_head_on_02dfbadb_f3d09c23_r1
+  - S_head_on_02dfbadb_f79677df_r1
+  - S_head_on_b9b68d1f_0f57f8a5_r1
+  - S_head_on_b9b68d1f_1868bff4_r1
+  - S_head_on_b9b68d1f_1caa9a84_r1
+  - S_head_on_b9b68d1f_231c8154_r1
+  - S_head_on_b9b68d1f_3cb16ae9_r1
+  - S_head_on_b9b68d1f_3dee0df5_r1
+  - S_head_on_b9b68d1f_51dfba80_r1
+  - S_head_on_b9b68d1f_55c9ae40_r1
+  - S_head_on_b9b68d1f_5767d932_r1
+  - S_head_on_b9b68d1f_81bae7c3_r1
+  - S_head_on_b9b68d1f_8ea28db3_r1
+  - S_head_on_b9b68d1f_9950986f_r1
+  - S_head_on_b9b68d1f_b1d97a31_r1
+  - S_head_on_b9b68d1f_b59c2831_r1
+  - S_head_on_b9b68d1f_bcb9cb2c_r1
+  - S_head_on_b9b68d1f_c36d5d49_r1
+  - S_head_on_b9b68d1f_dbd98c92_r1
+  - S_head_on_b9b68d1f_e57e5fb0_r1
+  - S_head_on_de176842_0f57f8a5_r1
+  - S_head_on_de176842_1868bff4_r1
+  - S_head_on_de176842_231c8154_r1
+  - S_head_on_de176842_3cb16ae9_r1
+  - S_head_on_de176842_51dfba80_r1
+  - S_head_on_de176842_55c9ae40_r1
+  - S_head_on_de176842_68f09b97_r1
+  - S_head_on_de176842_6ab9c72e_r1
+  - S_head_on_de176842_74cb78c1_r1
+  - S_head_on_de176842_7eed7b59_r1
+  - S_head_on_de176842_800a3b04_r1
+  - S_head_on_de176842_81bae7c3_r1
+  - S_head_on_de176842_8ea28db3_r1
+  - S_head_on_de176842_9b752a36_r1
+  - S_head_on_de176842_b59c2831_r1
+  - S_head_on_de176842_b6a40c60_r1
+  - S_head_on_de176842_b7fe7ead_r1
+  - S_head_on_de176842_c36d5d49_r1
+  - S_head_on_de176842_ce2a06ef_r1
+  - S_head_on_de176842_dbd98c92_r1
+  - S_head_on_de176842_e57e5fb0_r1
+  - S_head_on_de176842_f3d09c23_r1
+  - S_head_on_eeca610e_02604456_r1
+  - S_head_on_eeca610e_0f57f8a5_r1
+  - S_head_on_eeca610e_1868bff4_r1
+  - S_head_on_eeca610e_231c8154_r1
+  - S_head_on_eeca610e_2ec958bb_r1
+  - S_head_on_eeca610e_3cb16ae9_r1
+  - S_head_on_eeca610e_3dee0df5_r1
+  - S_head_on_eeca610e_5767d932_r1
+  - S_head_on_eeca610e_68f09b97_r1
+  - S_head_on_eeca610e_74cb78c1_r1
+  - S_head_on_eeca610e_81bae7c3_r1
+  - S_head_on_eeca610e_8ea28db3_r1
+  - S_head_on_eeca610e_9950986f_r1
+  - S_head_on_eeca610e_9b752a36_r1
+  - S_head_on_eeca610e_b1d97a31_r1
+  - S_head_on_eeca610e_b59c2831_r1
+  - S_head_on_eeca610e_b6a40c60_r1
+  - S_head_on_eeca610e_bcb9cb2c_r1
+  - S_head_on_eeca610e_cb859069_r1
+  - S_head_on_eeca610e_ce2a06ef_r1
+  - S_head_on_eeca610e_dbd98c92_r1
+  - S_head_on_eeca610e_e57e5fb0_r1
+  - S_head_on_eeca610e_f3d09c23_r1
+  - S_head_on_eeca610e_f79677df_r1
+  held_out_sessions:
+  - S_head_on_02dfbadb_02604456_r1
+  - S_head_on_02dfbadb_55c9ae40_r1
+  - S_head_on_02dfbadb_68f09b97_r1
+  - S_head_on_02dfbadb_6ab9c72e_r1
+  - S_head_on_02dfbadb_74cb78c1_r1
+  - S_head_on_02dfbadb_7eed7b59_r1
+  - S_head_on_02dfbadb_81bae7c3_r1
+  - S_head_on_02dfbadb_8ea28db3_r1
+  - S_head_on_02dfbadb_b59c2831_r1
+  - S_head_on_02dfbadb_dbd98c92_r1
+  - S_head_on_b9b68d1f_2ec958bb_r1
+  - S_head_on_b9b68d1f_68f09b97_r1
+  - S_head_on_b9b68d1f_74cb78c1_r1
+  - S_head_on_b9b68d1f_800a3b04_r1
+  - S_head_on_b9b68d1f_b7fe7ead_r1
+  - S_head_on_b9b68d1f_cb859069_r1
+  - S_head_on_b9b68d1f_ce2a06ef_r1
+  - S_head_on_de176842_02604456_r1
+  - S_head_on_de176842_2ec958bb_r1
+  - S_head_on_de176842_3dee0df5_r1
+  - S_head_on_de176842_5767d932_r1
+  - S_head_on_de176842_9950986f_r1
+  - S_head_on_de176842_bcb9cb2c_r1
+  - S_head_on_de176842_cb859069_r1
+  - S_head_on_de176842_f79677df_r1
+  - S_head_on_eeca610e_51dfba80_r1
+  - S_head_on_eeca610e_7eed7b59_r1
+  - S_head_on_eeca610e_c36d5d49_r1
+  failed_sessions_shown:
+  - S_head_on_02dfbadb_1868bff4_r1
+  - S_head_on_02dfbadb_51dfba80_r1
+  - S_head_on_02dfbadb_bcb9cb2c_r1
+  - S_head_on_02dfbadb_ce2a06ef_r1
+  - S_head_on_b9b68d1f_02604456_r1
+  - S_head_on_b9b68d1f_6ab9c72e_r1
+  - S_head_on_b9b68d1f_7eed7b59_r1
+  - S_head_on_b9b68d1f_9b752a36_r1
+  - S_head_on_b9b68d1f_b6a40c60_r1
+  - S_head_on_b9b68d1f_f3d09c23_r1
+  - S_head_on_b9b68d1f_f79677df_r1
+  - S_head_on_de176842_1caa9a84_r1
+  - S_head_on_de176842_b1d97a31_r1
+  - S_head_on_eeca610e_1caa9a84_r1
+  - S_head_on_eeca610e_55c9ae40_r1
+  - S_head_on_eeca610e_6ab9c72e_r1
+  - S_head_on_eeca610e_800a3b04_r1
+  - S_head_on_eeca610e_b7fe7ead_r1
+  sampled_sessions:
+    run_1:
+    - S_head_on_02dfbadb_1caa9a84_r1
+    - S_head_on_02dfbadb_b1d97a31_r1
+    - S_head_on_02dfbadb_b7fe7ead_r1
+    - S_head_on_02dfbadb_cb859069_r1
+    - S_head_on_b9b68d1f_1caa9a84_r1
+    - S_head_on_b9b68d1f_9950986f_r1
+    - S_head_on_de176842_55c9ae40_r1
+    - S_head_on_de176842_6ab9c72e_r1
+    - S_head_on_eeca610e_2ec958bb_r1
+    - S_head_on_eeca610e_3cb16ae9_r1
+    - S_head_on_eeca610e_74cb78c1_r1
+    - S_head_on_eeca610e_8ea28db3_r1
+    - S_head_on_eeca610e_9950986f_r1
+    - S_head_on_eeca610e_b59c2831_r1
+    - S_head_on_eeca610e_f3d09c23_r1
+    run_2:
+    - S_head_on_02dfbadb_1caa9a84_r1
+    - S_head_on_02dfbadb_9950986f_r1
+    - S_head_on_02dfbadb_b7fe7ead_r1
+    - S_head_on_b9b68d1f_1caa9a84_r1
+    - S_head_on_b9b68d1f_dbd98c92_r1
+    - S_head_on_de176842_800a3b04_r1
+    - S_head_on_de176842_b59c2831_r1
+    - S_head_on_de176842_ce2a06ef_r1
+    - S_head_on_de176842_e57e5fb0_r1
+    - S_head_on_eeca610e_231c8154_r1
+    - S_head_on_eeca610e_81bae7c3_r1
+    - S_head_on_eeca610e_9b752a36_r1
+    - S_head_on_eeca610e_b59c2831_r1
+    - S_head_on_eeca610e_dbd98c92_r1
+    - S_head_on_eeca610e_e57e5fb0_r1
+    run_3:
+    - S_head_on_02dfbadb_0f57f8a5_r1
+    - S_head_on_02dfbadb_3cb16ae9_r1
+    - S_head_on_02dfbadb_9b752a36_r1
+    - S_head_on_02dfbadb_e57e5fb0_r1
+    - S_head_on_b9b68d1f_1caa9a84_r1
+    - S_head_on_b9b68d1f_231c8154_r1
+    - S_head_on_b9b68d1f_bcb9cb2c_r1
+    - S_head_on_de176842_800a3b04_r1
+    - S_head_on_de176842_81bae7c3_r1
+    - S_head_on_de176842_e57e5fb0_r1
+    - S_head_on_eeca610e_02604456_r1
+    - S_head_on_eeca610e_3dee0df5_r1
+    - S_head_on_eeca610e_81bae7c3_r1
+    - S_head_on_eeca610e_b59c2831_r1
+    - S_head_on_eeca610e_f79677df_r1
+  debrief_sources_status: unchecked

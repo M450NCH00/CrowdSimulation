@@ -46,7 +46,7 @@ from ..rules.database import file_sha256
 from . import rules as R
 from .mock import POLICIES as MOCK_POLICIES
 from .prompt import DESIGN_FACTORS, ExtractTemplate, RenderedExtraction, render, retry_message, sample_sessions
-from .table import COLUMNS, Tables, as_csv, build_tables, factor_margins, failed_table, gate, pooled_sessions, read_source
+from .table import Tables, as_csv, build_tables, factor_margins, failed_table, gate, pooled_sessions, read_source
 
 LAYER = "rule_extraction"
 SCHEMA_VERSION = 1
@@ -270,7 +270,7 @@ def plan(config: ExtractionConfig) -> Plan:
             plan_.skipped = (f"{encounter_type} failed its resolution gate ({result['resolved']} of {result['n']} design sessions "
                              f"resolved in plan_only, threshold {result['threshold']}): no rule is extracted from it")
         else:
-            tables = build_tables(sessions, sources, encounter_type, config.held_out_share, config.held_out_seed)
+            tables = build_tables(sessions, sources, encounter_type, config.held_out_share, config.held_out_seed, template.column_set)
             if not tables.main_sessions:
                 plan_.skipped = f"{encounter_type}: no resolved session is left for the main table"
             else:
@@ -371,7 +371,10 @@ def extract_once(
             "started_utc": response.started_utc, "failed_sends": response.failed_attempts,
         })
         try:
-            rules_raw = R.read_reply(response.content)
+            if template["version"] >= 2:  # the colon repair, from extract_v2 on (issue #164; rules.py)
+                rules_raw, entry["repaired"] = R.read_reply_repairing(response.content)
+            else:
+                rules_raw = R.read_reply(response.content)
             entry["parse_error"] = None
             record["attempts"].append(entry)
             break
@@ -383,7 +386,7 @@ def extract_once(
     if record["outcome"] is None:
         record["outcome"] = RUN_COMPLETED if rules_raw is not None else RUN_UNREADABLE
     for position, raw in enumerate(rules_raw or [], start=1):
-        checked = R.check_rule(raw)
+        checked = R.check_rule(raw, tables.readable)
         entry = {"index": position, **checked.as_dict()}
         if checked.stored and checked.predict is not None:
             entry["fidelity"] = R.fidelity(checked.predict, tables.main, tables.held_out)
@@ -412,7 +415,7 @@ def combine(config: ExtractionConfig, plan_: TypePlan, records: Sequence[Mapping
         row = []
         for rule in record["rules"]:
             stored = rule["category"] in R.STORED and rule["predict"] is not None
-            row.append(R.read_predict(rule["predict"]) if stored else None)
+            row.append(R.read_predict(rule["predict"], tables.readable) if stored else None)
         predicts.append(row)
     groups = R.group_rules(predicts, tables.main, config.agreement_min)
     runs = len(config.run_seeds)
@@ -494,7 +497,7 @@ def stored_rule(config: ExtractionConfig, plan_: TypePlan, group: Mapping[str, A
     run, index = group["representative"]["run"] - 1, group["representative"]["rule_index"] - 1
     entry = records[run]["rules"][index]
     raw = entry["raw"]
-    predict = R.read_predict(entry["predict"])
+    predict = R.read_predict(entry["predict"], tables.readable)
     body = {key: raw[key] for key in R.REQUIRED if key in raw and key not in ("references", "predict")}
     rule_id = f"x_{plan_.encounter_type}_{R.rule_hash({'raw': raw, 'predict': entry['predict']})[:10]}"
     models = sorted({a.get("model") for r in records for a in r["attempts"] if a.get("model")})
@@ -581,7 +584,7 @@ def write_tables(folder: Path, plan_: TypePlan) -> None:
     })
     for name, rows in (("main.csv", tables.main), ("held_out.csv", tables.held_out)):
         (folder / "tables").mkdir(parents=True, exist_ok=True)
-        (folder / "tables" / name).write_text(as_csv(rows, COLUMNS) + "\n", encoding="utf-8", newline="\n")
+        (folder / "tables" / name).write_text(as_csv(rows, tables.columns) + "\n", encoding="utf-8", newline="\n")
     (folder / "tables" / "failed.csv").write_text(
         as_csv(failed_table(tables.failed_sessions), ("condition", "geometry", "first_sides_of_the_two", "failure", "sessions")) + "\n",
         encoding="utf-8", newline="\n")
