@@ -67,6 +67,37 @@
     largest call's bound (0.026), with room for a rerun.
 - Next step: ask the user for approval and a cap.
 
+### 2026-11-29 10:18 UTC — approval, the pilot, the colon repair, the run (paid, off-peak)
+- The user chose "Approve, cap USD 0.10 (Recommended)" for #164 only. It is recorded in `CLAUDE.md`
+  and the config, with a test that the two agree (commit `93830278e`). The balance was USD 4.26.
+- **Pilot** (run 1, `--limit 1`, 10:11 UTC): **unreadable**, USD 0.0079. Both replies were complete
+  (finish `stop`), with 6 rules each, but held unquoted values with ": " ("rule: X is given room: the
+  other moves"), which is not YAML. RF-11's first replies all failed the same way.
+- **Decision (the user's, from my options):** "Add the repair, redo run 1". From `extract_v2` on, a
+  reply that is not YAML is read once more with such values quoted (`rules.repair_colons`,
+  `read_reply_repairing`; commit `6515886d8`). The attempt's record says `repaired`.
+  - Tested on every reply on record: it reads the 4 complete failed replies (RF-11 runs 1 and 2, and
+    the pilot's two) and leaves the 3 readable ones identical.
+  - It refuses RF-11 run 3's first reply, which was cut off at its cap. `extract_v1` reads as before
+    (a test).
+  - The pilot's record is set aside as `head_on/runs/run_1.unreadable1.json`, still counted in the
+    spend.
+  - A first version also quoted "- when:" (a key opening a block); a mock test caught it, and it is
+    fixed.
+- Run 1 again (10:16 UTC), then runs 2 and 3 (10:16:49 to 10:17:26 UTC): all completed with one call
+  each, runs 1 and 3 repaired. In total **5 calls, USD 0.0179** (cap 0.10), all `off_peak`, no error,
+  fingerprint `bc19ba97…`. Balance after: **USD 4.25**.
+- Results (`runs/rf58_round1_head_on/extraction_report.md`): 21 rules over 3 runs (15 valid, 5
+  schema errors, 1 needing communication, none protected); 5 kept.
+  - **One kept rule beats its baseline: slow a little for someone with a cane, a suitcase or a
+    phone** (held out 0.71 against 0.43).
+  - The kept speed rule ("the slower slows first") does worse than its baseline (0.39 against 0.43):
+    in the plans the slower slows first in 23 of 52 rows, the faster in 28 of 52.
+  - No rule predicts who passes first by speed, although a post hoc benchmark of mine ("faster first,
+    otherwise together") scores 0.71 against 0.43 on the same held-out rows.
+  - Keep right equals its baseline (0.66). There are no references.
+- README row added; `CLAUDE.md` budget updated.
+
 ## Open questions / risks
 - RF-11's first replies were all unreadable YAML (a colon in an unquoted value), so each run cost two
   calls. `extract_v2` keeps the reply format word for word, so this will likely happen again. It costs
@@ -78,3 +109,20 @@
   passing side and whether they stopped. Most rows are marked `coin_flip`.
 
 ## Summary (fill in at the end)
+- **Done:** rule extraction on the current set-up (USD 0.0179 of 0.10; balance USD 4.25).
+  - New: `extract_v2` (frozen), column set 2 (speed columns), and the colon repair from `extract_v2`
+    on (the user's decision). RF-11's prompts and reading are unchanged (tests).
+- **Result:** one kept rule beats its baseline: slow slightly and step aside early for someone with a
+  cane, a suitcase or a phone (0.71 against 0.43 held out). No kept rule reads assertiveness.
+- **The method's limit:** the extractor reads what the agents planned, so it missed who passes first
+  by speed. That pattern is in the outcomes, not in the plans, and comes from the mechanics.
+- **Verified:**
+  - `tests/test_rf58_extraction.py` (17 tests): RF-11's prompts render as recorded; the colon repair
+    on every reply on record; v1 and v2 reading; the cap.
+  - The extraction, translation and template tests (273 passed, 25 skipped, before the repair) and
+    116 passed in the extraction and translation files after it. `analysis/tests/test_extraction_tables.py`
+    passes.
+  - Mock rehearsals before and after the repair.
+- **Next (each its own issue):** translate the kept rules into rule format 4 (RF-31) and check the
+  fragile-person rule against the human targets (RF-37's promotion table). Optionally, an extractor
+  template that asks about outcomes such as `passed_first` directly (a user decision).
