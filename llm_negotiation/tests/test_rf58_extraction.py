@@ -128,6 +128,15 @@ def test_rf58s_config_is_rf11s_method_on_rf57s_two_runs(rf58_plan):
     assert (len(head_on.tables.main_sessions), len(head_on.tables.held_out_sessions), len(head_on.tables.failed_sessions)) == (82, 28, 18)
 
 
+def test_the_cap_is_the_one_claude_md_records_for_issue_164():
+    from negsim.configutil import REPO_ROOT
+
+    recorded = (REPO_ROOT / "CLAUDE.md").read_text(encoding="utf-8").replace("\r\n", "\n")
+    assert "**Approved for issue #164 only, 2026-11-29:**" in recorded
+    assert "**USD 0.10** on that\n     experiment's own calls\n     (`experiment_name: rf58_round1_head_on`" in recorded
+    assert X.ExtractionConfig.load(RF58).budget["cap_usd"] == 0.10
+
+
 def test_no_earlier_extraction_config_uses_extract_v2():
     for path in (PACKAGE_ROOT / "configs" / "extraction").glob("*.yaml"):
         if path.name == "rf58_round1_head_on.yaml":
