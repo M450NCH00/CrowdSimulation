@@ -105,3 +105,28 @@ difference, waits for run 1's result), and **"trait words only"**: "You are conf
 - v3 resolves more sessions (228 against 206 of 256), with no target lost.
 - Open: run 2 (a speed difference, counterbalanced against assertiveness) needs its own design, approval
   and cap; #161 stays open for it. Knorr2016's full text is still to be read (browser download).
+
+# Run 2: a speed difference (branch `feat/161-rf57-run2-speed`, cut from `origin/main` after PRs #158, #160 and #162 merged)
+
+## Understanding (2026-11-29)
+- Free checks: per-agent speeds already exist (`agents.overrides`, used by `overtaking.yaml` at 1.48 / 1.10
+  m/s); agents are told both speeds in m/s (`resolve_v12`'s `self_motion` and `seen_motion`). The resolution
+  layer has no crossing plug-in (passing only: head-on, passage, overtaking).
+- **Flaw raised with the user:** in head-on, `who_passed_first` is the first out of the conflict zone, so the
+  faster walker leaves first by kinematics alone; H7's speed half would pass mechanically. Knorr2016 used
+  crossing paths.
+- The design's `mapping` factor is balanced against `assertiveness` (64 sessions each of assertive p1 with
+  p1 the lower or the higher agent), so with agent 0 always faster, assertive-and-faster and
+  assertive-and-slower come out 64 each with no change to the design.
+- The user's decisions (2026-11-29): **head-on with a speed gap** (my recommendation; read the 64 sessions
+  where the assertive person is slower, and report the speed half against plain ORCA as a mechanical
+  baseline, not as a pass), and **1.48 against 1.10 m/s** (Moussaid 2009's mean +/- SD).
+
+## Plan (run 2)
+1. New files only: `configs/cases/rf57_source_head_on_speeds.yaml` (source, plain ORCA, round 1's two
+   geometries) and `configs/cases/rf57_speed_cases_v1.yaml` (case set `rf57_speed_v1`).
+2. Run the source, extract the cases, check their speeds and the baseline's who-first.
+3. `configs/resolution/rf57_round1_head_on_speeds.yaml`: run 1's config with only the geometries (and name,
+   cap) changed; tests; mock rehearsal; cost estimate; ask for approval and a cap.
+
+## Progress log (run 2)
