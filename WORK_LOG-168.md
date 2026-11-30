@@ -75,6 +75,16 @@
   per-run logs were not ignored. I added RF-38's four lines for `rf60_*`. 4,402 files (83 MB, none over
   1.5 MB) are left to commit: each run's config, outcome and measures, as RF-18, RF-37 and RF-38 keep.
 - README row for RF-60.
+- **Tests** (pytest 9.2.0): the full suite had 3 failures.
+  - `test_human_target_recent.py::test_rf37s_study_is_unchanged_by_the_new_one` [mine]: it expected only
+    rf37 and rf38. Now it counts rf60 and rf60_cane.
+  - Two not from this branch, left as they are:
+    - `test_reexecute.py::test_keep_line_changes_nothing_for_a_plan_without_a_move_aside`: pytest 9's
+      `approx` refuses nested tuples, and the test is unchanged since 2026-10-25;
+    - `test_encounter_protocol.py::test_stop_at_cap_...`: `cost.json` against the mock ledger, with no
+      change to `negsim/resolution` or `negsim/llm` here. Possibly peak-hour pricing (run at 08:00 UTC),
+      not checked.
+  - The 22 tests of RF-60's files pass.
 
 ## Open questions / risks
 - For the user: a new version of the sidestep rule whose step starts on time to the meeting, not as soon
