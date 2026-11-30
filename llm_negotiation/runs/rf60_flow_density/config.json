@@ -1,0 +1,165 @@
+{
+  "layer": "rule_set_evaluation",
+  "schema_version": 1,
+  "experiment": {
+    "experiment_name": "rf60_flow_density",
+    "description": "RF-59's two candidates (issue #166) alone and together, the reference set and plain ORCA in the two-way flow at 15 + 15 and 75 + 75, people at sourced shares.\n",
+    "rules": {
+      "ext_head_on_47a47cc01b": {
+        "from": "runs/rf59_round1_head_on/rule_db_staging/extracted",
+        "version": 2
+      },
+      "ext_head_on_01d05eb8ef": {
+        "from": "runs/rf59_round1_head_on/rule_db_staging/extracted",
+        "version": 2,
+        "priority": 600,
+        "reason": "Both translations have priority 500 and both match a head-on in which one person has a cane, a suitcase or a phone, so the loader refuses them together (ambiguous). As the user chose for RF-38's pair of rules, the narrower rule (the fragile-person rule) wins where both match; the sidestep rule applies to every other head-on."
+      }
+    },
+    "left_out": [
+      {
+        "rule": "ext_head_on_19da31c867 (RF-59, the slower person slows)",
+        "reason": "not a candidate; resolved no Step 1 session and made 4 to 9 times the baseline's collisions in crowd screening"
+      },
+      {
+        "rule": "ext_head_on_3b2cdb1393 (RF-59, the other gives room and follows)",
+        "reason": "not a candidate; resolved no Step 1 session and made 6 to 8 times the baseline's collisions in crowd screening"
+      },
+      {
+        "rule": "ext_head_on_ad20449a9c (RF-59, both turn 30 degrees left)",
+        "reason": "not a candidate; its action was added by the translator (the extracted rule says only that nobody stops)"
+      }
+    ],
+    "arms": [
+      {
+        "name": "sidestep_right",
+        "rules": [
+          "ext_head_on_47a47cc01b"
+        ],
+        "database": null,
+        "ruleset": null,
+        "judged": true,
+        "description": "Both step 0.45 m to their own right in every head-on."
+      },
+      {
+        "name": "fragile_alone",
+        "rules": [
+          "ext_head_on_01d05eb8ef"
+        ],
+        "database": null,
+        "ruleset": null,
+        "judged": true,
+        "description": "The fragile-person rule alone (it applies only when either has a cane, a suitcase or a phone)."
+      },
+      {
+        "name": "both_runnable",
+        "rules": [
+          "ext_head_on_47a47cc01b",
+          "ext_head_on_01d05eb8ef"
+        ],
+        "database": null,
+        "ruleset": null,
+        "judged": true,
+        "description": "Both rules; the fragile-person rule wins where both match."
+      },
+      {
+        "name": "reference_default",
+        "rules": [],
+        "database": "rule_db",
+        "ruleset": "default",
+        "judged": false,
+        "description": "rule_db's hand-written seed rules of issue"
+      }
+    ],
+    "scenarios": [
+      {
+        "name": "flow_15",
+        "scenario": "configs/scenarios/bidirectional_flow.yaml",
+        "rotate_people": false,
+        "note": "The two-way flow, 15 + 15, people at sourced shares.",
+        "scenario_overrides": {
+          "geometry": {
+            "agents_per_direction": 15
+          }
+        },
+        "population": "configs/populations/singapore_street_v1.yaml",
+        "population_sha256": "dfd92225553c999a2b5de0400489d100daba6d5fc88900e59860171bfe8b8045",
+        "purpose": "realistic",
+        "seeds": 10
+      },
+      {
+        "name": "flow_75",
+        "scenario": "configs/scenarios/bidirectional_flow.yaml",
+        "rotate_people": false,
+        "note": "The two-way flow, 75 + 75, people at sourced shares.",
+        "scenario_overrides": {
+          "geometry": {
+            "agents_per_direction": 75
+          }
+        },
+        "population": "configs/populations/singapore_street_v1.yaml",
+        "population_sha256": "dfd92225553c999a2b5de0400489d100daba6d5fc88900e59860171bfe8b8045",
+        "purpose": "realistic",
+        "seeds": 10
+      }
+    ],
+    "baseline": "orca_perturbed_v1",
+    "seed": 30900,
+    "seeds": 10,
+    "people": {
+      "ages": [
+        25,
+        70
+      ],
+      "genders": [
+        "female",
+        "male"
+      ]
+    },
+    "trajectory_stride": 10,
+    "alpha": 0.05,
+    "verdict_rule": 2
+  },
+  "software": {
+    "negsim": "0.1.0"
+  },
+  "created_utc": "2026-11-29T13:03:18+00:00",
+  "git": {
+    "commit": "625875dbea66718ecb6038877d450a9f8be527ae",
+    "dirty": true
+  },
+  "judged_utc": "2026-11-29T13:03:20+00:00",
+  "judged_git": {
+    "commit": "625875dbea66718ecb6038877d450a9f8be527ae",
+    "dirty": true
+  },
+  "copied": [
+    {
+      "file": "rules/ext_head_on_47a47cc01b.v1.yaml",
+      "from": "runs/rf59_round1_head_on/rule_db_staging/extracted/rules/ext_head_on_47a47cc01b.v1.yaml",
+      "sha256": "639a8c520233a69ff2dd84e3bc84eccba280f70cd8f99dbb6faf28e0e3438924"
+    },
+    {
+      "file": "rules/ext_head_on_47a47cc01b.v2.yaml",
+      "from": "runs/rf59_round1_head_on/rule_db_staging/extracted/rules/ext_head_on_47a47cc01b.v2.yaml",
+      "sha256": "4185aa08d78fe5f7b078000ce40a499a1f7f39fa24c4585c3ba57e289701ae6d"
+    },
+    {
+      "file": "rules/ext_head_on_01d05eb8ef.v1.yaml",
+      "from": "runs/rf59_round1_head_on/rule_db_staging/extracted/rules/ext_head_on_01d05eb8ef.v1.yaml",
+      "sha256": "c021cb8ba28ff7b1d21a478ada0b69f65f0c1d580ef843ec0c4269ee0a273a45"
+    },
+    {
+      "file": "rules/ext_head_on_01d05eb8ef.v2.yaml",
+      "from": "runs/rf59_round1_head_on/rule_db_staging/extracted/rules/ext_head_on_01d05eb8ef.v2.yaml",
+      "sha256": "faafadbe69864e0d10bdf7b3b48963c7355200f421350f26ee4b71a3b6ba1ddc"
+    },
+    {
+      "file": "rules/ext_head_on_01d05eb8ef.v3.yaml",
+      "from": null,
+      "sha256": "1ce7f60126dadc00e803992f2f3e67e7c48d2f7030f654a7111928bde476ee82",
+      "new_version_of": 2,
+      "priority": 600
+    }
+  ]
+}
