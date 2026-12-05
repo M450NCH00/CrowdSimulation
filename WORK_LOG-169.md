@@ -97,6 +97,22 @@ whichever description wins, each with its own approval and cap.
   a swap with an assertive walker hurrying at 2.0 m/s.
 - Decision [mine, within the approved plan]: nothing to fix; the remaining 252 started at 04:45 UTC.
 
+### 2026-12-05 06:37 UTC — the run, the balance and the analysis
+- Run: the remaining 252 sessions, 04:44:55 to 06:34:52 UTC, exit 0. All 272 completed. 1,925 calls
+  (1,381 decision sends, 544 debriefs), **USD 0.3219** in `cost.json` and the ledger (cap 0.60), all
+  `off_peak`, no API error, fingerprint `bc19ba97…` on every call. Full line for 1,332 of 1,332 people
+  in view. Cache-miss tokens a send: 357 (RF-57 run 1: 353).
+- Balance (`GET /user/balance`, the key not printed): **USD 3.92** (4.24 before). Recorded in `CLAUDE.md`.
+- Analysis (`python -m negsim.human_targets.full_detail`, `python -m analysis.start_walls`):
+  - resolved 232/256 against RF-57 run 1's 228 (22 lost, 26 gained, McNemar p 0.67); no change by start;
+  - same-wall starts 102 against 105, recovered 0.78 against 0.79: the left/right failure is untouched;
+  - decision points a session 4.88 against 5.01; unreadable 2.9% against 3.4%;
+  - H7: assertive first 30 to 10 (p 0.002) against 28 to 14 (p 0.044); the runs do not differ
+    (Fisher p 0.47). The verdict is now "opposite (assertiveness, older)"; gender no longer significant.
+  - Post hoc (scratch script, not committed): not explained by planned speed (same first speed: 24 to 9
+    against 16 to 8). Replies citing speed, distance or width: 223 of 1,333 against 170 of 1,363.
+- Wrote `runs/rf61_round1_head_on_full_detail/comparison_report.md` and the README row.
+
 ## Open questions / risks
 - **The 10 m detail range is a design choice, not a sourced recognition range.** Whether people can
   judge someone's speed, width and changes of course at 5 to 10 m is not measured here. It is the
@@ -108,3 +124,13 @@ whichever description wins, each with its own approval and cap.
 - **Model fingerprint:** check it against RF-57 run 1's before comparing (memory: drift seen before).
 
 ## Summary (fill in at the end)
+- **Built:** `llm_view_v2.yaml` (detail range 10 m), RF-61's config, `negsim/human_targets/full_detail.py`,
+  `tests/test_rf61_full_detail.py`; docs in `resolution.md` and `parameters.md`. Earlier configs unchanged
+  (`llm_view_v1` hash pinned).
+- **Paid:** USD 0.3219 of the USD 0.60 cap; balance USD 3.92.
+- **Result:** describing everyone in full out to 10 m does not change resolution (232 against 228 of 256,
+  p 0.67). The remaining failures are same-wall starts, which more description does not fix. H7's verdict
+  moved from gender back to assertiveness between two runs that do not differ, so RF-57 run 1's reading
+  sat on the threshold.
+- **Next (not approved):** thinking mode on (RF-53's full stage 2). My recommendation is on
+  `llm_view_v2`, compared with RF-61; it needs the user's choice, approval and cap.
