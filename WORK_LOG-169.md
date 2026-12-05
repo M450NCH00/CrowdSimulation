@@ -78,6 +78,25 @@ whichever description wins, each with its own approval and cap.
   - Balance (`GET /user/balance`, the key not printed): **USD 4.24** (as after RF-59).
 - Next: ask the user for the approval and cap; no paid call before it is recorded in `CLAUDE.md`.
 
+### 2026-12-05 04:44 UTC — approval, cap and the pilot (20 sessions, paid, off-peak)
+- The user chose "Approve, cap USD 0.60 (Recommended)". Recorded in `CLAUDE.md` (pending sign-offs,
+  item 1) and the config, with a test that the two agree (commit `e63c61e9c`). `main`'s `CLAUDE.md`
+  does not yet hold #164's and #166's approvals (PRs #165 and #167 are open), so #169's entry follows
+  #161's; merging those PRs will need the three entries kept in order.
+- Balance at 04:19 UTC: **USD 4.24**.
+- Pilot: `--client deepseek --confirm --limit 20`, 04:33:04 to 04:44:03 UTC (a Saturday, off-peak).
+  112 sends, **USD 0.0258**, all `off_peak`, no API error; fingerprint `bc19ba97cbe016479903222bb1578db6`
+  on all 112 (RF-57 run 1's). Projected for 272: about **USD 0.35**. Cache-miss tokens a send: 404
+  (RF-57 run 1: 353). Every person in view had the full line (105 of 105).
+- Unreadable after retries: 5 of 106 decision points (RF-57 run 1: 45 of 1,363, 0.033), all format
+  slips seen before (a `start` of `"other_passes"`, an `until` at 0 m), none about the description.
+- Outcomes against RF-57 run 1's same 20 sessions (too few to read): resolved 17 against 20. The 3
+  are all aligned starts. Read by hand: `S_head_on_de176842_1caa9a84_r2` is the known left/right
+  failure (agent 0 to its left, agent 1 to its right, the same wall; agent 1 is told "moved over to
+  your right", says the gap has closed, and keeps going right); `S_head_on_de176842_9950986f_r4` is
+  a swap with an assertive walker hurrying at 2.0 m/s.
+- Decision [mine, within the approved plan]: nothing to fix; the remaining 252 started at 04:45 UTC.
+
 ## Open questions / risks
 - **The 10 m detail range is a design choice, not a sourced recognition range.** Whether people can
   judge someone's speed, width and changes of course at 5 to 10 m is not measured here. It is the

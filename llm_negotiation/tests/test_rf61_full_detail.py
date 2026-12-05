@@ -149,3 +149,15 @@ def test_the_cap_is_the_one_claude_md_records_for_issue_169():
     assert "**Approved for issue #169 only, 2026-12-05:**" in recorded
     assert "**USD 0.60** on that experiment's own calls\n     (`experiment_name: rf61_round1_head_on_full_detail`" in recorded
     assert load_yaml(resolve_path(RF61))["budget"]["cap_usd"] == 0.60
+
+
+# --- the analysis (negsim.human_targets.full_detail) -------------------------------------------------
+
+
+def test_the_analysis_compares_rf57_run_1_with_rf61_on_round_1s_two_starts():
+    from negsim.human_targets import full_detail as D
+
+    rf57, rf61 = E.ResolutionConfig.load(RF57), E.ResolutionConfig.load(RF61)
+    assert (D.BEFORE[1], D.AFTER[1]) == (rf57.experiment_name, rf61.experiment_name)
+    assert sorted(case for _, case in D.STARTS) == sorted(g.split("@")[0] for g in rf61.design.as_dict()["geometries"])
+    assert len({label for label, _ in D.STARTS}) == 2
