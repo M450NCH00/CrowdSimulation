@@ -46,7 +46,7 @@ whichever description wins, each with its own approval and cap.
   - `llm_view_v2.yaml` (one value changed, tagged `[design]`); `rf61_round1_head_on_full_detail.yaml`.
     `--plan`: 272 silent sessions, the same worst-case figure as RF-57 run 1 (USD 41.60: the preview's
     worst case does not depend on the detail range).
-  - `tests/test_rf61_full_detail.py` (11 tests). Enumerations updated with a note:
+  - `tests/test_rf61_full_detail.py` (9 tests). Enumerations updated with a note:
     `test_ethnicity.py` (the skip list: `llm_view_v2.yaml` and the new config) and
     `test_rf57_trait_words.py` (RF-61 uses `resolve_factors_v3` too).
 - Result: `test_rf61_full_detail.py`, `test_rf57_trait_words.py`, `test_rf55_short_moved.py`,

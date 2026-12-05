@@ -142,10 +142,10 @@ def test_no_earlier_config_uses_llm_view_v2():
         assert "llm_view_v2" not in str(load_yaml(path).get("llm_view") or ""), path.name
 
 
-def test_the_cap_is_a_placeholder_until_the_approval_is_recorded():
+def test_the_cap_is_the_one_claude_md_records_for_issue_169():
     from negsim.configutil import REPO_ROOT
 
-    recorded = (REPO_ROOT / "CLAUDE.md").read_text(encoding="utf-8")
-    cap = load_yaml(resolve_path(RF61))["budget"]["cap_usd"]
-    if "**Approved for issue #169 only" not in recorded:
-        assert cap == 0.01
+    recorded = (REPO_ROOT / "CLAUDE.md").read_text(encoding="utf-8").replace("\r\n", "\n")
+    assert "**Approved for issue #169 only, 2026-12-05:**" in recorded
+    assert "**USD 0.60** on that experiment's own calls\n     (`experiment_name: rf61_round1_head_on_full_detail`" in recorded
+    assert load_yaml(resolve_path(RF61))["budget"]["cap_usd"] == 0.60

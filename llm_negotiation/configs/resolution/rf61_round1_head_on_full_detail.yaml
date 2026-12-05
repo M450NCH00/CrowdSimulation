@@ -4,8 +4,8 @@
 #   python run_experiment.py configs/resolution/rf61_round1_head_on_full_detail.yaml --plan
 #   python run_experiment.py configs/resolution/rf61_round1_head_on_full_detail.yaml --out runs_mock/rf61   # mock rehearsal
 #
-# PAID RUN: NOT APPROVED YET. Until the user records the approval and cap for issue #169 in CLAUDE.md
-# (pending sign-offs, item 1), budget.cap_usd is a placeholder (USD 0.01) and no paid call may be made.
+# PAID RUN: approved for issue #169 only, 2026-12-05 (CLAUDE.md, pending sign-offs, item 1): all 272
+# sessions, cap USD 0.60 on this experiment's own calls, off-peak, a pilot (--limit) first.
 #
 # RF-57 run 1's config (configs/resolution/rf57_round1_head_on_trait_words.yaml) with only these changes:
 # - the experiment name and the description;
@@ -14,7 +14,7 @@
 #   and in round 1's head-on case every decision point is 5.0 to 9.8 m away (the user's request of
 #   2026-12-05). Someone 5 to 10 m away is now told the other's speed, whether the distance is shrinking,
 #   their body width and every change since the last look, in resolve_v12's own full-line words;
-# - budget.cap_usd: a placeholder until the user's approval.
+# - budget.cap_usd: the user's approved cap for #169, USD 0.60.
 # Everything else is RF-57 run 1's (and so RF-55's and RF-40's): the design (32 cells x 2 geometries x 4
 # repeats, and the 16 pair sessions: 272), the people, who is asked first, keep_line_replan, 6 decision
 # points, the turn-taking exchange, resolve_v12, resolve_factors_v3, resolve_debrief_v2, the model and
@@ -141,6 +141,6 @@ llm:
   transport_retries: 2
 
 budget:
-  cap_usd: 0.01           # [placeholder] until the user's approval for #169 (CLAUDE.md, pending item 1)
+  cap_usd: 0.60           # the user's approval of 2026-12-05 for #169 only (CLAUDE.md, pending item 1)
   ledger: spend_ledger.jsonl
   over_cap: stop_at_cap
