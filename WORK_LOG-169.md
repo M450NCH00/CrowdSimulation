@@ -1,0 +1,70 @@
+# Work Log — Issue #169: RF-61, full detail out to 10 m: llm_view_v2 on RF-57 run 1's silent sessions, thinking off
+
+**Issue:** https://github.com/M450NCH00/CrowdSimulation/issues/169
+**Branch:** feat/169-rf61-full-detail-10m (cut from `origin/main` at 7832ad94c, PR #163's merge)
+**Started:** 2026-12-05 03:47 UTC
+
+## Understanding the issue
+The user asked (2026-12-05) where D2's "one short line from 5 to 10 m" came from. Answer, from
+`docs/resolution.md` (D2, D12) and `docs/parameters.md` (section 8.1):
+
+- the **10 m** seeing range and the **75°** cone are Moussaïd, Helbing & Theraulaz 2011's model
+  parameters (dmax, φ), fitted to corridor experiments;
+- the **5 m** detail range is Rio, Dachner & Warren 2018, abstract only: a neighbour's *influence*
+  decays to zero by 5 m, measured while walking *with* a virtual crowd;
+- **one short line from 5 to 10 m** has no source. It was a design choice of D2 (2026-10-22,
+  commit `1def3cc8e`, issue #72).
+
+In round 1's head-on case every decision point is 5.0 to 9.8 m away, so no agent was ever given a
+full line. `resolve_v3`, `resolve_v4` and `resolve_v12` each put one part back on the short line;
+`resolve_v12`'s alone took the resolved share from 163 to 206 of 256 (RF-55).
+
+The user then decided (2026-12-05) to split the next paid work into two steps: first the fuller
+description with thinking off (this issue), then thinking mode (RF-53's full stage 2, #144) on
+whichever description wins, each with its own approval and cap.
+
+## Plan
+1. `configs/resolution/llm_view_v2.yaml`: `llm_view_v1.yaml` word for word except
+   `detail_range_m: 10.0`. *[design, the assistant's: reuse the existing full line rather than new
+   wording, so no template and no code change; a template change would be a second variable.]*
+2. Config `rf61_round1_head_on_full_detail.yaml`: RF-57 run 1's config with only the name, the
+   description, `llm_view` and a placeholder cap (USD 0.01) changed. *[design, the assistant's: RF-57
+   run 1 is the current set-up (RF-58 extracted from it, 228/256 resolved); RF-55 is the same 272
+   sessions with the old assertiveness lines.]*
+3. Tests: `llm_view_v1` unchanged (hash pinned) and still the default; v2 differs by one line; the
+   full line replaces the short one between 5 and 10 m and nothing else changes; the config and its
+   sessions are RF-57 run 1's; no earlier config uses v2.
+4. Docs: `parameters.md` and `resolution.md` say what v2 changes and that the 10 m detail range is a
+   design choice.
+5. Mock rehearsal, cost estimate, then ask the user for the approval and cap. No paid call before.
+
+## Progress log
+
+### 2026-12-05 03:53 UTC — llm_view_v2, the config and tests
+- What I did:
+  - Created issue #169 and the branch from `origin/main`.
+  - `llm_view_v2.yaml` (one value changed, tagged `[design]`); `rf61_round1_head_on_full_detail.yaml`.
+    `--plan`: 272 silent sessions, the same worst-case figure as RF-57 run 1 (USD 41.60: the preview's
+    worst case does not depend on the detail range).
+  - `tests/test_rf61_full_detail.py` (11 tests). Enumerations updated with a note:
+    `test_ethnicity.py` (the skip list: `llm_view_v2.yaml` and the new config) and
+    `test_rf57_trait_words.py` (RF-61 uses `resolve_factors_v3` too).
+- Result: `test_rf61_full_detail.py`, `test_rf57_trait_words.py`, `test_rf55_short_moved.py`,
+  `test_perceive.py` and `test_ethnicity.py`: 183 passed, 27 skipped (3 min 8 s).
+- Found: the perceiver uses the detail range only to label each person `full` or `short`; the
+  changes since the last look, speed and closing speed are worked out for everyone in view
+  already. So under the same replies, v1 and v2 give the same encounter, the same decision
+  times and the same view records except the label (tested).
+- Next: the mock rehearsal for the cost estimate.
+
+## Open questions / risks
+- **The 10 m detail range is a design choice, not a sourced recognition range.** Whether people can
+  judge someone's speed, width and changes of course at 5 to 10 m is not measured here. It is the
+  same kind of choice as `resolve_v3`/`v4` (factor lines, age and gender from 10 m).
+- **More words, more to misread.** The full line adds the other's speed and every change (slowed
+  down, turned). RF-53 found the model mixes up left and right; more lines could help or confuse.
+- **Base run.** RF-61 pairs with RF-57 run 1, not RF-55. If the user prefers RF-55 as the base, only
+  `templates.factors` changes back to `resolve_factors_v2`.
+- **Model fingerprint:** check it against RF-57 run 1's before comparing (memory: drift seen before).
+
+## Summary (fill in at the end)
