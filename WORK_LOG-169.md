@@ -57,6 +57,27 @@ whichever description wins, each with its own approval and cap.
   times and the same view records except the label (tested).
 - Next: the mock rehearsal for the cost estimate.
 
+### 2026-12-05 04:19 UTC — mock rehearsal, the cost estimate, the balance
+- What I did: ran all 272 sessions on the mock (`runs_mock/rf61`, ignored by git) and compared them
+  with RF-57 run 1's mock (`runs_mock/rf57`) and paid run, with a scratch script (not committed).
+- Result:
+  - The mock completed 272 of 272 sessions, with the same 1,782 decision points and 2,173 sends as RF-57's
+    mock (its replies do not read the description). People in view described by a short line:
+    1,127 under RF-57's mock, **0** under RF-61's.
+  - The user message grows by 72 characters a decision point on average (about 114 for one with a
+    short line before), about 18 to 28 tokens, all cache misses (the fixed system text is unchanged).
+  - RF-57 run 1 (paid): 1,424 decision sends, 1,081 of its 1,363 decision points with a short line,
+    on average 353 cache-miss, 775 cache-hit and 158 output tokens a send, USD 0.3208 off-peak.
+    The extra words add about 6% to its cache-miss tokens, so at RF-57's behaviour the run costs
+    about **USD 0.33 to 0.35** off-peak `[inference]`; the agents may well ask again more or less
+    often than RF-57's (RF-55 against RF-40 did), so **USD 0.30 to 0.45** is the range given.
+  - Example decision 2 at 7.4 m: the short line "walking in the opposite direction to you, drifting
+    to your right by 18°" becomes the full line with the speed (1.19 m/s), "the distance between you
+    is shrinking", the body width (0.70 m: the suitcase) and every change ("slowed down, moved over
+    to your right and changed direction" in place of only "moved over to your right").
+  - Balance (`GET /user/balance`, the key not printed): **USD 4.24** (as after RF-59).
+- Next: ask the user for the approval and cap; no paid call before it is recorded in `CLAUDE.md`.
+
 ## Open questions / risks
 - **The 10 m detail range is a design choice, not a sourced recognition range.** Whether people can
   judge someone's speed, width and changes of course at 5 to 10 m is not measured here. It is the
