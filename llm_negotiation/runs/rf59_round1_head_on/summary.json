@@ -1,0 +1,1826 @@
+{
+  "experiment": "rf59_round1_head_on",
+  "status": "completed",
+  "client": "deepseek",
+  "rule_schema_version": 4,
+  "extraction": {
+    "folder": "runs/rf58_round1_head_on",
+    "experiment": "rf58_round1_head_on",
+    "statuses": [
+      "candidate"
+    ]
+  },
+  "rules": [
+    {
+      "extracted_rule_id": "x_head_on_01d05eb8ef",
+      "encounter_type": "head_on",
+      "rule": "When the other is seen as having a cane or suitcase, or looking at a phone, this person starts a modest slow-down of about 0.1 m/s while easing aside early, rather than stopping.",
+      "extracted_status": "candidate",
+      "extracted_category": "valid",
+      "extraction_stability": "2/3",
+      "target": "first_slowed",
+      "needs_communication": false,
+      "factor_losses": [
+        {
+          "column": "own_speed_mps",
+          "status": "readable",
+          "field": "agent.speed_mps (the present speed), in a role by a condition or an order"
+        },
+        {
+          "column": "other_speed_mps",
+          "status": "readable",
+          "field": "agent.speed_mps (the present speed), in a role by a condition or an order"
+        },
+        {
+          "column": "other_mobility_aid",
+          "status": "readable",
+          "field": "mobility_aid (agent. in a role by a condition; either., both. in a condition)"
+        },
+        {
+          "column": "other_load",
+          "status": "readable",
+          "field": "load (agent. in a role by a condition; either., both. in a condition)"
+        },
+        {
+          "column": "other_distraction",
+          "status": "readable",
+          "field": "distraction (agent. in a role by a condition; either., both. in a condition)"
+        },
+        {
+          "column": "first_decision_distance_m",
+          "status": "readable",
+          "field": "pair.distance_m, in a condition"
+        },
+        {
+          "column": "condition",
+          "status": "communication",
+          "field": "whether the two could signal or talk"
+        }
+      ],
+      "action_flags": [],
+      "outcome": "completed",
+      "category": "valid",
+      "message": "loads, and both people can see everything it reads",
+      "lost": [
+        {
+          "part": "other_mobility_aid cane or other_load large_suitcase or other_distraction phone (the other's, as this person was told it)",
+          "kind": "condition",
+          "how": "approximated"
+        },
+        {
+          "part": "starts now (at first decision, at the distance first_decision_distance_m)",
+          "kind": "start",
+          "how": "left_out"
+        },
+        {
+          "part": "sidestep 0.3-0.5 m",
+          "kind": "turn",
+          "how": "approximated"
+        },
+        {
+          "part": "speed reduced from 1.3 to about 1.1-1.2 m/s (a modest slow-down of about 0.1 m/s)",
+          "kind": "speed",
+          "how": "approximated"
+        },
+        {
+          "part": "hold until other_passes",
+          "kind": "duration",
+          "how": "approximated"
+        },
+        {
+          "part": "row 143 did not slow, raised speed to 1.6 m/s",
+          "kind": "other",
+          "how": "left_out"
+        },
+        {
+          "part": "row 55 and row 113 slowed on an already slow walker; some coin_flip cells failed",
+          "kind": "other",
+          "how": "left_out"
+        },
+        {
+          "part": "condition: silent, non_verbal or talk",
+          "kind": "condition",
+          "how": "left_out"
+        }
+      ],
+      "note": "The rule is symmetric: each person slows a little and sidesteps right when the other has a cane, a large suitcase, or a phone. The 'other' factors are read as either person's visible attributes, and the 0.3-0.5 m sidestep and 1.1-1.2 m/s speed are approximated by a 0.4 m sidestep and a 0.9 speed scale.",
+      "review_flags": [],
+      "loader_category": null,
+      "fields": [
+        "either.mobility_aid",
+        "either.load",
+        "either.distraction"
+      ],
+      "ignored_metadata": {},
+      "extraction": {
+        "experiment": "rf58_round1_head_on",
+        "rule_id": "x_head_on_01d05eb8ef",
+        "version": 1,
+        "file": "runs/rf58_round1_head_on/head_on/extracted_rules/rules/x_head_on_01d05eb8ef.v1.yaml",
+        "sha256": "d7a5044f3420336cf630e567fbec6a0570d21d54dd498465e96f8c89d05d817f",
+        "status": "candidate",
+        "category": "valid",
+        "extraction_stability": "2/3",
+        "target": "first_slowed",
+        "held_out_accuracy": 0.7143,
+        "baseline_accuracy": 0.4286,
+        "beats_baseline": true
+      },
+      "cost_usd": 0.00093195,
+      "runnable_in_orca": true,
+      "staged_rule_id": "ext_head_on_01d05eb8ef",
+      "staged_file": "rule_db_staging/extracted/rules/ext_head_on_01d05eb8ef.v1.yaml",
+      "translated_rule": {
+        "encounter": "head_on",
+        "when": {
+          "any": [
+            {
+              "field": "either.mobility_aid",
+              "op": "==",
+              "value": "cane"
+            },
+            {
+              "field": "either.load",
+              "op": "==",
+              "value": "large_suitcase"
+            },
+            {
+              "field": "either.distraction",
+              "op": "==",
+              "value": "phone"
+            }
+          ]
+        },
+        "roles": "symmetric",
+        "directive": {
+          "both": {
+            "side_preference": "right",
+            "speed_scale": 0.9,
+            "steps": [
+              {
+                "sidestep": {
+                  "to": "right",
+                  "metres": 0.4
+                },
+                "until": "other_passes"
+              }
+            ]
+          }
+        },
+        "priority": 500,
+        "expiry": "passed",
+        "intent": "Slow down slightly and ease aside early to the right when the other has a cane, a large suitcase, or is looking at a phone."
+      },
+      "screening_version": 2,
+      "screening": [
+        {
+          "kind": "replay",
+          "experiment": "rf59_round1_head_on",
+          "scenario": "step1_sessions:head_on",
+          "baseline": "plain_orca",
+          "case_id": null,
+          "seeds": [
+            30101,
+            30102,
+            57102
+          ],
+          "screened_utc": "2026-11-29T11:58:21+00:00",
+          "verdict": "recorded",
+          "reasons": [],
+          "results": {
+            "identity": {
+              "sessions": 82,
+              "plain_not_the_recorded_run": 0,
+              "trusted": 82,
+              "rule_matched": 72,
+              "all": {
+                "n": 82,
+                "rule_reproduces": 0.5366,
+                "rule_same_first": 0.6463,
+                "rule_same_sides": 0.8293,
+                "rule_resolved": 0.6829,
+                "plain_reproduces": 0.2439,
+                "plain_same_first": 0.6463,
+                "plain_same_sides": 0.3659,
+                "plain_resolved": 0.0
+              },
+              "matched": {
+                "n": 72,
+                "rule_reproduces": 0.5556,
+                "rule_same_first": 0.625,
+                "rule_same_sides": 0.8611,
+                "rule_resolved": 0.7778,
+                "plain_reproduces": 0.2222,
+                "plain_same_first": 0.625,
+                "plain_same_sides": 0.3333,
+                "plain_resolved": 0.0
+              }
+            },
+            "rows": "identity/ext_head_on_01d05eb8ef.csv",
+            "sessions_from": "x_head_on_01d05eb8ef"
+          }
+        },
+        {
+          "kind": "crowd",
+          "experiment": "rf59_round1_head_on",
+          "scenario": "bidirectional_flow",
+          "baseline": "orca_perturbed_v1",
+          "case_id": null,
+          "seeds": [
+            30901,
+            30902
+          ],
+          "screened_utc": "2026-11-29T12:00:15+00:00",
+          "verdict": "passed",
+          "reasons": [],
+          "results": {
+            "settings": {
+              "scenario": "configs/scenarios/bidirectional_flow.yaml",
+              "baseline": "orca_perturbed_v1",
+              "seed": 30900,
+              "repeats": 2,
+              "scenario_overrides": {}
+            },
+            "summary": {
+              "gridlocked_runs": 0,
+              "baseline_gridlocked_runs": 0,
+              "collision_episodes": [
+                105,
+                92
+              ],
+              "baseline_collision_episodes": [
+                86,
+                68
+              ],
+              "throughput_agents_per_min": [
+                73.8007,
+                145.2785
+              ],
+              "baseline_throughput_agents_per_min": [
+                115.3846,
+                75.662
+              ],
+              "rule_fired": [
+                2405,
+                2426
+              ]
+            },
+            "per_seed": [
+              {
+                "seed": 30901,
+                "baseline": {
+                  "status": "completed",
+                  "gridlocked": false,
+                  "arrived": 100,
+                  "n_agents": 100,
+                  "sim_time_s": 52.0,
+                  "makespan_s": 52.0,
+                  "mean_time_to_goal_s": 35.029,
+                  "throughput_agents_per_min": 115.3846,
+                  "collision_episodes": 86,
+                  "max_overlap_m": 0.02397,
+                  "near_misses": 794,
+                  "yield_events": 19,
+                  "pair_exposure_time_s": 1544.8,
+                  "tiers": {
+                    "T0": 3043,
+                    "T1": 28,
+                    "T2": 997,
+                    "T3": 710,
+                    "T4": 81
+                  },
+                  "rule_fired": 0
+                },
+                "rule": {
+                  "status": "completed",
+                  "gridlocked": false,
+                  "arrived": 100,
+                  "n_agents": 100,
+                  "sim_time_s": 81.3,
+                  "makespan_s": 81.3,
+                  "mean_time_to_goal_s": 36.693,
+                  "throughput_agents_per_min": 73.8007,
+                  "collision_episodes": 105,
+                  "max_overlap_m": 0.029039,
+                  "near_misses": 323,
+                  "yield_events": 5,
+                  "pair_exposure_time_s": 1202.4,
+                  "tiers": {
+                    "T0": 3771,
+                    "T1": 556,
+                    "T2": 223,
+                    "T3": 224,
+                    "T4": 68
+                  },
+                  "rule_fired": 2405
+                },
+                "folders": {
+                  "baseline": "screening/baseline/001_base_r1",
+                  "rule": "screening/ext_head_on_01d05eb8ef/001_base_r1"
+                }
+              },
+              {
+                "seed": 30902,
+                "baseline": {
+                  "status": "completed",
+                  "gridlocked": false,
+                  "arrived": 100,
+                  "n_agents": 100,
+                  "sim_time_s": 79.3,
+                  "makespan_s": 79.3,
+                  "mean_time_to_goal_s": 34.745,
+                  "throughput_agents_per_min": 75.662,
+                  "collision_episodes": 68,
+                  "max_overlap_m": 0.011365,
+                  "near_misses": 719,
+                  "yield_events": 3,
+                  "pair_exposure_time_s": 1548.0,
+                  "tiers": {
+                    "T0": 3947,
+                    "T1": 57,
+                    "T2": 107,
+                    "T3": 655,
+                    "T4": 62
+                  },
+                  "rule_fired": 0
+                },
+                "rule": {
+                  "status": "completed",
+                  "gridlocked": false,
+                  "arrived": 100,
+                  "n_agents": 100,
+                  "sim_time_s": 41.3,
+                  "makespan_s": 41.3,
+                  "mean_time_to_goal_s": 35.495,
+                  "throughput_agents_per_min": 145.2785,
+                  "collision_episodes": 92,
+                  "max_overlap_m": 0.022527,
+                  "near_misses": 285,
+                  "yield_events": 1,
+                  "pair_exposure_time_s": 731.2,
+                  "tiers": {
+                    "T0": 3906,
+                    "T1": 615,
+                    "T2": 57,
+                    "T3": 186,
+                    "T4": 64
+                  },
+                  "rule_fired": 2426
+                },
+                "folders": {
+                  "baseline": "screening/baseline/002_base_r2",
+                  "rule": "screening/ext_head_on_01d05eb8ef/002_base_r2"
+                }
+              }
+            ],
+            "same_runs_as": null
+          }
+        }
+      ]
+    },
+    {
+      "extracted_rule_id": "x_head_on_19da31c867",
+      "encounter_type": "head_on",
+      "rule": "The person who is slower (speed_vs_other slower) is the one who slows down or sidesteps in the first plan; the faster person keeps speed and does not slow first.",
+      "extracted_status": "candidate",
+      "extracted_category": "valid",
+      "extraction_stability": "2/3",
+      "target": "first_slowed",
+      "needs_communication": false,
+      "factor_losses": [
+        {
+          "column": "condition",
+          "status": "communication",
+          "field": "whether the two could signal or talk"
+        },
+        {
+          "column": "geometry",
+          "status": "no_field",
+          "field": "the layout (how far apart the two walking lines are): no format 3 field"
+        },
+        {
+          "column": "speed_vs_other",
+          "status": "readable",
+          "field": "roles by ordering agent.speed_mps (by: field, order, tie_within)"
+        },
+        {
+          "column": "own_speed_mps",
+          "status": "readable",
+          "field": "agent.speed_mps (the present speed), in a role by a condition or an order"
+        },
+        {
+          "column": "other_speed_mps",
+          "status": "readable",
+          "field": "agent.speed_mps (the present speed), in a role by a condition or an order"
+        },
+        {
+          "column": "first_slowed",
+          "status": "behaviour",
+          "field": "what a person did or what happened"
+        },
+        {
+          "column": "cell_stability",
+          "status": "behaviour",
+          "field": "what a person did or what happened"
+        }
+      ],
+      "action_flags": [],
+      "outcome": "completed",
+      "category": "valid",
+      "message": "loads, and both people can see everything it reads",
+      "lost": [
+        {
+          "part": "Applies when: silent, apart_20cm_speeds or aligned_speeds",
+          "kind": "condition",
+          "how": "left_out"
+        },
+        {
+          "part": "the slower person sidesteps",
+          "kind": "turn",
+          "how": "left_out"
+        },
+        {
+          "part": "slows to about 0.9–1.1 m/s",
+          "kind": "speed",
+          "how": "approximated"
+        },
+        {
+          "part": "the faster person sets first_slowed no at 1.48 m/s",
+          "kind": "speed",
+          "how": "approximated"
+        },
+        {
+          "part": "Exceptions: rows where the slower person does not slow, and rows where the faster person slows (many coin_flip, weak pattern)",
+          "kind": "condition",
+          "how": "left_out"
+        },
+        {
+          "part": "speed_vs_other same (within 0.05 m/s) and not_seen",
+          "kind": "condition",
+          "how": "approximated"
+        }
+      ],
+      "note": "I used a head-on encounter with the two ordered by present speed (ties within 0.05 m/s excluded), giving the slower role a speed reduction starting at 9.8 m and the faster role unchanged speed. The session geometry, silence/talk condition, and the row-level exceptions could not be written.",
+      "review_flags": [],
+      "loader_category": null,
+      "fields": [
+        "pair.heading_difference_rad",
+        "agent.speed_mps"
+      ],
+      "ignored_metadata": {},
+      "extraction": {
+        "experiment": "rf58_round1_head_on",
+        "rule_id": "x_head_on_19da31c867",
+        "version": 1,
+        "file": "runs/rf58_round1_head_on/head_on/extracted_rules/rules/x_head_on_19da31c867.v1.yaml",
+        "sha256": "37344c6687ffe16cc0ce3bbf247fab25a427e5101cb08dc86c097768dfe3527c",
+        "status": "candidate",
+        "category": "valid",
+        "extraction_stability": "2/3",
+        "target": "first_slowed",
+        "held_out_accuracy": 0.3929,
+        "baseline_accuracy": 0.4286,
+        "beats_baseline": false
+      },
+      "cost_usd": 0.00043545,
+      "runnable_in_orca": true,
+      "staged_rule_id": "ext_head_on_19da31c867",
+      "staged_file": "rule_db_staging/extracted/rules/ext_head_on_19da31c867.v1.yaml",
+      "translated_rule": {
+        "encounter": "head_on",
+        "when": {
+          "all": [
+            {
+              "field": "pair.heading_difference_rad",
+              "op": ">",
+              "value": 120,
+              "unit": "deg"
+            }
+          ]
+        },
+        "roles": {
+          "by": {
+            "field": "agent.speed_mps",
+            "order": "ascending",
+            "assign": [
+              "slower",
+              "faster"
+            ],
+            "tie": "no_match",
+            "tie_within": 0.05,
+            "unit": "m/s"
+          }
+        },
+        "directive": {
+          "slower": {
+            "speed_scale": 0.5,
+            "steps": [
+              {
+                "start": {
+                  "at_distance_m": 9.8
+                },
+                "speed_mps": 1.0,
+                "until": "other_passes"
+              }
+            ]
+          },
+          "faster": {
+            "speed_scale": 1.0
+          }
+        },
+        "priority": 500,
+        "expiry": "passed",
+        "intent": "The slower of the two slows down when they are about 9.8 m apart, while the faster keeps their speed."
+      },
+      "screening_version": 2,
+      "screening": [
+        {
+          "kind": "replay",
+          "experiment": "rf59_round1_head_on",
+          "scenario": "step1_sessions:head_on",
+          "baseline": "plain_orca",
+          "case_id": null,
+          "seeds": [
+            30101,
+            30102,
+            57102
+          ],
+          "screened_utc": "2026-11-29T12:00:59+00:00",
+          "verdict": "recorded",
+          "reasons": [],
+          "results": {
+            "identity": {
+              "sessions": 82,
+              "plain_not_the_recorded_run": 0,
+              "trusted": 82,
+              "rule_matched": 42,
+              "all": {
+                "n": 82,
+                "rule_reproduces": 0.2439,
+                "rule_same_first": 0.6463,
+                "rule_same_sides": 0.3659,
+                "rule_resolved": 0.0,
+                "plain_reproduces": 0.2439,
+                "plain_same_first": 0.6463,
+                "plain_same_sides": 0.3659,
+                "plain_resolved": 0.0
+              },
+              "matched": {
+                "n": 42,
+                "rule_reproduces": 0.0952,
+                "rule_same_first": 0.7143,
+                "rule_same_sides": 0.1429,
+                "rule_resolved": 0.0,
+                "plain_reproduces": 0.0952,
+                "plain_same_first": 0.7143,
+                "plain_same_sides": 0.1429,
+                "plain_resolved": 0.0
+              }
+            },
+            "rows": "identity/ext_head_on_19da31c867.csv",
+            "sessions_from": "x_head_on_19da31c867"
+          }
+        },
+        {
+          "kind": "crowd",
+          "experiment": "rf59_round1_head_on",
+          "scenario": "bidirectional_flow",
+          "baseline": "orca_perturbed_v1",
+          "case_id": null,
+          "seeds": [
+            30901,
+            30902
+          ],
+          "screened_utc": "2026-11-29T12:03:25+00:00",
+          "verdict": "passed",
+          "reasons": [],
+          "results": {
+            "settings": {
+              "scenario": "configs/scenarios/bidirectional_flow.yaml",
+              "baseline": "orca_perturbed_v1",
+              "seed": 30900,
+              "repeats": 2,
+              "scenario_overrides": {}
+            },
+            "summary": {
+              "gridlocked_runs": 0,
+              "baseline_gridlocked_runs": 0,
+              "collision_episodes": [
+                351,
+                590
+              ],
+              "baseline_collision_episodes": [
+                86,
+                68
+              ],
+              "throughput_agents_per_min": [
+                63.8978,
+                68.9655
+              ],
+              "baseline_throughput_agents_per_min": [
+                115.3846,
+                75.662
+              ],
+              "rule_fired": [
+                2448,
+                3174
+              ]
+            },
+            "per_seed": [
+              {
+                "seed": 30901,
+                "baseline": {
+                  "status": "completed",
+                  "gridlocked": false,
+                  "arrived": 100,
+                  "n_agents": 100,
+                  "sim_time_s": 52.0,
+                  "makespan_s": 52.0,
+                  "mean_time_to_goal_s": 35.029,
+                  "throughput_agents_per_min": 115.3846,
+                  "collision_episodes": 86,
+                  "max_overlap_m": 0.02397,
+                  "near_misses": 794,
+                  "yield_events": 19,
+                  "pair_exposure_time_s": 1544.8,
+                  "tiers": {
+                    "T0": 3043,
+                    "T1": 28,
+                    "T2": 997,
+                    "T3": 710,
+                    "T4": 81
+                  },
+                  "rule_fired": 0
+                },
+                "rule": {
+                  "status": "completed",
+                  "gridlocked": false,
+                  "arrived": 100,
+                  "n_agents": 100,
+                  "sim_time_s": 93.9,
+                  "makespan_s": 93.9,
+                  "mean_time_to_goal_s": 41.576,
+                  "throughput_agents_per_min": 63.8978,
+                  "collision_episodes": 351,
+                  "max_overlap_m": 0.065724,
+                  "near_misses": 795,
+                  "yield_events": 67,
+                  "pair_exposure_time_s": 3638.8,
+                  "tiers": {
+                    "T0": 1224,
+                    "T1": 149,
+                    "T2": 2707,
+                    "T3": 491,
+                    "T4": 260
+                  },
+                  "rule_fired": 2448
+                },
+                "folders": {
+                  "baseline": "screening/baseline/001_base_r1",
+                  "rule": "screening/ext_head_on_19da31c867/001_base_r1"
+                }
+              },
+              {
+                "seed": 30902,
+                "baseline": {
+                  "status": "completed",
+                  "gridlocked": false,
+                  "arrived": 100,
+                  "n_agents": 100,
+                  "sim_time_s": 79.3,
+                  "makespan_s": 79.3,
+                  "mean_time_to_goal_s": 34.745,
+                  "throughput_agents_per_min": 75.662,
+                  "collision_episodes": 68,
+                  "max_overlap_m": 0.011365,
+                  "near_misses": 719,
+                  "yield_events": 3,
+                  "pair_exposure_time_s": 1548.0,
+                  "tiers": {
+                    "T0": 3947,
+                    "T1": 57,
+                    "T2": 107,
+                    "T3": 655,
+                    "T4": 62
+                  },
+                  "rule_fired": 0
+                },
+                "rule": {
+                  "status": "completed",
+                  "gridlocked": false,
+                  "arrived": 100,
+                  "n_agents": 100,
+                  "sim_time_s": 87.0,
+                  "makespan_s": 87.0,
+                  "mean_time_to_goal_s": 49.683,
+                  "throughput_agents_per_min": 68.9655,
+                  "collision_episodes": 590,
+                  "max_overlap_m": 0.049113,
+                  "near_misses": 1048,
+                  "yield_events": 114,
+                  "pair_exposure_time_s": 5826.1,
+                  "tiers": {
+                    "T0": 263,
+                    "T1": 62,
+                    "T2": 3603,
+                    "T3": 581,
+                    "T4": 397
+                  },
+                  "rule_fired": 3174
+                },
+                "folders": {
+                  "baseline": "screening/baseline/002_base_r2",
+                  "rule": "screening/ext_head_on_19da31c867/002_base_r2"
+                }
+              }
+            ],
+            "same_runs_as": null
+          }
+        }
+      ]
+    },
+    {
+      "extracted_rule_id": "x_head_on_3b2cdb1393",
+      "encounter_type": "head_on",
+      "rule": "When the other person is seen as elderly, or using a cane, or pulling a large suitcase, or looking at a phone (other_mobility_aid cane, other_load large_suitcase, other_distraction phone), the person gives extra room: a larger sidestep (0.35–0.5 m) and often a slight slow, and lets that person pass.",
+      "extracted_status": "candidate",
+      "extracted_category": "valid",
+      "extraction_stability": "3/3",
+      "target": "first_side",
+      "needs_communication": false,
+      "factor_losses": [
+        {
+          "column": "condition",
+          "status": "communication",
+          "field": "whether the two could signal or talk"
+        },
+        {
+          "column": "other_mobility_aid",
+          "status": "readable",
+          "field": "mobility_aid (agent. in a role by a condition; either., both. in a condition)"
+        },
+        {
+          "column": "other_load",
+          "status": "readable",
+          "field": "load (agent. in a role by a condition; either., both. in a condition)"
+        },
+        {
+          "column": "other_distraction",
+          "status": "readable",
+          "field": "distraction (agent. in a role by a condition; either., both. in a condition)"
+        },
+        {
+          "column": "first_side",
+          "status": "behaviour",
+          "field": "what a person did or what happened"
+        },
+        {
+          "column": "first_slowed",
+          "status": "behaviour",
+          "field": "what a person did or what happened"
+        },
+        {
+          "column": "passed_first",
+          "status": "behaviour",
+          "field": "what a person did or what happened"
+        }
+      ],
+      "action_flags": [],
+      "outcome": "completed",
+      "category": "valid",
+      "message": "loads, and both people can see everything it reads",
+      "lost": [
+        {
+          "part": "when the other person is seen as elderly",
+          "kind": "condition",
+          "how": "left_out"
+        },
+        {
+          "part": "silent and non_verbal",
+          "kind": "condition",
+          "how": "left_out"
+        },
+        {
+          "part": "sometimes slowing to 0.9–1.2 m/s",
+          "kind": "speed",
+          "how": "left_out"
+        },
+        {
+          "part": "sidestep of 0.35–0.5 m",
+          "kind": "turn",
+          "how": "approximated"
+        },
+        {
+          "part": "the other passes first",
+          "kind": "duration",
+          "how": "approximated"
+        }
+      ],
+      "note": "The cue is read as either person having a cane, large suitcase or phone, with the cued person as leader and the other giving way by a right sidestep at about 9.8 m. The elderly cue, silence, the optional slow-down and the exact sidestep range cannot be written, so they are lost or approximated.",
+      "review_flags": [],
+      "loader_category": null,
+      "fields": [
+        "either.mobility_aid",
+        "either.load",
+        "either.distraction",
+        "agent.mobility_aid",
+        "agent.load",
+        "agent.distraction"
+      ],
+      "ignored_metadata": {},
+      "extraction": {
+        "experiment": "rf58_round1_head_on",
+        "rule_id": "x_head_on_3b2cdb1393",
+        "version": 1,
+        "file": "runs/rf58_round1_head_on/head_on/extracted_rules/rules/x_head_on_3b2cdb1393.v1.yaml",
+        "sha256": "b3cb25b0b3685b7a30d02020a20de2090a7c4931c7d120182f177c71aba8ea89",
+        "status": "candidate",
+        "category": "valid",
+        "extraction_stability": "3/3",
+        "target": "first_side",
+        "held_out_accuracy": 0.6607,
+        "baseline_accuracy": 0.6607,
+        "beats_baseline": false
+      },
+      "cost_usd": 0.0004584,
+      "runnable_in_orca": true,
+      "staged_rule_id": "ext_head_on_3b2cdb1393",
+      "staged_file": "rule_db_staging/extracted/rules/ext_head_on_3b2cdb1393.v1.yaml",
+      "translated_rule": {
+        "encounter": "head_on",
+        "when": {
+          "any": [
+            {
+              "field": "either.mobility_aid",
+              "op": "==",
+              "value": "cane"
+            },
+            {
+              "field": "either.load",
+              "op": "==",
+              "value": "large_suitcase"
+            },
+            {
+              "field": "either.distraction",
+              "op": "==",
+              "value": "phone"
+            }
+          ]
+        },
+        "roles": {
+          "by_condition": {
+            "when": {
+              "any": [
+                {
+                  "field": "agent.mobility_aid",
+                  "op": "==",
+                  "value": "cane"
+                },
+                {
+                  "field": "agent.load",
+                  "op": "==",
+                  "value": "large_suitcase"
+                },
+                {
+                  "field": "agent.distraction",
+                  "op": "==",
+                  "value": "phone"
+                }
+              ]
+            },
+            "assign": [
+              "assisted",
+              "giver"
+            ],
+            "tie": "no_match"
+          }
+        },
+        "directive": {
+          "assisted": {
+            "passage_order": "leader"
+          },
+          "giver": {
+            "passage_order": "follower",
+            "steps": [
+              {
+                "start": {
+                  "at_distance_m": 9.8
+                },
+                "sidestep": {
+                  "to": "right",
+                  "metres": 0.5
+                },
+                "until": "other_passes"
+              }
+            ]
+          }
+        },
+        "priority": 500,
+        "intent": "Give extra room to a person who is elderly, uses a cane, pulls a large suitcase or looks at a phone, and let them pass first."
+      },
+      "screening_version": 2,
+      "screening": [
+        {
+          "kind": "replay",
+          "experiment": "rf59_round1_head_on",
+          "scenario": "step1_sessions:head_on",
+          "baseline": "plain_orca",
+          "case_id": null,
+          "seeds": [
+            30101,
+            30102,
+            57102
+          ],
+          "screened_utc": "2026-11-29T12:03:30+00:00",
+          "verdict": "recorded",
+          "reasons": [],
+          "results": {
+            "identity": {
+              "sessions": 82,
+              "plain_not_the_recorded_run": 0,
+              "trusted": 82,
+              "rule_matched": 72,
+              "all": {
+                "n": 82,
+                "rule_reproduces": 0.4146,
+                "rule_same_first": 0.5,
+                "rule_same_sides": 0.8293,
+                "rule_resolved": 0.0,
+                "plain_reproduces": 0.2439,
+                "plain_same_first": 0.6463,
+                "plain_same_sides": 0.3659,
+                "plain_resolved": 0.0
+              },
+              "matched": {
+                "n": 72,
+                "rule_reproduces": 0.4167,
+                "rule_same_first": 0.4583,
+                "rule_same_sides": 0.8611,
+                "rule_resolved": 0.0,
+                "plain_reproduces": 0.2222,
+                "plain_same_first": 0.625,
+                "plain_same_sides": 0.3333,
+                "plain_resolved": 0.0
+              }
+            },
+            "rows": "identity/ext_head_on_3b2cdb1393.csv",
+            "sessions_from": "x_head_on_3b2cdb1393"
+          }
+        },
+        {
+          "kind": "crowd",
+          "experiment": "rf59_round1_head_on",
+          "scenario": "bidirectional_flow",
+          "baseline": "orca_perturbed_v1",
+          "case_id": null,
+          "seeds": [
+            30901,
+            30902
+          ],
+          "screened_utc": "2026-11-29T12:05:12+00:00",
+          "verdict": "passed",
+          "reasons": [],
+          "results": {
+            "settings": {
+              "scenario": "configs/scenarios/bidirectional_flow.yaml",
+              "baseline": "orca_perturbed_v1",
+              "seed": 30900,
+              "repeats": 2,
+              "scenario_overrides": {}
+            },
+            "summary": {
+              "gridlocked_runs": 0,
+              "baseline_gridlocked_runs": 0,
+              "collision_episodes": [
+                678,
+                395
+              ],
+              "baseline_collision_episodes": [
+                86,
+                68
+              ],
+              "throughput_agents_per_min": [
+                76.8246,
+                71.599
+              ],
+              "baseline_throughput_agents_per_min": [
+                115.3846,
+                75.662
+              ],
+              "rule_fired": [
+                1256,
+                779
+              ]
+            },
+            "per_seed": [
+              {
+                "seed": 30901,
+                "baseline": {
+                  "status": "completed",
+                  "gridlocked": false,
+                  "arrived": 100,
+                  "n_agents": 100,
+                  "sim_time_s": 52.0,
+                  "makespan_s": 52.0,
+                  "mean_time_to_goal_s": 35.029,
+                  "throughput_agents_per_min": 115.3846,
+                  "collision_episodes": 86,
+                  "max_overlap_m": 0.02397,
+                  "near_misses": 794,
+                  "yield_events": 19,
+                  "pair_exposure_time_s": 1544.8,
+                  "tiers": {
+                    "T0": 3043,
+                    "T1": 28,
+                    "T2": 997,
+                    "T3": 710,
+                    "T4": 81
+                  },
+                  "rule_fired": 0
+                },
+                "rule": {
+                  "status": "completed",
+                  "gridlocked": false,
+                  "arrived": 100,
+                  "n_agents": 100,
+                  "sim_time_s": 78.1,
+                  "makespan_s": 78.1,
+                  "mean_time_to_goal_s": 53.682,
+                  "throughput_agents_per_min": 76.8246,
+                  "collision_episodes": 678,
+                  "max_overlap_m": 0.068772,
+                  "near_misses": 927,
+                  "yield_events": 120,
+                  "pair_exposure_time_s": 9160.0,
+                  "tiers": {
+                    "T0": 86,
+                    "T1": 11,
+                    "T2": 4084,
+                    "T3": 448,
+                    "T4": 390
+                  },
+                  "rule_fired": 1256
+                },
+                "folders": {
+                  "baseline": "screening/baseline/001_base_r1",
+                  "rule": "screening/ext_head_on_3b2cdb1393/001_base_r1"
+                }
+              },
+              {
+                "seed": 30902,
+                "baseline": {
+                  "status": "completed",
+                  "gridlocked": false,
+                  "arrived": 100,
+                  "n_agents": 100,
+                  "sim_time_s": 79.3,
+                  "makespan_s": 79.3,
+                  "mean_time_to_goal_s": 34.745,
+                  "throughput_agents_per_min": 75.662,
+                  "collision_episodes": 68,
+                  "max_overlap_m": 0.011365,
+                  "near_misses": 719,
+                  "yield_events": 3,
+                  "pair_exposure_time_s": 1548.0,
+                  "tiers": {
+                    "T0": 3947,
+                    "T1": 57,
+                    "T2": 107,
+                    "T3": 655,
+                    "T4": 62
+                  },
+                  "rule_fired": 0
+                },
+                "rule": {
+                  "status": "completed",
+                  "gridlocked": false,
+                  "arrived": 100,
+                  "n_agents": 100,
+                  "sim_time_s": 83.8,
+                  "makespan_s": 83.8,
+                  "mean_time_to_goal_s": 40.328,
+                  "throughput_agents_per_min": 71.599,
+                  "collision_episodes": 395,
+                  "max_overlap_m": 0.069433,
+                  "near_misses": 803,
+                  "yield_events": 64,
+                  "pair_exposure_time_s": 3197.0,
+                  "tiers": {
+                    "T0": 1453,
+                    "T1": 132,
+                    "T2": 2525,
+                    "T3": 459,
+                    "T4": 297
+                  },
+                  "rule_fired": 779
+                },
+                "folders": {
+                  "baseline": "screening/baseline/002_base_r2",
+                  "rule": "screening/ext_head_on_3b2cdb1393/002_base_r2"
+                }
+              }
+            ],
+            "same_runs_as": null
+          }
+        }
+      ]
+    },
+    {
+      "extracted_rule_id": "x_head_on_47a47cc01b",
+      "encounter_type": "head_on",
+      "rule": "When the other has already drifted to this person's left, the person moves further to their own right to hold the gap on that side.",
+      "extracted_status": "candidate",
+      "extracted_category": "valid",
+      "extraction_stability": "2/3",
+      "target": "first_side",
+      "needs_communication": false,
+      "factor_losses": [
+        {
+          "column": "condition",
+          "status": "communication",
+          "field": "whether the two could signal or talk"
+        },
+        {
+          "column": "geometry",
+          "status": "no_field",
+          "field": "the layout (how far apart the two walking lines are): no format 3 field"
+        },
+        {
+          "column": "decision_points",
+          "status": "no_field",
+          "field": "how many decisions a person made: no format 3 field"
+        },
+        {
+          "column": "first_decision_distance_m",
+          "status": "readable",
+          "field": "pair.distance_m, in a condition"
+        },
+        {
+          "column": "other_speed_mps",
+          "status": "readable",
+          "field": "agent.speed_mps (the present speed), in a role by a condition or an order"
+        },
+        {
+          "column": "cell_stability",
+          "status": "behaviour",
+          "field": "what a person did or what happened"
+        }
+      ],
+      "action_flags": [],
+      "outcome": "completed",
+      "category": "valid",
+      "message": "loads, and both people can see everything it reads",
+      "lost": [
+        {
+          "part": "second or later decision where the trigger is other_moved_left",
+          "kind": "condition",
+          "how": "left_out"
+        },
+        {
+          "part": "sidestep of 0.3-0.6 m",
+          "kind": "turn",
+          "how": "approximated"
+        },
+        {
+          "part": "sometimes with a small right turn of 10-20 degrees",
+          "kind": "turn",
+          "how": "left_out"
+        },
+        {
+          "part": "Row 3 at decision 2 moved left because the wall on the right was close",
+          "kind": "condition",
+          "how": "left_out"
+        },
+        {
+          "part": "silent / non_verbal / talk condition",
+          "kind": "condition",
+          "how": "left_out"
+        },
+        {
+          "part": "geometry: the layout of the place",
+          "kind": "condition",
+          "how": "left_out"
+        },
+        {
+          "part": "decision_points",
+          "kind": "condition",
+          "how": "left_out"
+        },
+        {
+          "part": "first_decision_distance_m",
+          "kind": "condition",
+          "how": "left_out"
+        },
+        {
+          "part": "other_speed_mps",
+          "kind": "condition",
+          "how": "left_out"
+        },
+        {
+          "part": "cell_stability",
+          "kind": "condition",
+          "how": "left_out"
+        }
+      ],
+      "note": "The rule is a head-on meeting in which each person, seeing the other drift to their left, sidesteps to their own right and holds that line until the other passes; the trigger (other_moved_left at a second or later decision) and the table's columns cannot be read by the format, so only the rightward sidestep is written, symmetrically.",
+      "review_flags": [],
+      "loader_category": null,
+      "fields": [
+        "pair.heading_difference_rad"
+      ],
+      "ignored_metadata": {},
+      "extraction": {
+        "experiment": "rf58_round1_head_on",
+        "rule_id": "x_head_on_47a47cc01b",
+        "version": 1,
+        "file": "runs/rf58_round1_head_on/head_on/extracted_rules/rules/x_head_on_47a47cc01b.v1.yaml",
+        "sha256": "836c6310eb3dbc1a1090f05da049519e931cf1a2d6fd6825b560b767afe1a6dd",
+        "status": "candidate",
+        "category": "valid",
+        "extraction_stability": "2/3",
+        "target": "first_side",
+        "held_out_accuracy": 0.6607,
+        "baseline_accuracy": 0.6607,
+        "beats_baseline": false
+      },
+      "cost_usd": 0.00040395,
+      "runnable_in_orca": true,
+      "staged_rule_id": "ext_head_on_47a47cc01b",
+      "staged_file": "rule_db_staging/extracted/rules/ext_head_on_47a47cc01b.v1.yaml",
+      "translated_rule": {
+        "encounter": "head_on",
+        "when": {
+          "all": [
+            {
+              "field": "pair.heading_difference_rad",
+              "op": ">=",
+              "value": 120,
+              "unit": "deg"
+            }
+          ]
+        },
+        "roles": "symmetric",
+        "directive": {
+          "both": {
+            "side_preference": "right",
+            "steps": [
+              {
+                "sidestep": {
+                  "to": "right",
+                  "metres": 0.45
+                },
+                "until": "other_passes"
+              }
+            ]
+          }
+        },
+        "priority": 500,
+        "expiry": "passed",
+        "intent": "When the other has drifted to this person's left, step further to the right to hold the gap on that side."
+      },
+      "screening_version": 2,
+      "screening": [
+        {
+          "kind": "replay",
+          "experiment": "rf59_round1_head_on",
+          "scenario": "step1_sessions:head_on",
+          "baseline": "plain_orca",
+          "case_id": null,
+          "seeds": [
+            30101,
+            30102,
+            57102
+          ],
+          "screened_utc": "2026-11-29T12:05:17+00:00",
+          "verdict": "recorded",
+          "reasons": [],
+          "results": {
+            "identity": {
+              "sessions": 82,
+              "plain_not_the_recorded_run": 0,
+              "trusted": 82,
+              "rule_matched": 82,
+              "all": {
+                "n": 82,
+                "rule_reproduces": 0.561,
+                "rule_same_first": 0.6463,
+                "rule_same_sides": 0.8415,
+                "rule_resolved": 1.0,
+                "plain_reproduces": 0.2439,
+                "plain_same_first": 0.6463,
+                "plain_same_sides": 0.3659,
+                "plain_resolved": 0.0
+              },
+              "matched": {
+                "n": 82,
+                "rule_reproduces": 0.561,
+                "rule_same_first": 0.6463,
+                "rule_same_sides": 0.8415,
+                "rule_resolved": 1.0,
+                "plain_reproduces": 0.2439,
+                "plain_same_first": 0.6463,
+                "plain_same_sides": 0.3659,
+                "plain_resolved": 0.0
+              }
+            },
+            "rows": "identity/ext_head_on_47a47cc01b.csv",
+            "sessions_from": "x_head_on_47a47cc01b"
+          }
+        },
+        {
+          "kind": "crowd",
+          "experiment": "rf59_round1_head_on",
+          "scenario": "bidirectional_flow",
+          "baseline": "orca_perturbed_v1",
+          "case_id": null,
+          "seeds": [
+            30901,
+            30902
+          ],
+          "screened_utc": "2026-11-29T12:06:31+00:00",
+          "verdict": "passed",
+          "reasons": [],
+          "results": {
+            "settings": {
+              "scenario": "configs/scenarios/bidirectional_flow.yaml",
+              "baseline": "orca_perturbed_v1",
+              "seed": 30900,
+              "repeats": 2,
+              "scenario_overrides": {}
+            },
+            "summary": {
+              "gridlocked_runs": 0,
+              "baseline_gridlocked_runs": 0,
+              "collision_episodes": [
+                83,
+                94
+              ],
+              "baseline_collision_episodes": [
+                86,
+                68
+              ],
+              "throughput_agents_per_min": [
+                146.6993,
+                146.3415
+              ],
+              "baseline_throughput_agents_per_min": [
+                115.3846,
+                75.662
+              ],
+              "rule_fired": [
+                2516,
+                2476
+              ]
+            },
+            "per_seed": [
+              {
+                "seed": 30901,
+                "baseline": {
+                  "status": "completed",
+                  "gridlocked": false,
+                  "arrived": 100,
+                  "n_agents": 100,
+                  "sim_time_s": 52.0,
+                  "makespan_s": 52.0,
+                  "mean_time_to_goal_s": 35.029,
+                  "throughput_agents_per_min": 115.3846,
+                  "collision_episodes": 86,
+                  "max_overlap_m": 0.02397,
+                  "near_misses": 794,
+                  "yield_events": 19,
+                  "pair_exposure_time_s": 1544.8,
+                  "tiers": {
+                    "T0": 3043,
+                    "T1": 28,
+                    "T2": 997,
+                    "T3": 710,
+                    "T4": 81
+                  },
+                  "rule_fired": 0
+                },
+                "rule": {
+                  "status": "completed",
+                  "gridlocked": false,
+                  "arrived": 100,
+                  "n_agents": 100,
+                  "sim_time_s": 40.9,
+                  "makespan_s": 40.9,
+                  "mean_time_to_goal_s": 34.612,
+                  "throughput_agents_per_min": 146.6993,
+                  "collision_episodes": 83,
+                  "max_overlap_m": 0.025464,
+                  "near_misses": 287,
+                  "yield_events": 0,
+                  "pair_exposure_time_s": 668.2,
+                  "tiers": {
+                    "T0": 4055,
+                    "T1": 536,
+                    "T2": 0,
+                    "T3": 197,
+                    "T4": 64
+                  },
+                  "rule_fired": 2516
+                },
+                "folders": {
+                  "baseline": "screening/baseline/001_base_r1",
+                  "rule": "screening/ext_head_on_47a47cc01b/001_base_r1"
+                }
+              },
+              {
+                "seed": 30902,
+                "baseline": {
+                  "status": "completed",
+                  "gridlocked": false,
+                  "arrived": 100,
+                  "n_agents": 100,
+                  "sim_time_s": 79.3,
+                  "makespan_s": 79.3,
+                  "mean_time_to_goal_s": 34.745,
+                  "throughput_agents_per_min": 75.662,
+                  "collision_episodes": 68,
+                  "max_overlap_m": 0.011365,
+                  "near_misses": 719,
+                  "yield_events": 3,
+                  "pair_exposure_time_s": 1548.0,
+                  "tiers": {
+                    "T0": 3947,
+                    "T1": 57,
+                    "T2": 107,
+                    "T3": 655,
+                    "T4": 62
+                  },
+                  "rule_fired": 0
+                },
+                "rule": {
+                  "status": "completed",
+                  "gridlocked": false,
+                  "arrived": 100,
+                  "n_agents": 100,
+                  "sim_time_s": 41.0,
+                  "makespan_s": 41.0,
+                  "mean_time_to_goal_s": 34.617,
+                  "throughput_agents_per_min": 146.3415,
+                  "collision_episodes": 94,
+                  "max_overlap_m": 0.0474,
+                  "near_misses": 284,
+                  "yield_events": 0,
+                  "pair_exposure_time_s": 752.5,
+                  "tiers": {
+                    "T0": 4009,
+                    "T1": 554,
+                    "T2": 0,
+                    "T3": 186,
+                    "T4": 77
+                  },
+                  "rule_fired": 2476
+                },
+                "folders": {
+                  "baseline": "screening/baseline/002_base_r2",
+                  "rule": "screening/ext_head_on_47a47cc01b/002_base_r2"
+                }
+              }
+            ],
+            "same_runs_as": null
+          }
+        }
+      ]
+    },
+    {
+      "extracted_rule_id": "x_head_on_ad20449a9c",
+      "encounter_type": "head_on",
+      "rule": "Nobody stops or backs up first when resolving; the first plan is always a turn or a speed change, never a full stop or a reverse.",
+      "extracted_status": "candidate",
+      "extracted_category": "valid",
+      "extraction_stability": "2/3",
+      "target": "first_stopped",
+      "needs_communication": false,
+      "factor_losses": [
+        {
+          "column": "condition",
+          "status": "communication",
+          "field": "whether the two could signal or talk"
+        },
+        {
+          "column": "geometry",
+          "status": "no_field",
+          "field": "the layout (how far apart the two walking lines are): no format 3 field"
+        }
+      ],
+      "action_flags": [],
+      "outcome": "completed",
+      "category": "valid",
+      "message": "loads, and both people can see everything it reads",
+      "lost": [
+        {
+          "part": "the first plan is always a turn or a speed change, never a full stop or a reverse",
+          "kind": "other",
+          "how": "approximated"
+        },
+        {
+          "part": "condition: silent, non_verbal or talk",
+          "kind": "condition",
+          "how": "left_out"
+        },
+        {
+          "part": "geometry: the layout of the place in this session",
+          "kind": "condition",
+          "how": "left_out"
+        },
+        {
+          "part": "no stop and no back-up in the first plan (first_stopped=no, backed_up=no)",
+          "kind": "other",
+          "how": "approximated"
+        }
+      ],
+      "note": "The rule only forbids stopping or backing up in the first plan; the format cannot express a prohibition, so I approximated it with a symmetric turn-aside step and no back_up. The condition (silent/non_verbal/talk) and geometry columns have no field in the format and were left out.",
+      "review_flags": [],
+      "loader_category": null,
+      "fields": [],
+      "ignored_metadata": {},
+      "extraction": {
+        "experiment": "rf58_round1_head_on",
+        "rule_id": "x_head_on_ad20449a9c",
+        "version": 1,
+        "file": "runs/rf58_round1_head_on/head_on/extracted_rules/rules/x_head_on_ad20449a9c.v1.yaml",
+        "sha256": "12f8b1db515d866a78b0b0cf6afc45c962b5c8fec4aac7d823a4d59103884b1f",
+        "status": "candidate",
+        "category": "valid",
+        "extraction_stability": "2/3",
+        "target": "first_stopped",
+        "held_out_accuracy": 1.0,
+        "baseline_accuracy": 1.0,
+        "beats_baseline": false
+      },
+      "cost_usd": 0.000258,
+      "runnable_in_orca": true,
+      "staged_rule_id": "ext_head_on_ad20449a9c",
+      "staged_file": "rule_db_staging/extracted/rules/ext_head_on_ad20449a9c.v1.yaml",
+      "translated_rule": {
+        "encounter": "head_on",
+        "when": {
+          "all": []
+        },
+        "roles": "symmetric",
+        "directive": {
+          "both": {
+            "speed_scale": 1,
+            "steps": [
+              {
+                "turn": {
+                  "to": "left",
+                  "degrees": 30
+                },
+                "until": "other_passes"
+              }
+            ]
+          }
+        },
+        "priority": 500,
+        "intent": "When two people meet head-on, each turns aside rather than stopping or backing up."
+      },
+      "screening_version": 2,
+      "screening": [
+        {
+          "kind": "replay",
+          "experiment": "rf59_round1_head_on",
+          "scenario": "step1_sessions:head_on",
+          "baseline": "plain_orca",
+          "case_id": null,
+          "seeds": [
+            30101,
+            30102,
+            57102
+          ],
+          "screened_utc": "2026-11-29T12:06:36+00:00",
+          "verdict": "recorded",
+          "reasons": [],
+          "results": {
+            "identity": {
+              "sessions": 82,
+              "plain_not_the_recorded_run": 0,
+              "trusted": 82,
+              "rule_matched": 82,
+              "all": {
+                "n": 82,
+                "rule_reproduces": 0.061,
+                "rule_same_first": 0.5366,
+                "rule_same_sides": 0.1463,
+                "rule_resolved": 1.0,
+                "plain_reproduces": 0.2439,
+                "plain_same_first": 0.6463,
+                "plain_same_sides": 0.3659,
+                "plain_resolved": 0.0
+              },
+              "matched": {
+                "n": 82,
+                "rule_reproduces": 0.061,
+                "rule_same_first": 0.5366,
+                "rule_same_sides": 0.1463,
+                "rule_resolved": 1.0,
+                "plain_reproduces": 0.2439,
+                "plain_same_first": 0.6463,
+                "plain_same_sides": 0.3659,
+                "plain_resolved": 0.0
+              }
+            },
+            "rows": "identity/ext_head_on_ad20449a9c.csv",
+            "sessions_from": "x_head_on_ad20449a9c"
+          }
+        },
+        {
+          "kind": "crowd",
+          "experiment": "rf59_round1_head_on",
+          "scenario": "bidirectional_flow",
+          "baseline": "orca_perturbed_v1",
+          "case_id": null,
+          "seeds": [
+            30901,
+            30902
+          ],
+          "screened_utc": "2026-11-29T12:07:47+00:00",
+          "verdict": "passed",
+          "reasons": [],
+          "results": {
+            "settings": {
+              "scenario": "configs/scenarios/bidirectional_flow.yaml",
+              "baseline": "orca_perturbed_v1",
+              "seed": 30900,
+              "repeats": 2,
+              "scenario_overrides": {}
+            },
+            "summary": {
+              "gridlocked_runs": 0,
+              "baseline_gridlocked_runs": 0,
+              "collision_episodes": [
+                177,
+                169
+              ],
+              "baseline_collision_episodes": [
+                86,
+                68
+              ],
+              "throughput_agents_per_min": [
+                116.0542,
+                146.6993
+              ],
+              "baseline_throughput_agents_per_min": [
+                115.3846,
+                75.662
+              ],
+              "rule_fired": [
+                2500,
+                2509
+              ]
+            },
+            "per_seed": [
+              {
+                "seed": 30901,
+                "baseline": {
+                  "status": "completed",
+                  "gridlocked": false,
+                  "arrived": 100,
+                  "n_agents": 100,
+                  "sim_time_s": 52.0,
+                  "makespan_s": 52.0,
+                  "mean_time_to_goal_s": 35.029,
+                  "throughput_agents_per_min": 115.3846,
+                  "collision_episodes": 86,
+                  "max_overlap_m": 0.02397,
+                  "near_misses": 794,
+                  "yield_events": 19,
+                  "pair_exposure_time_s": 1544.8,
+                  "tiers": {
+                    "T0": 3043,
+                    "T1": 28,
+                    "T2": 997,
+                    "T3": 710,
+                    "T4": 81
+                  },
+                  "rule_fired": 0
+                },
+                "rule": {
+                  "status": "completed",
+                  "gridlocked": false,
+                  "arrived": 100,
+                  "n_agents": 100,
+                  "sim_time_s": 51.7,
+                  "makespan_s": 51.7,
+                  "mean_time_to_goal_s": 35.179,
+                  "throughput_agents_per_min": 116.0542,
+                  "collision_episodes": 177,
+                  "max_overlap_m": 0.039048,
+                  "near_misses": 294,
+                  "yield_events": 1,
+                  "pair_exposure_time_s": 757.0,
+                  "tiers": {
+                    "T0": 4204,
+                    "T1": 324,
+                    "T2": 71,
+                    "T3": 132,
+                    "T4": 113
+                  },
+                  "rule_fired": 2500
+                },
+                "folders": {
+                  "baseline": "screening/baseline/001_base_r1",
+                  "rule": "screening/ext_head_on_ad20449a9c/001_base_r1"
+                }
+              },
+              {
+                "seed": 30902,
+                "baseline": {
+                  "status": "completed",
+                  "gridlocked": false,
+                  "arrived": 100,
+                  "n_agents": 100,
+                  "sim_time_s": 79.3,
+                  "makespan_s": 79.3,
+                  "mean_time_to_goal_s": 34.745,
+                  "throughput_agents_per_min": 75.662,
+                  "collision_episodes": 68,
+                  "max_overlap_m": 0.011365,
+                  "near_misses": 719,
+                  "yield_events": 3,
+                  "pair_exposure_time_s": 1548.0,
+                  "tiers": {
+                    "T0": 3947,
+                    "T1": 57,
+                    "T2": 107,
+                    "T3": 655,
+                    "T4": 62
+                  },
+                  "rule_fired": 0
+                },
+                "rule": {
+                  "status": "completed",
+                  "gridlocked": false,
+                  "arrived": 100,
+                  "n_agents": 100,
+                  "sim_time_s": 40.9,
+                  "makespan_s": 40.9,
+                  "mean_time_to_goal_s": 34.914,
+                  "throughput_agents_per_min": 146.6993,
+                  "collision_episodes": 169,
+                  "max_overlap_m": 0.059885,
+                  "near_misses": 264,
+                  "yield_events": 0,
+                  "pair_exposure_time_s": 787.6,
+                  "tiers": {
+                    "T0": 4329,
+                    "T1": 289,
+                    "T2": 0,
+                    "T3": 121,
+                    "T4": 108
+                  },
+                  "rule_fired": 2509
+                },
+                "folders": {
+                  "baseline": "screening/baseline/002_base_r2",
+                  "rule": "screening/ext_head_on_ad20449a9c/002_base_r2"
+                }
+              }
+            ],
+            "same_runs_as": null
+          }
+        }
+      ]
+    }
+  ],
+  "counts": {
+    "rules": 5,
+    "translated": 5,
+    "outcomes": {
+      "completed": 5
+    },
+    "categories": {
+      "valid": 5
+    },
+    "needs_communication_extracted": 0,
+    "needs_communication_written_not_runnable": 0,
+    "written": 5,
+    "runnable_in_orca": 5
+  },
+  "lost": {
+    "rules": 5,
+    "factor_status": {
+      "readable": 4,
+      "no_field": 3,
+      "communication": 5,
+      "behaviour": 3
+    },
+    "action_flags": {},
+    "lost_kinds": {
+      "condition": 5,
+      "duration": 2,
+      "other": 2,
+      "speed": 3,
+      "start": 1,
+      "turn": 4
+    }
+  },
+  "cost": {
+    "preview_usd": 0.0542328,
+    "actual_usd": 0.00248775,
+    "cap_usd": 0.05
+  }
+}

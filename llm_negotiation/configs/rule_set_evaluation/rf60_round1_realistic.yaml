@@ -1,0 +1,99 @@
+# Issue #168 (RF-60): harm (RF-18's method). RF-33's realistic evaluation (configs/rule_set_evaluation/
+# rf18_round1_realistic.yaml): its scenarios, seeds, baseline and verdict rule, with RF-59's rules as the arms.
+# No model is called, so it costs nothing. The rules, arms and left-out rules are the same in the three RF-60
+# configs (rf60_round1_realistic, rf60_head_on, rf60_flow_density).
+#
+#   python run_experiment.py configs/rule_set_evaluation/rf60_round1_realistic.yaml
+schema_version: 1
+layer: rule_set_evaluation
+experiment_name: rf60_round1_realistic
+description: >
+  RF-59's two candidates (issue #166) alone and together, and rule_db's hand-written default set as a
+  reference, against plain ORCA in RF-33's scenarios (the two-way flow, the opposing bottleneck and the
+  narrow passage), each in a realistic crowd (the verdict of record) and in RF-18's stress crowd.
+
+rules:                       # RF-59's two candidates for promotion (issue #166), format 4, version 2 (with their screening)
+  ext_head_on_47a47cc01b:    # both step 0.45 m to their own right in every head-on until the other passes
+    from: runs/rf59_round1_head_on/rule_db_staging/extracted
+    version: 2
+  ext_head_on_01d05eb8ef:    # when either has a cane, a suitcase or a phone: both step 0.4 m right and slow to 0.9
+    from: runs/rf59_round1_head_on/rule_db_staging/extracted
+    version: 2
+    priority: 600            # [design: the user's choice for RF-38, 2026-10-27, applied again] the narrower rule wins where both match
+    reason: >
+      Both translations have priority 500 and both match a head-on in which one person has a cane, a suitcase or a
+      phone, so the loader refuses them together (ambiguous). As the user chose for RF-38's pair of rules, the narrower
+      rule (the fragile-person rule) wins where both match; the sidestep rule applies to every other head-on.
+
+left_out:
+  - rule: ext_head_on_19da31c867 (RF-59, the slower person slows)
+    reason: not a candidate; resolved no Step 1 session and made 4 to 9 times the baseline's collisions in crowd screening
+  - rule: ext_head_on_3b2cdb1393 (RF-59, the other gives room and follows)
+    reason: not a candidate; resolved no Step 1 session and made 6 to 8 times the baseline's collisions in crowd screening
+  - rule: ext_head_on_ad20449a9c (RF-59, both turn 30 degrees left)
+    reason: not a candidate; its action was added by the translator (the extracted rule says only that nobody stops)
+
+arms:                        # [design] RF-59's two rules alone and together, and the reference set, as RF-33's arms
+  - name: sidestep_right
+    rules: [ext_head_on_47a47cc01b]
+    description: Both step 0.45 m to their own right in every head-on.
+  - name: fragile_alone
+    rules: [ext_head_on_01d05eb8ef]
+    description: The fragile-person rule alone (it applies only when either has a cane, a suitcase or a phone).
+  - name: both_runnable
+    rules: [ext_head_on_47a47cc01b, ext_head_on_01d05eb8ef]
+    description: Both rules; the fragile-person rule wins where both match.
+  - name: reference_default
+    database: rule_db
+    ruleset: default
+    judged: false
+    description: rule_db's hand-written seed rules of issue #28 (keep left head-on and three more), numbers only.
+
+scenarios:                   # [design, D-D of issue #74] RF-18's three, each realistic and stress (issue #112)
+  - name: flow_realistic
+    seeds: 30                # [the user's decision, 2026-10-27, issue #112] more seeds where a factor is rare; the first 10 are the runs of 10 seeds
+    scenario: configs/scenarios/bidirectional_flow.yaml
+    population: configs/populations/singapore_street_v1.yaml
+    purpose: realistic
+    note: The two-way flow, 50 + 50, people at sourced shares, new people on every seed.
+  - name: bottleneck_realistic
+    seeds: 30
+    scenario: configs/scenarios/corridor_to_bottleneck.yaml
+    population: configs/populations/singapore_street_v1.yaml
+    purpose: realistic
+    pool: 100                # [design] the pair is the first two of a crowd of 100 at exact shares, a new pair on every seed
+    note: Two people from opposite ends of a single-file segment, drawn from a realistic crowd.
+  - name: passage_realistic
+    seeds: 30
+    scenario: configs/scenarios/passage_meet_middle_v1.yaml
+    population: configs/populations/singapore_street_v1.yaml
+    purpose: realistic
+    pool: 100
+    note: Round 2's narrow passage (two people meet inside it), drawn from a realistic crowd.
+  - name: flow_stress
+    scenario: configs/scenarios/bidirectional_flow.yaml
+    population: configs/populations/stress_all_factors_v1.yaml
+    purpose: stress
+    note: RF-18's flow, its people (48 of 100 with a cane, a suitcase, a phone).
+  - name: bottleneck_stress
+    scenario: configs/scenarios/corridor_to_bottleneck.yaml
+    population: configs/populations/stress_all_factors_v1.yaml
+    purpose: stress
+    rotate_people: true
+    note: RF-18's bottleneck, its people.
+  - name: passage_stress
+    scenario: configs/scenarios/passage_meet_middle_v1.yaml
+    population: configs/populations/stress_all_factors_v1.yaml
+    purpose: stress
+    rotate_people: true
+    note: RF-18's passage, its people.
+
+baseline: orca_perturbed_v1  # the primary baseline, as crowd screening
+seed: 30900                  # [design] crowd screening's base seed, so seeds 30901 and 30902 are RF-31's screening runs
+seeds: 10                    # [the user's choice, task 0] 10 paired seeds per scenario; the realistic ones have 30 (above)
+alpha: 0.05                  # [the user's choice, task 0] exact two-sided sign test
+verdict_rule: 2              # [the user's decision, 2026-10-27, after the run] collisions count separately: an arm also harms if
+                             # collided pairs (T4) or collision episodes are worse. Rule 1 (task 0's, before the run) is kept beside it
+
+logging:
+  trajectory_stride: 10      # as crowd screening; the lane measure reads the trajectory

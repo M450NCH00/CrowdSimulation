@@ -58,12 +58,30 @@ class Study:
     #: Since issue #124: Step 1's sessions with exactly one person at this level only, and who adapts
     #: in such pairs.
     one_with: Optional[tuple[str, str]] = None
+    #: Since issue #168: the rule-set evaluation's arms, and Step 1's subjects (name, experiment,
+    #: condition), each study its own; RF-37's by default.
+    arms: tuple[str, ...] = ARMS
+    step1: tuple[tuple[str, str, str], ...] = STEP1
 
+
+#: Issue #168 (RF-60): RF-59's rules (configs/rule_set_evaluation/rf60_*.yaml), with RF-57's silent agents as
+#: Step 1 (equal speeds, and one walker at 1.48 against 1.10 m/s).
+RF60_ARMS = ("plain", "sidestep_right", "fragile_alone", "both_runnable", "reference_default")
+RF60_STEP1 = (("step1_rf57_equal_speeds", "rf57_round1_head_on_trait_words", "silent"),
+              ("step1_rf57_speed_gap", "rf57_round1_head_on_speeds", "silent"))
 
 STUDIES = {
     "rf37": Study("rf37", "Round 1 against the human targets (issue #122, RF-37)", OUT, HEAD_ON, SPEEDS, FLOWS),
     "rf38": Study("rf38", "Round 1 in head-on pairs with one cane user, against the human targets (issue #124, RF-38)",
                   RUNS / "rf38_human_targets", ("rf38_cane_head_on", "head_on_cane"), one_with=("mobility_aid", "cane")),
+    "rf60": Study("rf60", "RF-59's rules against the human targets (issue #168, RF-60)", RUNS / "rf60_human_targets",
+                  ("rf60_head_on", "head_on"),
+                  (("rf60_head_on", "head_on_slow"), ("rf60_head_on", "head_on_normal"), ("rf60_head_on", "head_on_fast")),
+                  (("rf60_flow_density", "flow_15"), ("rf60_round1_realistic", "flow_realistic"), ("rf60_flow_density", "flow_75")),
+                  arms=RF60_ARMS, step1=RF60_STEP1),
+    "rf60_cane": Study("rf60_cane", "RF-59's rules in head-on pairs with one cane user, against the human targets (issue #168, RF-60)",
+                       RUNS / "rf60_cane_human_targets", ("rf60_head_on", "head_on_cane"), one_with=("mobility_aid", "cane"),
+                       arms=RF60_ARMS, step1=RF60_STEP1),
 }
 
 
@@ -134,11 +152,11 @@ def step1_pairs(experiment: str, condition: str, one_with: Optional[tuple[str, s
 
 def subjects(study: Study = STUDIES["rf37"]) -> list[Subject]:
     out = []
-    for arm in ARMS:
+    for arm in study.arms:
         speed_pairs = [pair for experiment, scenario in study.speeds for pair in evaluation_pairs(experiment, scenario, arm)]
         out.append(Subject(arm, evaluation_pairs(*study.head_on, arm), speed_pairs, evaluation_runs(arm, study.flows)))
     which = "" if study.one_with is None else f" with exactly one person at {study.one_with[0]} {study.one_with[1]}"
-    for name, experiment, condition in STEP1:
+    for name, experiment, condition in study.step1:
         pairs, total = step1_pairs(experiment, condition, study.one_with)
         out.append(Subject(name, pairs, [], [], f"{len(pairs)} of {total} sessions{which} resolved by the plans alone"))
     return out
@@ -204,7 +222,7 @@ def evaluate(file: TargetFile, found: Sequence[Subject], study: Study = STUDIES[
         "pairs": {s.name: [{k: v for k, v in p.items()} for p in s.pairs + s.speed_pairs] for s in found},
         **({} if study.one_with is None else {
             "study": study.key, "one_with": {study.one_with[0]: study.one_with[1]},
-            "rule_matches": {arm: rule_matches(*study.head_on, arm) for arm in ARMS},
+            "rule_matches": {arm: rule_matches(*study.head_on, arm) for arm in study.arms},
             "holder_pairs": {s.name: holder_pairs(s.pairs, study.one_with) for s in found},
             "h7_known_factor": {s.name: J.not_predicted_by_traits_given(s.pairs, file.age_groups, study.one_with) for s in found},
             "holder_younger": {s.name: J.holder_younger(s.pairs, file.age_groups, study.one_with) for s in found},

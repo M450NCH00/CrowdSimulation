@@ -105,6 +105,11 @@ def _column_fields_v4() -> dict[str, tuple[str, str]]:
             out[f"own_{name}"] = (READABLE, f"self.{name}, in the person's own-only condition")
     for name in PAIRWISE:
         out[name] = (READABLE, f"self.{name}, in the person's own-only condition (their own view of the other)")
+    # Column set 2 (extract_v2, issue #164; added for issue #166). RF-11's table has none of these
+    # columns, so no earlier translation's losses change; format 3's table is RF-11's, unchanged.
+    out["own_speed_mps"] = (READABLE, "agent.speed_mps (the present speed), in a role by a condition or an order")
+    out["other_speed_mps"] = (READABLE, "agent.speed_mps (the present speed), in a role by a condition or an order")
+    out["speed_vs_other"] = (READABLE, "roles by ordering agent.speed_mps (by: field, order, tie_within)")
     return out
 
 

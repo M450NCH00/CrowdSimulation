@@ -1,0 +1,49 @@
+schema_version: 4
+rule_id: ext_head_on_01d05eb8ef
+version: 1
+status: candidate
+description: When the other is seen as having a cane or suitcase, or looking at a phone, this person starts
+  a modest slow-down of about 0.1 m/s while easing aside early, rather than stopping.
+intent: Slow down slightly and ease aside early to the right when the other has a cane, a large suitcase,
+  or is looking at a phone.
+provenance:
+  source_type: extracted
+  source_ref: extracted rule x_head_on_01d05eb8ef v1 of rule-extraction experiment rf58_round1_head_on
+    (runs/rf58_round1_head_on/head_on/extracted_rules/rules/x_head_on_01d05eb8ef.v1.yaml, sha256 d7a5044f3420336cf630e567fbec6a0570d21d54dd498465e96f8c89d05d817f),
+    translated by rule-translation experiment rf59_round1_head_on (translations/x_head_on_01d05eb8ef.json)
+  created_at: '2026-11-29'
+  author: negsim.translation, from deepseek-flash with prompt template translate_v2
+  notes: 'Extracted by a language model from Step 1''s resolved sessions (RF-11) and translated into rule
+    format 4 (RF-31, issue #108); its id and provenance are the code''s, never a model''s. A candidate,
+    not checked against evidence about people (RF-14).'
+  validation_evidence:
+  - from: extraction
+    citation: no known source
+    locator: none
+    source_kind: common_sense
+    claim: none
+    status: unchecked
+encounter: head_on
+when:
+  any:
+  - field: either.mobility_aid
+    op: ==
+    value: cane
+  - field: either.load
+    op: ==
+    value: large_suitcase
+  - field: either.distraction
+    op: ==
+    value: phone
+roles: symmetric
+directive:
+  both:
+    side_preference: right
+    speed_scale: 0.9
+    steps:
+    - sidestep:
+        to: right
+        metres: 0.4
+      until: other_passes
+priority: 500
+expiry: passed
