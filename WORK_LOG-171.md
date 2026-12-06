@@ -35,6 +35,25 @@ RF-53's full stage 2, silent only, on the current set-up: RF-61's 272 sessions w
 - Branch first cut from a stale `origin/main` (fetched before the merge); reset onto 775a06543 before any
   commit.
 
+### 2026-12-06 06:10 UTC — merges, mock rehearsal and the pilot (20 sessions, paid, off-peak)
+- At the user's request: RF-60's branch (#168) pushed and PR #172 opened; the two November supervisor
+  decks committed (`presentations/`); PRs #172, #167 and #165 merged top-down (`main` at e41cc935a).
+  #165's conflicts (`CLAUDE.md`, `README.md`, the ledger: entries added on both sides) were resolved
+  in a sparse worktree, keeping both sides; no ledger line dropped. `main` merged into this branch
+  (68359e07f): the pending list now names #164, #166, #169 and #171. Approval tests: 36 passed.
+- Mock: 272 of 272, the same 1,782 decision points and 2,173 sends as RF-61's mock (the mock does not
+  reason).
+- Balance before the pilot: **USD 3.92**.
+- Pilot: `--client deepseek --confirm --limit 20`, 05:44:24 to 06:09:57 UTC (a Sunday, off-peak).
+  77 decision sends, **USD 0.1615** (projected for 272: about **USD 2.20**), all `off_peak`, all
+  `finish_reason: stop`, no API error, fingerprint `bc19ba97…` on all 77 (RF-61's). Reasoning a send:
+  mean 2,462 tokens, max 7,725 (cap 16,000). Latency: mean 13.7 s, max 39.5 s. Unreadable after the
+  retries: 0 of 77.
+- Outcomes against RF-61's same 20 (too few to read): resolved 17 against 18. The 3 are all 20 cm
+  apart starts: two swaps (both changed side), one where both kept their own left.
+- Decision [mine, within the approved plan]: nothing to fix; the remaining 252 started at 06:10 UTC,
+  projected to end about 12:00 UTC, before Monday's peak (01:00 UTC).
+
 ## Open questions / risks
 - **Temperature has no effect with thinking on** (DeepSeek's guide), so RF-61's run-to-run noise is not
   this run's noise floor.
