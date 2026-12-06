@@ -161,6 +161,15 @@ width stays a full-detail line. It is not the default: a config names it (`rf_pi
 and RF-10 must, so that the pilot's prompts are the screening's). Like the factor lines, giving
 age and gender from 10 m is a prompt choice, not a sourced recognition range.
 
+**Amended by the user, 2026-12-05 (issue #169, RF-61): full detail out to 10 m, as a choice of the
+config.** The 5 m detail range (D12) is Rio et al. 2018's reach of a neighbour's influence while
+walking with a crowd; that someone 5 to 10 m away gets one short line was D2's own choice, with no
+source. `configs/resolution/llm_view_v2.yaml` is `llm_view_v1.yaml` word for word except
+`detail_range_m: 10.0` (the seeing range, `[design]`), so everyone in view gets the full line: their
+speed, whether the distance is shrinking, their body width and every change since the last look, in
+the core template's own words. No template or code changes; a config names it (RF-61's does), and
+every earlier config keeps `llm_view_v1`.
+
 The view cone (75°), the seeing range (10 m) and the detail range (5 m) are sourced (D12). The
 hearing range is derived from measured speech and background levels (3.2 m in a public indoor
 place; `parameters.md`, section 8.4, issue #73). (Perception for the LLM: RF-17, #73. Factor lines: RF-5,
