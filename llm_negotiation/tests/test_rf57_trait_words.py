@@ -90,7 +90,8 @@ def test_no_earlier_config_uses_the_new_template():
 
     for path in (PACKAGE_ROOT / "configs" / "resolution").glob("*.yaml"):
         # Run 2 (issue #161) keeps run 1's template, and so does RF-61 (issue #169), run 1's sessions with llm_view_v2.
-        if path.name in ("rf57_round1_head_on_trait_words.yaml", "rf57_round1_head_on_speeds.yaml", "rf61_round1_head_on_full_detail.yaml"):
+        if path.name in ("rf57_round1_head_on_trait_words.yaml", "rf57_round1_head_on_speeds.yaml", "rf61_round1_head_on_full_detail.yaml",
+                         "rf62_round1_head_on_thinking.yaml"):  # issue #171: RF-61 with thinking on
             continue
         raw = load_yaml(path)
         assert (raw.get("templates") or {}).get("factors") != "resolve_factors_v3", path.name

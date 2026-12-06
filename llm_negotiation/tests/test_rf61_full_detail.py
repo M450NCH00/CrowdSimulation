@@ -137,7 +137,7 @@ def test_every_rf61_session_is_rf57_run_1s_with_the_same_people():
 
 def test_no_earlier_config_uses_llm_view_v2():
     for path in (PACKAGE_ROOT / "configs" / "resolution").glob("*.yaml"):
-        if path.name == "rf61_round1_head_on_full_detail.yaml":
+        if path.name in ("rf61_round1_head_on_full_detail.yaml", "rf62_round1_head_on_thinking.yaml"):  # #171: RF-61, thinking on
             continue
         assert "llm_view_v2" not in str(load_yaml(path).get("llm_view") or ""), path.name
 

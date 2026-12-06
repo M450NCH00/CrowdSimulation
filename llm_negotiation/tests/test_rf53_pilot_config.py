@@ -52,7 +52,7 @@ def test_every_pilot_session_is_rf40s_repeat_1_or_pair_with_the_same_people():
 def test_no_earlier_resolution_config_gets_a_timeout_and_the_pilots_client_does(monkeypatch, tmp_path):
     for path in sorted((PACKAGE_ROOT / "configs" / "resolution").glob("*.yaml")):
         raw = load_yaml(path)
-        if not E.is_resolution_config(raw) or path.name == Path(PILOT).name:
+        if not E.is_resolution_config(raw) or path.name in (Path(PILOT).name, "rf62_round1_head_on_thinking.yaml"):  # #171: thinking on too
             continue
         assert "timeout_s" not in E.ResolutionConfig.load(path).llm, path.name
     monkeypatch.setenv("DEEPSEEK_API_KEY", "sk-test-0123456789abcdef-NOT-A-REAL-KEY")  # nothing is sent
