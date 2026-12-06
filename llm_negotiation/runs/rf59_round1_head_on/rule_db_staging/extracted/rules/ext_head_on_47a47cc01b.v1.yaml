@@ -1,0 +1,43 @@
+schema_version: 4
+rule_id: ext_head_on_47a47cc01b
+version: 1
+status: candidate
+description: When the other has already drifted to this person's left, the person moves further to their
+  own right to hold the gap on that side.
+intent: When the other has drifted to this person's left, step further to the right to hold the gap on
+  that side.
+provenance:
+  source_type: extracted
+  source_ref: extracted rule x_head_on_47a47cc01b v1 of rule-extraction experiment rf58_round1_head_on
+    (runs/rf58_round1_head_on/head_on/extracted_rules/rules/x_head_on_47a47cc01b.v1.yaml, sha256 836c6310eb3dbc1a1090f05da049519e931cf1a2d6fd6825b560b767afe1a6dd),
+    translated by rule-translation experiment rf59_round1_head_on (translations/x_head_on_47a47cc01b.json)
+  created_at: '2026-11-29'
+  author: negsim.translation, from deepseek-flash with prompt template translate_v2
+  notes: 'Extracted by a language model from Step 1''s resolved sessions (RF-11) and translated into rule
+    format 4 (RF-31, issue #108); its id and provenance are the code''s, never a model''s. A candidate,
+    not checked against evidence about people (RF-14).'
+  validation_evidence:
+  - from: extraction
+    citation: no known source
+    locator: none
+    source_kind: none
+    claim: none
+    status: unchecked
+encounter: head_on
+when:
+  all:
+  - field: pair.heading_difference_rad
+    op: '>='
+    value: 120
+    unit: deg
+roles: symmetric
+directive:
+  both:
+    side_preference: right
+    steps:
+    - sidestep:
+        to: right
+        metres: 0.45
+      until: other_passes
+priority: 500
+expiry: passed

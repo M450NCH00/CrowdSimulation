@@ -1,0 +1,70 @@
+schema_version: 4
+rule_id: ext_head_on_3b2cdb1393
+version: 1
+status: candidate
+description: 'When the other person is seen as elderly, or using a cane, or pulling a large suitcase,
+  or looking at a phone (other_mobility_aid cane, other_load large_suitcase, other_distraction phone),
+  the person gives extra room: a larger sidestep (0.35–0.5 m) and often a slight slow, and lets that person
+  pass.'
+intent: Give extra room to a person who is elderly, uses a cane, pulls a large suitcase or looks at a
+  phone, and let them pass first.
+provenance:
+  source_type: extracted
+  source_ref: extracted rule x_head_on_3b2cdb1393 v1 of rule-extraction experiment rf58_round1_head_on
+    (runs/rf58_round1_head_on/head_on/extracted_rules/rules/x_head_on_3b2cdb1393.v1.yaml, sha256 b3cb25b0b3685b7a30d02020a20de2090a7c4931c7d120182f177c71aba8ea89),
+    translated by rule-translation experiment rf59_round1_head_on (translations/x_head_on_3b2cdb1393.json)
+  created_at: '2026-11-29'
+  author: negsim.translation, from deepseek-flash with prompt template translate_v2
+  notes: 'Extracted by a language model from Step 1''s resolved sessions (RF-11) and translated into rule
+    format 4 (RF-31, issue #108); its id and provenance are the code''s, never a model''s. A candidate,
+    not checked against evidence about people (RF-14).'
+  validation_evidence:
+  - from: extraction
+    citation: no known source
+    locator: none
+    source_kind: common_sense
+    claim: everyday courtesy gives extra room to a person with a cane, a suitcase or a phone; no formal
+      source.
+    status: unchecked
+encounter: head_on
+when:
+  any:
+  - field: either.mobility_aid
+    op: ==
+    value: cane
+  - field: either.load
+    op: ==
+    value: large_suitcase
+  - field: either.distraction
+    op: ==
+    value: phone
+roles:
+  by_condition:
+    when:
+      any:
+      - field: agent.mobility_aid
+        op: ==
+        value: cane
+      - field: agent.load
+        op: ==
+        value: large_suitcase
+      - field: agent.distraction
+        op: ==
+        value: phone
+    assign:
+    - assisted
+    - giver
+    tie: no_match
+directive:
+  assisted:
+    passage_order: leader
+  giver:
+    passage_order: follower
+    steps:
+    - start:
+        at_distance_m: 9.8
+      sidestep:
+        to: right
+        metres: 0.5
+      until: other_passes
+priority: 500
