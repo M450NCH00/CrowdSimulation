@@ -162,6 +162,10 @@ Budget:
   checked 2026-11-29.
   After issue #161's run 2 with its pilot (USD 0.3356 in the ledger, cap 0.60): **USD 4.26**,
   checked 2026-11-29.
+  After issue #164's extraction with its unreadable pilot (USD 0.0179 in the ledger, cap 0.10): **USD 4.25**,
+  checked 2026-11-29.
+  After issue #166's translation with its pilot (USD 0.0025 in the ledger, cap 0.05): **USD 4.24**,
+  checked 2026-11-29.
   After issue #169's run with its pilot (USD 0.3219 in the ledger, cap 0.60): **USD 3.92**,
   checked 2026-12-05 (4.24 just before it).
 
@@ -275,7 +279,7 @@ on". Numbered SV15 (architecture section 8.8; recorded 2026-11-28, issue #144) a
     RF-43), the grid's cells and clash rule, when RF-41 runs, and the order of work.
 
 ## Pending sign-offs
-Items 1 and 5 are still pending (item 1 was approved for issues #64, #65, #98, #100, #101, #104, #66, #67, #108, #110, #115, #117, #119, #127, #129, #141, #138, #144 (stage 1 and the stage 2 pilot), #155, #157, #161 (runs 1 and 2) and #169 only).
+Items 1 and 5 are still pending (item 1 was approved for issues #64, #65, #98, #100, #101, #104, #66, #67, #108, #110, #115, #117, #119, #127, #129, #141, #138, #144 (stage 1 and the stage 2 pilot), #155, #157, #161 (runs 1 and 2), #164, #166 and #169 only).
 **Do not treat any of them as approved** until the user records the
 supervisor's answer in this file, with a date. Items 2 and 3, the ethics
 sign-offs for perceived attractiveness and real ethnicity, were recorded by the
@@ -452,6 +456,20 @@ used in this track). Numbers in brackets are the decisions of track issue #55.
      (`experiment_name: rf57_round1_head_on_speeds`; thinking off, everything else run 1's,
      `configs/resolution/rf57_round1_head_on_speeds.yaml`; about USD 0.32 to 0.45 off-peak from run 1's measured cost and
      the mock's call count, `WORK_LOG-161.md`), run off-peak, a pilot first. The balance was USD 4.59.
+   - **Approved for issue #164 only, 2026-11-29:** the user approved paid runs for RF-58's rule extraction from RF-57's
+     two runs (#164), and only for it, choosing "Approve, cap USD 0.10 (Recommended)": a cap of **USD 0.10** on that
+     experiment's own calls
+     (`experiment_name: rf58_round1_head_on`; three extraction calls with `extract_v2`, retries included, on
+     `deepseek-flash`, `configs/extraction/rf58_round1_head_on.yaml`; about USD 0.02 to 0.04 off-peak from RF-11's
+     measured cost, worst-case bound USD 0.147, `WORK_LOG-164.md`), run off-peak, one run first as a pilot. The
+     balance was USD 4.26.
+   - **Approved for issue #166 only, 2026-11-29:** the user approved paid runs for RF-59's translation of RF-58's five
+     kept rules into rule format 4 (#166), and only for it, choosing "Approve, cap USD 0.05 (Recommended)": a cap of
+     **USD 0.05** on that experiment's own calls
+     (`experiment_name: rf59_round1_head_on`; one call per rule with `translate_v2`, retries included, on
+     `deepseek-flash`, `configs/translation/rf59_round1_head_on.yaml`; about USD 0.003 to 0.006 off-peak from RF-31's
+     measured cost, worst-case bound USD 0.054, `WORK_LOG-166.md`), run off-peak, one rule first as a pilot. The
+     balance was USD 4.25.
    - **Approved for issue #169 only, 2026-12-05:** the user approved paid runs for RF-61's run of RF-57 run 1's 272
      silent head-on sessions with everyone in view described in full out to 10 m (`llm_view_v2`, #169), and only for it,
      choosing "Approve, cap USD 0.60 (Recommended)": a cap of **USD 0.60** on that experiment's own calls

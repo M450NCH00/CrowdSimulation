@@ -96,7 +96,33 @@ CONDITION_COLUMNS = (*CONTEXT_COLUMNS, *OWN_COLUMNS, *OTHER_COLUMNS, *SITUATION_
 PROTECTED_COLUMNS = ("own_ethnicity", "other_ethnicity", "finds_other_attractive")
 #: Reading these makes a rule need communication (``resolution.md``, D9).
 COMMUNICATION_COLUMNS = ("signalled", "spoke")
-NUMERIC_COLUMNS = ("own_age", "other_age", "decision_points", "first_decision_distance_m", "first_start_distance_m")
+NUMERIC_COLUMNS = ("own_age", "other_age", "decision_points", "first_decision_distance_m", "first_start_distance_m",
+                   "own_speed_mps", "other_speed_mps")
+
+#: Column set 2 (template ``extract_v2``, issue #164, RF-58): each person's walking speed as they were
+#: told it at their first decision, the other's as they saw it, and which of the two was faster (a rule
+#: cannot compare two columns, so the comparison is a column of its own). Column set 1 is RF-11's,
+#: unchanged; a template without ``column_set`` uses it.
+SPEED_COLUMNS = ("own_speed_mps", "other_speed_mps", "speed_vs_other")
+#: Two speeds within this of each other are "same" (the perturbation moves a speed by about 0.01 m/s).
+SAME_SPEED_WITHIN_MPS = 0.05
+COLUMN_SETS: dict[int, tuple[str, ...]] = {
+    1: COLUMNS,
+    2: ("row", "session", *CONTEXT_COLUMNS, *OWN_COLUMNS, *OTHER_COLUMNS, *SPEED_COLUMNS, *SITUATION_COLUMNS,
+        *DECISION_COLUMNS, *OUTCOME_COLUMNS, *MARK_COLUMNS),
+}
+CONDITION_COLUMN_SETS: dict[int, tuple[str, ...]] = {
+    1: CONDITION_COLUMNS,
+    2: (*CONTEXT_COLUMNS, *OWN_COLUMNS, *OTHER_COLUMNS, *SPEED_COLUMNS, *SITUATION_COLUMNS,
+        "decision_points", "first_decision_distance_m", "signalled", "spoke"),
+}
+
+
+def column_set(number: int) -> tuple[tuple[str, ...], tuple[str, ...]]:
+    """The table's columns and the columns a rule may read, for column set ``number``."""
+    if number not in COLUMN_SETS:
+        raise ConfigError(f"column_set: one of {sorted(COLUMN_SETS)}, got {number!r}")
+    return COLUMN_SETS[number], CONDITION_COLUMN_SETS[number]
 
 
 class ExtractionInputError(ConfigError):
@@ -345,6 +371,33 @@ def first_decision_distance(record: Mapping[str, Any], agent: int) -> Optional[f
     return None
 
 
+def first_decision_speeds(record: Mapping[str, Any], agent: int) -> tuple[Optional[float], Optional[float]]:
+    """The agent's own speed as it was told it at its first decision point, and the speed of the
+    person it would meet as it saw it then (None when that person was only heard)."""
+    for point in record.get("decision_points") or []:
+        if int(point["agent_id"]) != agent:
+            continue
+        view = point.get("view") or {}
+        own = _number((view.get("me") or {}).get("speed_mps"))
+        label = ((view.get("labels") or {}).get("label_of_agent") or {}).get(str(point.get("partner_id")))
+        other = next((_number(person.get("speed_mps")) for person in view.get("seen") or [] if person.get("label") == label), None)
+        return own, other
+    return None, None
+
+
+def speed_columns(record: Optional[Mapping[str, Any]], agent: int) -> dict[str, str]:
+    """Column set 2's speed columns of one person (``SPEED_COLUMNS``)."""
+    own, other = (None, None) if record is None else first_decision_speeds(record, agent)
+    if other is None or own is None:
+        versus = NOT_SEEN
+    elif abs(own - other) <= SAME_SPEED_WITHIN_MPS:
+        versus = "same"
+    else:
+        versus = "faster" if own > other else "slower"
+    return {"own_speed_mps": _format_number(own, 2), "other_speed_mps": NOT_SEEN if other is None else _format_number(other, 2),
+            "speed_vs_other": versus}
+
+
 def agent_row(session: Session, person: str, record: Optional[Mapping[str, Any]], stability: str) -> dict[str, str]:
     """One person's row of the agent table (without ``row`` and ``session``)."""
     row = session.row
@@ -384,11 +437,13 @@ def agent_row(session: Session, person: str, record: Optional[Mapping[str, Any]]
     out["first_start_distance_m"] = _format_number(_number(row.get(f"{person}_first_start_distance_m")))
     out["final_side"] = row.get(f"{person}_final_side", "")
     condition = row["condition"]
-    out["signalled"] = NOT_APPLICABLE if condition == "independent" else ("yes" if row.get(f"{person}_signals") else "no")
+    # No signal is possible in the independent condition, nor in the silent one (issue #129).
+    out["signalled"] = NOT_APPLICABLE if condition in ("independent", "silent") else ("yes" if row.get(f"{person}_signals") else "no")
     out["spoke"] = "yes" if _count(row.get(f"{person}_messages")) > 0 else ("no" if condition == "talk" else NOT_APPLICABLE)
     out["debrief_kind"] = row.get(f"{person}_debrief_kind", "")
     out.update(physical(row, person))
     out["cell_stability"] = stability
+    out.update(speed_columns(record, agent))  # shown only by column set 2 (``extract_v2``)
     return out
 
 
@@ -407,10 +462,17 @@ class Tables:
     held_out_sessions: list[Session]
     records: dict[str, dict[str, Any]] = field(default_factory=dict)
     coin_flips: dict[str, dict[str, Any]] = field(default_factory=dict)
+    column_set: int = 1
 
     @property
     def columns(self) -> list[str]:
-        return list(COLUMNS)
+        """The columns shown to the extractor and stored, in order (the template's column set)."""
+        return list(column_set(self.column_set)[0])
+
+    @property
+    def readable(self) -> tuple[str, ...]:
+        """The columns a rule's ``predict`` may read."""
+        return column_set(self.column_set)[1]
 
 
 def held_out_split(sessions: Sequence[Session], share: float, seed: int) -> tuple[list[Session], list[Session]]:
@@ -423,8 +485,11 @@ def held_out_split(sessions: Sequence[Session], share: float, seed: int) -> tupl
     return [s for s in ordered if s.session_id not in chosen], [s for s in ordered if s.session_id in chosen]
 
 
-def build_tables(sessions: Sequence[Session], sources: Sequence[Source], encounter_type: str, share: float, seed: int) -> Tables:
-    """The main and held-out agent tables and the failed sessions of one encounter type."""
+def build_tables(sessions: Sequence[Session], sources: Sequence[Source], encounter_type: str, share: float, seed: int,
+                 columns: int = 1) -> Tables:
+    """The main and held-out agent tables and the failed sessions of one encounter type
+    (``columns``: the template's column set)."""
+    column_set(columns)
     mine = [session for session in sessions if session.encounter_type == encounter_type and session.completed]
     resolved = [session for session in mine if session.resolved]
     failed = sorted((session for session in mine if not session.resolved), key=lambda s: s.session_id)
@@ -445,7 +510,7 @@ def build_tables(sessions: Sequence[Session], sources: Sequence[Source], encount
                             **agent_row(session, person, records[session.session_id], stability)})
         return out
 
-    return Tables(encounter_type, label, rows(main, 1), rows(held, 1), failed, main, held, records, flips)
+    return Tables(encounter_type, label, rows(main, 1), rows(held, 1), failed, main, held, records, flips, columns)
 
 
 # --- the failed sessions -------------------------------------------------------------------------

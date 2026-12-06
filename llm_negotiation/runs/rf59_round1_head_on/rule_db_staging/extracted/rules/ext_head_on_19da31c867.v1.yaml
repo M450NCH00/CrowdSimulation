@@ -1,0 +1,54 @@
+schema_version: 4
+rule_id: ext_head_on_19da31c867
+version: 1
+status: candidate
+description: The person who is slower (speed_vs_other slower) is the one who slows down or sidesteps in
+  the first plan; the faster person keeps speed and does not slow first.
+intent: The slower of the two slows down when they are about 9.8 m apart, while the faster keeps their
+  speed.
+provenance:
+  source_type: extracted
+  source_ref: extracted rule x_head_on_19da31c867 v1 of rule-extraction experiment rf58_round1_head_on
+    (runs/rf58_round1_head_on/head_on/extracted_rules/rules/x_head_on_19da31c867.v1.yaml, sha256 37344c6687ffe16cc0ce3bbf247fab25a427e5101cb08dc86c097768dfe3527c),
+    translated by rule-translation experiment rf59_round1_head_on (translations/x_head_on_19da31c867.json)
+  created_at: '2026-11-29'
+  author: negsim.translation, from deepseek-flash with prompt template translate_v2
+  notes: 'Extracted by a language model from Step 1''s resolved sessions (RF-11) and translated into rule
+    format 4 (RF-31, issue #108); its id and provenance are the code''s, never a model''s. A candidate,
+    not checked against evidence about people (RF-14).'
+  validation_evidence:
+  - from: extraction
+    citation: no known source
+    locator: none
+    source_kind: none
+    claim: no known source states that the slower walker yields in a corridor meeting.
+    status: unchecked
+encounter: head_on
+when:
+  all:
+  - field: pair.heading_difference_rad
+    op: '>'
+    value: 120
+    unit: deg
+roles:
+  by:
+    field: agent.speed_mps
+    order: ascending
+    assign:
+    - slower
+    - faster
+    tie: no_match
+    tie_within: 0.05
+    unit: m/s
+directive:
+  slower:
+    speed_scale: 0.5
+    steps:
+    - start:
+        at_distance_m: 9.8
+      speed_mps: 1.0
+      until: other_passes
+  faster:
+    speed_scale: 1.0
+priority: 500
+expiry: passed

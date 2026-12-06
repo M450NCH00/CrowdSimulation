@@ -1,0 +1,209 @@
+schema_version: 4
+rule_id: ext_head_on_ad20449a9c
+version: 2
+status: candidate
+description: Nobody stops or backs up first when resolving; the first plan is always a turn or a speed
+  change, never a full stop or a reverse.
+intent: When two people meet head-on, each turns aside rather than stopping or backing up.
+provenance:
+  source_type: extracted
+  source_ref: extracted rule x_head_on_ad20449a9c v1 of rule-extraction experiment rf58_round1_head_on
+    (runs/rf58_round1_head_on/head_on/extracted_rules/rules/x_head_on_ad20449a9c.v1.yaml, sha256 12f8b1db515d866a78b0b0cf6afc45c962b5c8fec4aac7d823a4d59103884b1f),
+    translated by rule-translation experiment rf59_round1_head_on (translations/x_head_on_ad20449a9c.json)
+  created_at: '2026-11-29'
+  author: negsim.translation, from deepseek-flash with prompt template translate_v2
+  notes: 'Extracted by a language model from Step 1''s resolved sessions (RF-11) and translated into rule
+    format 4 (RF-31, issue #108); its id and provenance are the code''s, never a model''s. A candidate,
+    not checked against evidence about people (RF-14). Version 2 adds the results of replaying and screening
+    the rule; what the rule does is unchanged.'
+  validation_evidence:
+  - from: extraction
+    citation: no known source
+    locator: none
+    source_kind: none
+    claim: none
+    status: unchecked
+encounter: head_on
+when:
+  all: []
+roles: symmetric
+directive:
+  both:
+    speed_scale: 1
+    steps:
+    - turn:
+        to: left
+        degrees: 30
+      until: other_passes
+priority: 500
+screening:
+- kind: replay
+  experiment: rf59_round1_head_on
+  scenario: step1_sessions:head_on
+  baseline: plain_orca
+  case_id: null
+  seeds:
+  - 30101
+  - 30102
+  - 57102
+  screened_utc: '2026-11-29T12:06:36+00:00'
+  verdict: recorded
+  reasons: []
+  results:
+    identity:
+      sessions: 82
+      plain_not_the_recorded_run: 0
+      trusted: 82
+      rule_matched: 82
+      all:
+        n: 82
+        rule_reproduces: 0.061
+        rule_same_first: 0.5366
+        rule_same_sides: 0.1463
+        rule_resolved: 1.0
+        plain_reproduces: 0.2439
+        plain_same_first: 0.6463
+        plain_same_sides: 0.3659
+        plain_resolved: 0.0
+      matched:
+        n: 82
+        rule_reproduces: 0.061
+        rule_same_first: 0.5366
+        rule_same_sides: 0.1463
+        rule_resolved: 1.0
+        plain_reproduces: 0.2439
+        plain_same_first: 0.6463
+        plain_same_sides: 0.3659
+        plain_resolved: 0.0
+    rows: identity/ext_head_on_ad20449a9c.csv
+    sessions_from: x_head_on_ad20449a9c
+- kind: crowd
+  experiment: rf59_round1_head_on
+  scenario: bidirectional_flow
+  baseline: orca_perturbed_v1
+  case_id: null
+  seeds:
+  - 30901
+  - 30902
+  screened_utc: '2026-11-29T12:07:47+00:00'
+  verdict: passed
+  reasons: []
+  results:
+    settings:
+      scenario: configs/scenarios/bidirectional_flow.yaml
+      baseline: orca_perturbed_v1
+      seed: 30900
+      repeats: 2
+      scenario_overrides: {}
+    summary:
+      gridlocked_runs: 0
+      baseline_gridlocked_runs: 0
+      collision_episodes:
+      - 177
+      - 169
+      baseline_collision_episodes:
+      - 86
+      - 68
+      throughput_agents_per_min:
+      - 116.0542
+      - 146.6993
+      baseline_throughput_agents_per_min:
+      - 115.3846
+      - 75.662
+      rule_fired:
+      - 2500
+      - 2509
+    per_seed:
+    - seed: 30901
+      baseline:
+        status: completed
+        gridlocked: false
+        arrived: 100
+        n_agents: 100
+        sim_time_s: 52.0
+        makespan_s: 52.0
+        mean_time_to_goal_s: 35.029
+        throughput_agents_per_min: 115.3846
+        collision_episodes: 86
+        max_overlap_m: 0.02397
+        near_misses: 794
+        yield_events: 19
+        pair_exposure_time_s: 1544.8
+        tiers:
+          T0: 3043
+          T1: 28
+          T2: 997
+          T3: 710
+          T4: 81
+        rule_fired: 0
+      rule:
+        status: completed
+        gridlocked: false
+        arrived: 100
+        n_agents: 100
+        sim_time_s: 51.7
+        makespan_s: 51.7
+        mean_time_to_goal_s: 35.179
+        throughput_agents_per_min: 116.0542
+        collision_episodes: 177
+        max_overlap_m: 0.039048
+        near_misses: 294
+        yield_events: 1
+        pair_exposure_time_s: 757.0
+        tiers:
+          T0: 4204
+          T1: 324
+          T2: 71
+          T3: 132
+          T4: 113
+        rule_fired: 2500
+      folders:
+        baseline: screening/baseline/001_base_r1
+        rule: screening/ext_head_on_ad20449a9c/001_base_r1
+    - seed: 30902
+      baseline:
+        status: completed
+        gridlocked: false
+        arrived: 100
+        n_agents: 100
+        sim_time_s: 79.3
+        makespan_s: 79.3
+        mean_time_to_goal_s: 34.745
+        throughput_agents_per_min: 75.662
+        collision_episodes: 68
+        max_overlap_m: 0.011365
+        near_misses: 719
+        yield_events: 3
+        pair_exposure_time_s: 1548.0
+        tiers:
+          T0: 3947
+          T1: 57
+          T2: 107
+          T3: 655
+          T4: 62
+        rule_fired: 0
+      rule:
+        status: completed
+        gridlocked: false
+        arrived: 100
+        n_agents: 100
+        sim_time_s: 40.9
+        makespan_s: 40.9
+        mean_time_to_goal_s: 34.914
+        throughput_agents_per_min: 146.6993
+        collision_episodes: 169
+        max_overlap_m: 0.059885
+        near_misses: 264
+        yield_events: 0
+        pair_exposure_time_s: 787.6
+        tiers:
+          T0: 4329
+          T1: 289
+          T2: 0
+          T3: 121
+          T4: 108
+        rule_fired: 2509
+      folders:
+        baseline: screening/baseline/002_base_r2
+        rule: screening/ext_head_on_ad20449a9c/002_base_r2
+    same_runs_as: null

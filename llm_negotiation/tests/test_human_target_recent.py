@@ -69,5 +69,5 @@ def test_the_report_refuses_when_a_run_is_missing(tmp_path, monkeypatch):
 
 
 def test_rf37s_study_is_unchanged_by_the_new_one():
-    assert set(R.STUDIES) == {"rf37", "rf38"}
+    assert set(R.STUDIES) == {"rf37", "rf38", "rf60", "rf60_cane"}  # rf60 and rf60_cane since issue #168
     assert N.STUDY.key == "rf56" and N.STUDY.one_with is None and N.STUDY.flows == ()
