@@ -1,0 +1,75 @@
+# Issue #168 (RF-60): the human targets in a crowd (C1, C3). RF-37's two more sizes of the two-way flow
+# (configs/rule_set_evaluation/rf37_flow_density.yaml), with RF-59's rules as the arms; the 50 + 50 flow is
+# rf60_round1_realistic's flow_realistic.
+# No model is called, so it costs nothing. The rules, arms and left-out rules are the same in the three RF-60
+# configs (rf60_round1_realistic, rf60_head_on, rf60_flow_density).
+#
+#   python run_experiment.py configs/rule_set_evaluation/rf60_flow_density.yaml
+schema_version: 1
+layer: rule_set_evaluation
+experiment_name: rf60_flow_density
+description: >
+  RF-59's two candidates (issue #166) alone and together, the reference set and plain ORCA in the
+  two-way flow at 15 + 15 and 75 + 75, people at sourced shares.
+
+rules:                       # RF-59's two candidates for promotion (issue #166), format 4, version 2 (with their screening)
+  ext_head_on_47a47cc01b:    # both step 0.45 m to their own right in every head-on until the other passes
+    from: runs/rf59_round1_head_on/rule_db_staging/extracted
+    version: 2
+  ext_head_on_01d05eb8ef:    # when either has a cane, a suitcase or a phone: both step 0.4 m right and slow to 0.9
+    from: runs/rf59_round1_head_on/rule_db_staging/extracted
+    version: 2
+    priority: 600            # [design: the user's choice for RF-38, 2026-10-27, applied again] the narrower rule wins where both match
+    reason: >
+      Both translations have priority 500 and both match a head-on in which one person has a cane, a suitcase or a
+      phone, so the loader refuses them together (ambiguous). As the user chose for RF-38's pair of rules, the narrower
+      rule (the fragile-person rule) wins where both match; the sidestep rule applies to every other head-on.
+
+left_out:
+  - rule: ext_head_on_19da31c867 (RF-59, the slower person slows)
+    reason: not a candidate; resolved no Step 1 session and made 4 to 9 times the baseline's collisions in crowd screening
+  - rule: ext_head_on_3b2cdb1393 (RF-59, the other gives room and follows)
+    reason: not a candidate; resolved no Step 1 session and made 6 to 8 times the baseline's collisions in crowd screening
+  - rule: ext_head_on_ad20449a9c (RF-59, both turn 30 degrees left)
+    reason: not a candidate; its action was added by the translator (the extracted rule says only that nobody stops)
+
+arms:                        # [design] RF-59's two rules alone and together, and the reference set, as RF-33's arms
+  - name: sidestep_right
+    rules: [ext_head_on_47a47cc01b]
+    description: Both step 0.45 m to their own right in every head-on.
+  - name: fragile_alone
+    rules: [ext_head_on_01d05eb8ef]
+    description: The fragile-person rule alone (it applies only when either has a cane, a suitcase or a phone).
+  - name: both_runnable
+    rules: [ext_head_on_47a47cc01b, ext_head_on_01d05eb8ef]
+    description: Both rules; the fragile-person rule wins where both match.
+  - name: reference_default
+    database: rule_db
+    ruleset: default
+    judged: false
+    description: rule_db's hand-written seed rules of issue #28 (keep left head-on and three more), numbers only.
+
+scenarios:                   # [design] two more sizes of round 1's flow; RF-33's 50 + 50 is the third
+  - name: flow_15
+    seeds: 10
+    scenario: configs/scenarios/bidirectional_flow.yaml
+    scenario_overrides: {geometry: {agents_per_direction: 15}}
+    population: configs/populations/singapore_street_v1.yaml
+    purpose: realistic
+    note: The two-way flow, 15 + 15, people at sourced shares.
+  - name: flow_75
+    seeds: 10
+    scenario: configs/scenarios/bidirectional_flow.yaml
+    scenario_overrides: {geometry: {agents_per_direction: 75}}
+    population: configs/populations/singapore_street_v1.yaml
+    purpose: realistic
+    note: The two-way flow, 75 + 75, people at sourced shares.
+
+baseline: orca_perturbed_v1
+seed: 30900
+seeds: 10
+alpha: 0.05
+verdict_rule: 2
+
+logging:
+  trajectory_stride: 10      # as round 1's flow; the crowd measures do not need every step
