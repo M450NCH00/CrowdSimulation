@@ -55,7 +55,9 @@ def asking(runs: Path, experiment: str, ids: Sequence[str]) -> dict[str, Any]:
             "unreadable": unreadable, "unreadable_share": round(unreadable / max(points, 1), 4)}
 
 
-def compare(runs: Path) -> dict[str, Any]:
+def compare(runs: Path, before_run: Sequence[str] = BEFORE, after_run: Sequence[str] = AFTER) -> dict[str, Any]:
+    """The paired comparison of two runs of the same sessions (RF-62, issue #171, reuses it)."""
+    BEFORE, AFTER = before_run, after_run
     before, after = rows(runs, BEFORE[1]), rows(runs, AFTER[1])
     both = sorted(set(before) & set(after))
     first = [(assertive_first(before[s]), assertive_first(after[s])) for s in both]
@@ -75,12 +77,17 @@ def compare(runs: Path) -> dict[str, Any]:
     }
 
 
-def markdown(file: TargetFile, summary: Mapping[str, Any]) -> str:
+TITLE = "# Full detail out to 10 m: RF-57 run 1 against RF-61 (issue #169)"
+
+
+def markdown(file: TargetFile, summary: Mapping[str, Any], before_run: Sequence[str] = BEFORE,
+             after_run: Sequence[str] = AFTER, title: str = TITLE) -> str:
+    BEFORE, AFTER = before_run, after_run
     c, names = summary["compare"], list(summary["targets"]["subjects"])
     p = lambda m: "–" if m["p"] is None else f"{m['p']:.3g}"
     row = lambda label, m: f"| {label} | {m['n']} | {m['before']} | {m['after']} | {m['only_before']} | {m['only_after']} | {p(m)} |"
     a, f = c["assertive_first_each"], c["assertive_first_paired"]
-    lines = ["# Full detail out to 10 m: RF-57 run 1 against RF-61 (issue #169)", "",
+    lines = [title, "",
              f"Targets: `{file.source}` (sha256 `{file.sha256[:12]}`), RF-37's judge unchanged. No model call.", "",
              f"Before: {BEFORE[2]}. After: {AFTER[2]}. Silent design sessions, paired by session id ({c['sessions_in_both']} in both).", "",
              "## Resolved by the plans (paired)", "",
@@ -113,10 +120,12 @@ def markdown(file: TargetFile, summary: Mapping[str, Any]) -> str:
     return "\n".join(lines) + "\n"
 
 
-def main(argv: Optional[Sequence[str]] = None) -> int:
-    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+def main(argv: Optional[Sequence[str]] = None, before_run: Sequence[str] = BEFORE, after_run: Sequence[str] = AFTER,
+         study: Optional[R.Study] = None, title: str = TITLE, stem: str = "rf61_full_detail", doc: str = "") -> int:
+    BEFORE, AFTER, STUDY_ = before_run, after_run, study or STUDY
+    parser = argparse.ArgumentParser(description=(doc or __doc__).splitlines()[0])
     parser.add_argument("--runs", type=Path, default=R.RUNS, help="the folder holding both runs (default: runs/)")
-    parser.add_argument("--out", type=Path, default=None, help="default: <runs>/rf61_round1_head_on_full_detail/analysis")
+    parser.add_argument("--out", type=Path, default=None, help=f"default: <runs>/{AFTER[1]}/analysis")
     args = parser.parse_args(argv)
     runs = args.runs.resolve()
     missing = [e for _, e, _ in (BEFORE, AFTER) if not (runs / e / "outcomes.csv").is_file()]
@@ -127,15 +136,15 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     R.RUNS = runs  # recent.subject and report.step1_pairs read R.RUNS
     try:
         file = TargetFile.load(R.TARGETS)
-        targets = R.evaluate(file, [N.subject(*BEFORE), N.subject(*AFTER)], STUDY)
+        targets = R.evaluate(file, [N.subject(*BEFORE), N.subject(*AFTER)], STUDY_)
         targets.pop("pairs", None)
-        summary = {"compare": compare(runs), "targets": targets}
+        summary = {"compare": compare(runs, BEFORE, AFTER), "targets": targets}
     finally:
         R.RUNS = saved
     out.mkdir(parents=True, exist_ok=True)
-    (out / "rf61_full_detail.json").write_text(json.dumps(summary, indent=1) + "\n", encoding="utf-8")
-    (out / "rf61_full_detail.md").write_text(markdown(file, summary), encoding="utf-8")
-    print(f"wrote {out / 'rf61_full_detail.md'}")
+    (out / f"{stem}.json").write_text(json.dumps(summary, indent=1) + "\n", encoding="utf-8")
+    (out / f"{stem}.md").write_text(markdown(file, summary, BEFORE, AFTER, title), encoding="utf-8")
+    print(f"wrote {out / (stem + '.md')}")
     return 0
 
 

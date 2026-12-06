@@ -55,3 +55,18 @@ def test_the_cap_is_the_one_claude_md_records_for_issue_171():
     assert "**Approved for issue #171 only, 2026-12-06:**" in recorded
     assert "a cap of **USD 3.50** on that experiment's own calls\n     (`experiment_name: rf62_round1_head_on_thinking`" in recorded
     assert load_yaml(resolve_path(RF62))["budget"]["cap_usd"] == 3.50
+
+
+# --- the analysis (negsim.human_targets.thinking) ------------------------------------------------------
+
+
+def test_the_analysis_compares_rf61_with_rf62_and_leaves_rf61s_unchanged():
+    from negsim.human_targets import full_detail as D
+    from negsim.human_targets import thinking as T
+
+    rf61, rf62 = E.ResolutionConfig.load(RF61), E.ResolutionConfig.load(RF62)
+    assert (T.BEFORE[1], T.AFTER[1]) == (rf61.experiment_name, rf62.experiment_name)
+    assert T.BEFORE[1] == D.AFTER[1]  # RF-62's "before" is RF-61's "after"
+    # RF-61's own analysis keeps its defaults (issue #169's outputs and title).
+    assert D.compare.__defaults__ == (D.BEFORE, D.AFTER) and D.markdown.__defaults__[-1] == D.TITLE
+    assert D.TITLE == "# Full detail out to 10 m: RF-57 run 1 against RF-61 (issue #169)"

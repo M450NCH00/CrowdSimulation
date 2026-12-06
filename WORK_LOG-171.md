@@ -54,6 +54,28 @@ RF-53's full stage 2, silent only, on the current set-up: RF-61's 272 sessions w
 - Decision [mine, within the approved plan]: nothing to fix; the remaining 252 started at 06:10 UTC,
   projected to end about 12:00 UTC, before Monday's peak (01:00 UTC).
 
+### 2026-12-06 13:49 UTC — the run, the balance and the analysis
+- Run: the remaining 252 sessions, 06:10:18 to 13:44:28 UTC (calls ended 13:27:45, then the replays),
+  exit 0. All 272 completed. 2,041 calls (1,496 decision sends, 545 debriefs), **USD 3.0514** in
+  `cost.json` and the ledger (cap 3.50). All `off_peak`, all `stop`, no API error, one fingerprint.
+  Reasoning a send: mean 2,763 tokens, max 13,209. Latency max 270 s: above the 240 s timeout, yet no
+  error, so it is probably the time over the retry, not one request (not checked).
+- The pilot projected USD 2.20 from 20 sessions; the full run cost 3.05 (more asking again, longer
+  reasoning). The 7 hours projected took about 7 h 45 min with the pilot.
+- Balance (`GET /user/balance`, the key not printed): **USD 1.00**, the same twice (13:44 and 13:47 UTC).
+  The drop is USD 2.92 against the ledger's 3.05: the estimate errs high. Recorded in `CLAUDE.md`.
+- Analysis: `negsim/human_targets/thinking.py` reuses `full_detail.py`, now parameterized by the two
+  runs; RF-61's own output is unchanged (regenerated, no diff), and a test pins its defaults.
+  - Resolved 188/256 against 232 (63 lost, 19 gained, p 1e-6); aligned 107 against 119, 20 cm apart
+    81 against 113.
+  - Sides: both on their own left 149 against 34. The reasoning names "keep left" (800 of 1,461) and
+    "Singapore" (718).
+  - Starts: same wall 70 against 102, recovered 0.24 against 0.78; dances 64 (51 failed) against 14 (7).
+  - Asking again 5.44 against 4.88 a session; unreadable 1.4% against 2.9%.
+  - H4/H5 0.52 against 0.24 m/s; H7 still fails (assertiveness 27 to 7, older 21 to 6).
+  - One failed session read by hand: both switch side at the same decision point, five times.
+- Wrote `runs/rf62_round1_head_on_thinking/comparison_report.md` and the README row.
+
 ## Open questions / risks
 - **Temperature has no effect with thinking on** (DeepSeek's guide), so RF-61's run-to-run noise is not
   this run's noise floor.
@@ -62,3 +84,12 @@ RF-53's full stage 2, silent only, on the current set-up: RF-61's 272 sessions w
   13:00 UTC Sunday. If it is still running at 00:30 UTC Monday, stop it and resume off-peak.
 
 ## Summary (fill in at the end)
+- **Built:** RF-62's config and tests, `negsim/human_targets/thinking.py` (reusing a parameterized
+  `full_detail.py`). Also, at the user's request: PRs #172, #167 and #165 merged; the November decks
+  committed.
+- **Paid:** USD 3.0514 by the ledger (billed about 2.92) of the USD 3.50 cap; balance USD 1.00.
+- **Result:** thinking mode resolves fewer sessions (188 against 232 of 256). The agents keep left,
+  citing Singapore, and start on opposite walls more often, but when a start goes wrong both switch at
+  once (the pavement dance), so same-wall starts recover 0.24 against 0.78.
+- **Next (not approved):** extract and verify keep left (steps 2 and 3), or test whether the dance comes
+  from both being asked at the same moment. Both are the user's choice.
