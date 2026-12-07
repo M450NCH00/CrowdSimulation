@@ -7,7 +7,17 @@ with its line number in the cached extract.
 
 ## The rule
 
-<!-- RULE: filled in from RF-63's extraction (runs/rf63_round1_head_on_thinking/extraction_report.md) -->
+From RF-63's extraction (`llm_negotiation/runs/rf63_round1_head_on_thinking/extraction_report.md`),
+kept in 2 of 3 runs (`x_head_on_4fbf705e5f`):
+
+> Walkers who must pass head-on keep to their own left and sidestep left, passing right-shoulder to
+> right-shoulder.
+
+- **Its reference (the extractor's, unchecked there):** "Singapore keep-left convention on footpaths,
+  escalators and walkways (as cited by participants)", kind `local_custom`, "informal practice, not
+  codified". Debrief support 0.55.
+- **Fidelity:** held out 18 of 22 (0.82), the same as always left: first plans go left in 70 of 90 rows.
+- Graded here as a rule about **people in Singapore**, not about the agents.
 
 **What the agents did (RF-62, 256 design sessions, thinking on):**
 

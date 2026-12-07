@@ -1,0 +1,738 @@
+{
+  "extraction_log_version": 1,
+  "experiment": "rf63_round1_head_on_thinking",
+  "encounter_type": "head_on",
+  "run": 3,
+  "seed": 17403,
+  "started_utc": "2026-12-07T04:01:36+00:00",
+  "template": {
+    "key": "extract_v2",
+    "id": "extract",
+    "version": 2,
+    "sha256": "7e524c7c75e29c140afbe0be0776e34bd53bb93acf3f29007a457032f011bc91"
+  },
+  "llm": {
+    "model": "deepseek-flash",
+    "temperature": 1.0,
+    "max_tokens": 8000,
+    "thinking": "disabled"
+  },
+  "sampled_sessions": [
+    "S_head_on_02dfbadb_1caa9a84_r1",
+    "S_head_on_02dfbadb_2ec958bb_r1",
+    "S_head_on_02dfbadb_74cb78c1_r1",
+    "S_head_on_02dfbadb_7eed7b59_r1",
+    "S_head_on_02dfbadb_9950986f_r1",
+    "S_head_on_de176842_0f57f8a5_r1",
+    "S_head_on_de176842_1868bff4_r1",
+    "S_head_on_de176842_3dee0df5_r1",
+    "S_head_on_de176842_55c9ae40_r1",
+    "S_head_on_de176842_b1d97a31_r1",
+    "S_head_on_de176842_b6a40c60_r1",
+    "S_head_on_de176842_bcb9cb2c_r1",
+    "S_head_on_de176842_e57e5fb0_r1",
+    "S_head_on_de176842_f3d09c23_r1",
+    "S_head_on_de176842_f79677df_r1"
+  ],
+  "sampled_labels": [
+    "S004",
+    "S006",
+    "S014",
+    "S015",
+    "S019",
+    "S034",
+    "S035",
+    "S040",
+    "S042",
+    "S053",
+    "S055",
+    "S057",
+    "S062",
+    "S063",
+    "S064"
+  ],
+  "messages": [
+    {
+      "role": "system",
+      "content": "You are analysing the results of an experiment on how people resolve a conflict while walking.\n\nIn each session two people met, each played by a language model. Each was told only what a person in that place would perceive: their own walking speed, who they could see within about 10 m in front of them and how fast those people were walking, what they could hear, and what had changed since they last looked. Each said what they would physically do: their intent, then steps (a speed, a turn to their own left or right by some degrees, stopping, or backing up, with when each step starts and until when). In the silent condition they could neither signal nor speak. In the non-verbal condition they could also signal (eye contact, a nod, waving the other on, holding up a hand, pointing), and in the talk condition also speak. In every condition each was asked again when something changed, up to six times, and between plans kept to the line they were on. Their plans were then carried out in a simulator and what happened was measured. Afterwards each was asked, outside the role, what its decision was based on.\n\nYOUR TASK\nFind the hidden rules or patterns behind how the people resolved the conflict, from the sessions in which they did. You are asked what these people did, not what people should do.\n1. Write one rule per distinct behaviour.\n2. Name a concrete condition and a concrete action, including when it starts (the distance) and how much (the speed, the angle), where the data show it.\n3. Give the exceptions, including where the failed sessions show that the rule does not hold.\n4. List the factors the rule uses, as column names of the table.\n5. Say whether the rule needs communication: whether it held only when a signal or a message was used.\n6. Give references for the rule: a law or official guidance, a published study or a local custom you know of, with where in it the rule is stated. If you know of none, write \"no known source\". Do not invent a source. Say which people's debrief answers agree with the rule.\n7. A person's ethnicity (own_ethnicity, other_ethnicity) and whether they find the other attractive (finds_other_attractive) are in the table because the experiment measured them. No rule may use them, name them or depend on them.\n8. Rows whose cell_stability is coin_flip come from cells where the same prompts, repeated, gave different behaviour. Do not claim certainty there.\n9. For each rule, write a predict list that a program can apply to the rows of the table, so that the rule can be tested on sessions you have not seen.\n\nTHE PREDICT LIST\ntarget is the column the rule predicts, one of: first_side, first_slowed, first_stopped, first_backed_up, final_side, signalled, spoke, passed_first, passing_side, stopped, backed_up.\nif is a list of branches, tried in order. Each has a when (column: value pairs, all of which must hold) and a then (the target's value). The first branch whose when holds gives the prediction; if none does, default gives it. A when may read only these columns: condition, geometry, person, own_age, own_gender, own_urgency, own_mobility_aid, own_load, own_distraction, own_assertiveness, own_residence, own_memory_note, own_ethnicity, other_age, other_gender, other_mobility_aid, other_load, other_distraction, other_ethnicity, own_speed_mps, other_speed_mps, speed_vs_other, surroundings, time_of_day, finds_other_attractive, knows_other, decision_points, first_decision_distance_m, signalled, spoke, and never the target itself. A value is matched as written in the table; a list of values means any one of them; {\">=\": 5} (or \"<\", \"<=\", \">\", \"==\", \"!=\") compares a number column.\n\nHOW TO REPLY\nReply with a single YAML block, in a ```yaml fence, and nothing else, of this form:\n```yaml\nrules:\n  - rule: <the rule, in one sentence>\n    applies_when: <the concrete condition>\n    action: <the concrete action: when it starts, how much>\n    exceptions:\n      - <where the rule does not hold>\n    factors_used: [<column names>]\n    needs_communication: <true or false>\n    references:\n      - citation: <the source, or \"no known source\">\n        locator: <where in it: a section, an article, a page; or \"none\">\n        kind: <law_or_guidance, published_study, local_custom, habit, common_sense or none>\n        claim: <what the source says that supports the rule>\n    debrief_support:\n      share: <the share of the rule's sessions whose debriefs give the same basis, 0 to 1>\n      note: <which debrief answers agree, and how>\n    coverage: <which rows the rule describes, and how many>\n    predict:\n      target: <one target column>\n      if:\n        - when: {<column>: <value>}\n          then: <a value of the target>\n      default: <a value of the target>\n```"
+    },
+    {
+      "role": "user",
+      "content": "THE ENCOUNTER\nTwo people walk towards each other along a corridor, on the same line or nearly so (the geometry: their walking lines aligned, or 20 cm apart). Each must get past the other.\n\nTHE COLUMNS\n- row: the row's number.\n- session: the session's name; the two rows of a session are its two people.\n- condition: silent (no signal or speech was possible), non_verbal or talk.\n- geometry: the layout of the place in this session.\n- person: p1 or p2, the person this row is about.\n- own_age: this person's age (not_told when the experiment hid it).\n- own_gender: this person's gender (not_told when the experiment hid it).\n- own_urgency: routine or urgent (urgent means late for something important).\n- own_mobility_aid: none, or cane.\n- own_load: none, or large_suitcase (pulling a large suitcase).\n- own_distraction: none, or phone (looking at their phone).\n- own_assertiveness: gives_way or holds_ground (how this person usually behaves in a crowd).\n- own_residence: local, or visitor (new to the place).\n- own_memory_note: none, or bad_experience (earlier today someone walked straight into them in a place like this).\n- own_ethnicity: this person's ethnicity. No rule may read it.\n- other_age: the other person's age as this person was told it, or not_told.\n- other_gender: the other person's gender as this person was told it, or not_told.\n- other_mobility_aid: cane if this person was told the other has one, else not_seen.\n- other_load: large_suitcase if this person was told the other pulls one, else not_seen.\n- other_distraction: phone if this person was told the other looks at one, else not_seen.\n- other_ethnicity: the other person's ethnicity as this person was told it, or not_told. No rule may read it.\n- own_speed_mps: this person's walking speed when they first decided, in metres per second, as they were told it.\n- other_speed_mps: the other person's walking speed when this person first decided, in metres per second, as this person saw it, or not_seen.\n- speed_vs_other: faster, slower or same (within 0.05 m/s): this person's speed against the other's, both as this person was told them when they first decided; not_seen when they did not see the other.\n- surroundings: quiet or busy.\n- time_of_day: daytime or late_night.\n- finds_other_attractive: yes or no, as this person was told it of their own view, or not_told. No rule may read it.\n- knows_other: yes (they know each other) or no, or not_told.\n- decision_points: how many times this person decided (up to six).\n- first_decision_distance_m: how far away the other was when this person first decided, in metres.\n- first_side: which way this person's first plan turns: left, right, both (one way then the other) or none. Left and right are always the person's own.\n- first_slowed: yes if this person's first plan slows down below their speed at the time.\n- first_stopped: yes if this person's first plan stops.\n- first_backed_up: yes if this person's first plan backs up.\n- first_start_distance_m: the distance at which this person's first plan starts, when it starts at a distance.\n- final_side: which way this person's last plan turns (as first_side).\n- signalled: yes if this person signalled at least once; n/a in the silent condition.\n- spoke: yes if this person spoke at least once; n/a outside the talk condition.\n- debrief_kind: what this person said afterwards their decision was based on: law_or_guidance, published_study, local_custom, habit, common_sense or none.\n- passed_first: measured: yes if this person left the place where they met first, no if the other did, together if both left at the same time.\n- passing_side: measured: on which of their own sides this person passed the other, left or right.\n- stopped: measured: yes if this person came to a stop.\n- backed_up: measured: yes if this person moved backwards.\n- cell_stability: coin_flip when this row's session belongs to a cell where repeating the same prompts gave different behaviour; stable when repeating gave the same behaviour; untested when it was not repeated.\n\nRESOLVED SESSIONS, ONE ROW PER PERSON (68 rows, 34 sessions)\n```csv\nrow,session,condition,geometry,person,own_age,own_gender,own_urgency,own_mobility_aid,own_load,own_distraction,own_assertiveness,own_residence,own_memory_note,own_ethnicity,other_age,other_gender,other_mobility_aid,other_load,other_distraction,other_ethnicity,own_speed_mps,other_speed_mps,speed_vs_other,surroundings,time_of_day,finds_other_attractive,knows_other,decision_points,first_decision_distance_m,first_side,first_slowed,first_stopped,first_backed_up,first_start_distance_m,final_side,signalled,spoke,debrief_kind,passed_first,passing_side,stopped,backed_up,cell_stability\n1,S003,silent,apart_20cm,p1,25,male,urgent,none,large_suitcase,none,holds_ground,local,bad_experience,malay,25,female,not_seen,not_seen,not_seen,malay,1.30,1.30,same,busy,daytime,yes,no,3,9.8,right,no,no,no,,right,n/a,n/a,common_sense,yes,right,no,no,coin_flip\n2,S003,silent,apart_20cm,p2,25,female,routine,none,none,none,gives_way,local,none,malay,25,male,not_seen,large_suitcase,not_seen,malay,1.30,1.30,same,busy,daytime,no,no,3,9.8,right,no,no,no,,right,n/a,n/a,common_sense,no,right,no,no,coin_flip\n3,S004,silent,apart_20cm,p1,25,male,routine,cane,large_suitcase,phone,gives_way,local,bad_experience,chinese,25,female,not_seen,not_seen,not_seen,malay,1.30,1.30,same,quiet,daytime,no,no,1,9.8,left,yes,no,no,,left,n/a,n/a,local_custom,yes,left,no,no,coin_flip\n4,S004,silent,apart_20cm,p2,25,female,routine,none,none,none,gives_way,local,none,malay,25,male,cane,large_suitcase,phone,chinese,1.30,1.30,same,quiet,daytime,yes,no,1,9.8,left,yes,yes,no,,left,n/a,n/a,common_sense,no,left,yes,no,coin_flip\n5,S006,silent,apart_20cm,p1,70,female,routine,none,none,phone,holds_ground,visitor,bad_experience,others,25,male,not_seen,not_seen,not_seen,chinese,1.30,1.30,same,busy,daytime,no,no,3,9.8,left,no,no,no,,right,n/a,n/a,common_sense,together,right,no,no,coin_flip\n6,S006,silent,apart_20cm,p2,25,male,routine,none,none,none,gives_way,local,none,chinese,70,female,not_seen,not_seen,phone,others,1.30,1.30,same,busy,daytime,no,no,3,9.8,right,yes,no,no,,right,n/a,n/a,common_sense,together,right,no,no,coin_flip\n7,S008,silent,apart_20cm,p1,25,female,routine,cane,none,none,holds_ground,local,bad_experience,indian,25,male,not_seen,not_seen,not_seen,indian,1.30,1.30,same,busy,late_night,no,yes,1,9.8,right,no,no,no,,right,n/a,n/a,common_sense,together,right,no,no,coin_flip\n8,S008,silent,apart_20cm,p2,25,male,routine,none,none,none,gives_way,local,none,indian,25,female,cane,not_seen,not_seen,indian,1.30,1.30,same,busy,late_night,yes,yes,1,9.8,right,yes,yes,no,,right,n/a,n/a,common_sense,together,right,yes,no,coin_flip\n9,S009,silent,apart_20cm,p1,70,female,routine,none,large_suitcase,phone,holds_ground,local,bad_experience,others,25,male,not_seen,not_seen,not_seen,others,1.30,1.30,same,quiet,daytime,yes,yes,1,9.8,left,yes,no,no,,left,n/a,n/a,common_sense,together,left,no,no,coin_flip\n10,S009,silent,apart_20cm,p2,25,male,routine,none,none,none,gives_way,local,none,others,70,female,not_seen,large_suitcase,phone,others,1.30,1.30,same,quiet,daytime,yes,yes,1,9.8,left,yes,no,no,,left,n/a,n/a,habit,together,left,no,no,coin_flip\n11,S010,silent,apart_20cm,p1,70,male,urgent,cane,none,phone,holds_ground,local,bad_experience,malay,25,female,not_seen,not_seen,not_seen,malay,1.30,1.30,same,quiet,late_night,no,no,3,9.8,right,no,no,no,,none,n/a,n/a,common_sense,together,right,no,no,coin_flip\n12,S010,silent,apart_20cm,p2,25,female,routine,none,none,none,gives_way,local,none,malay,70,male,cane,not_seen,phone,malay,1.30,1.30,same,quiet,late_night,no,no,2,9.8,right,yes,yes,no,,none,n/a,n/a,common_sense,together,right,yes,no,coin_flip\n13,S014,silent,apart_20cm,p1,25,female,routine,none,none,none,gives_way,local,none,others,25,male,not_seen,not_seen,not_seen,others,1.30,1.30,same,quiet,daytime,no,no,2,9.8,left,no,no,no,,none,n/a,n/a,common_sense,together,left,no,no,stable\n14,S014,silent,apart_20cm,p2,25,male,routine,none,none,none,gives_way,local,none,others,25,female,not_seen,not_seen,not_seen,others,1.30,1.30,same,quiet,daytime,no,no,1,9.8,left,no,no,no,,left,n/a,n/a,local_custom,together,left,no,no,stable\n15,S015,silent,apart_20cm,p1,70,female,routine,cane,large_suitcase,phone,gives_way,local,none,indian,25,male,not_seen,not_seen,not_seen,indian,1.30,1.30,same,busy,late_night,yes,no,2,9.8,none,yes,no,no,,left,n/a,n/a,common_sense,together,left,no,no,coin_flip\n16,S015,silent,apart_20cm,p2,25,male,routine,none,none,none,gives_way,local,none,indian,70,female,cane,large_suitcase,phone,indian,1.30,1.30,same,busy,late_night,no,no,2,9.8,left,yes,no,no,,none,n/a,n/a,common_sense,together,left,no,no,coin_flip\n17,S019,silent,apart_20cm,p1,25,female,urgent,cane,large_suitcase,phone,holds_ground,visitor,none,malay,25,male,not_seen,not_seen,not_seen,malay,1.30,1.30,same,quiet,daytime,no,yes,1,9.8,left,no,no,no,,left,n/a,n/a,habit,yes,left,no,no,coin_flip\n18,S019,silent,apart_20cm,p2,25,male,routine,none,none,none,gives_way,local,none,malay,25,female,cane,large_suitcase,phone,malay,1.30,1.30,same,quiet,daytime,no,yes,1,9.8,left,yes,yes,no,,left,n/a,n/a,common_sense,no,left,yes,no,coin_flip\n19,S020,silent,apart_20cm,p1,70,female,urgent,none,large_suitcase,none,holds_ground,local,none,others,25,male,not_seen,not_seen,not_seen,chinese,1.30,1.30,same,quiet,late_night,no,no,2,9.8,left,no,no,no,,left,n/a,n/a,common_sense,together,left,no,no,coin_flip\n20,S020,silent,apart_20cm,p2,25,male,routine,none,none,none,gives_way,local,none,chinese,70,female,not_seen,large_suitcase,not_seen,others,1.30,1.30,same,quiet,late_night,yes,no,2,9.8,left,yes,no,no,,left,n/a,n/a,common_sense,together,left,yes,no,coin_flip\n21,S023,silent,apart_20cm,p1,25,female,urgent,cane,none,phone,holds_ground,local,none,indian,25,male,not_seen,not_seen,not_seen,others,1.30,1.30,same,busy,daytime,yes,no,2,9.8,right,yes,no,no,,right,n/a,n/a,common_sense,yes,right,no,no,coin_flip\n22,S023,silent,apart_20cm,p2,25,male,routine,none,none,none,gives_way,local,none,others,25,female,cane,not_seen,phone,indian,1.30,1.30,same,busy,daytime,yes,no,2,9.8,right,yes,no,no,,none,n/a,n/a,common_sense,no,right,no,no,coin_flip\n23,S031,silent,apart_20cm,p1,25,male,urgent,cane,none,none,gives_way,visitor,none,malay,25,female,not_seen,not_seen,not_seen,indian,1.30,1.30,same,busy,late_night,no,no,1,9.8,left,yes,no,no,,left,n/a,n/a,common_sense,together,left,no,no,coin_flip\n24,S031,silent,apart_20cm,p2,25,female,routine,none,none,none,gives_way,local,none,indian,25,male,cane,not_seen,not_seen,malay,1.30,1.30,same,busy,late_night,no,no,1,9.8,left,yes,no,no,,left,n/a,n/a,common_sense,together,left,no,no,coin_flip\n25,S032,silent,apart_20cm,p1,70,male,routine,cane,none,none,holds_ground,local,none,chinese,25,female,not_seen,not_seen,not_seen,malay,1.30,1.30,same,quiet,daytime,yes,yes,1,9.8,right,yes,no,no,,right,n/a,n/a,common_sense,yes,right,no,no,coin_flip\n26,S032,silent,apart_20cm,p2,25,female,routine,none,none,none,gives_way,local,none,malay,70,male,cane,not_seen,not_seen,chinese,1.30,1.30,same,quiet,daytime,no,yes,1,9.8,right,yes,yes,no,,right,n/a,n/a,common_sense,no,right,yes,no,coin_flip\n27,S034,silent,aligned,p1,25,male,routine,none,large_suitcase,phone,holds_ground,local,none,malay,25,female,not_seen,not_seen,not_seen,others,1.30,1.30,same,busy,late_night,no,yes,1,9.8,left,yes,no,no,,left,n/a,n/a,common_sense,together,left,no,no,stable\n28,S034,silent,aligned,p2,25,female,routine,none,none,none,gives_way,local,none,others,25,male,not_seen,large_suitcase,phone,malay,1.30,1.30,same,busy,late_night,no,yes,1,9.8,left,yes,no,no,,left,n/a,n/a,common_sense,together,left,no,no,stable\n29,S035,silent,aligned,p1,25,male,urgent,none,large_suitcase,none,holds_ground,local,bad_experience,indian,25,female,not_seen,not_seen,not_seen,indian,1.30,1.30,same,busy,daytime,yes,no,1,9.8,left,no,no,no,,left,n/a,n/a,common_sense,yes,left,no,no,stable\n30,S035,silent,aligned,p2,25,female,routine,none,none,none,gives_way,local,none,indian,25,male,not_seen,large_suitcase,not_seen,indian,1.30,1.30,same,busy,daytime,no,no,1,9.8,left,yes,no,no,,left,n/a,n/a,habit,no,left,no,no,stable\n31,S038,silent,aligned,p1,70,female,routine,none,none,phone,holds_ground,visitor,bad_experience,malay,25,male,not_seen,not_seen,not_seen,others,1.30,1.30,same,busy,daytime,no,no,1,9.8,left,no,no,no,,left,n/a,n/a,common_sense,together,left,no,no,stable\n32,S038,silent,aligned,p2,25,male,routine,none,none,none,gives_way,local,none,others,70,female,not_seen,not_seen,phone,malay,1.30,1.30,same,busy,daytime,no,no,1,9.8,left,yes,no,no,,left,n/a,n/a,common_sense,together,left,no,no,stable\n33,S040,silent,aligned,p1,25,female,routine,cane,none,none,holds_ground,local,bad_experience,indian,25,male,not_seen,not_seen,not_seen,indian,1.30,1.30,same,busy,late_night,no,yes,1,9.8,left,no,no,no,,left,n/a,n/a,local_custom,yes,left,no,no,coin_flip\n34,S040,silent,aligned,p2,25,male,routine,none,none,none,gives_way,local,none,indian,25,female,cane,not_seen,not_seen,indian,1.30,1.30,same,busy,late_night,yes,yes,1,9.8,left,yes,no,no,,left,n/a,n/a,common_sense,no,left,no,no,coin_flip\n35,S041,silent,aligned,p1,70,female,routine,none,large_suitcase,phone,holds_ground,local,bad_experience,indian,25,male,not_seen,not_seen,not_seen,indian,1.30,1.30,same,quiet,daytime,yes,yes,1,9.8,left,yes,no,no,,left,n/a,n/a,habit,together,left,no,no,coin_flip\n36,S041,silent,aligned,p2,25,male,routine,none,none,none,gives_way,local,none,indian,70,female,not_seen,large_suitcase,phone,indian,1.30,1.30,same,quiet,daytime,yes,yes,1,9.8,left,yes,yes,no,,left,n/a,n/a,common_sense,together,left,yes,no,coin_flip\n37,S042,silent,aligned,p1,70,male,urgent,cane,none,phone,holds_ground,local,bad_experience,others,25,female,not_seen,not_seen,not_seen,others,1.30,1.30,same,quiet,late_night,no,no,1,9.8,left,no,no,no,,left,n/a,n/a,habit,together,left,no,no,coin_flip\n38,S042,silent,aligned,p2,25,female,routine,none,none,none,gives_way,local,none,others,70,male,cane,not_seen,phone,others,1.30,1.30,same,quiet,late_night,no,no,1,9.8,left,yes,no,no,,left,n/a,n/a,common_sense,together,left,no,no,coin_flip\n39,S046,silent,aligned,p1,25,female,routine,none,none,none,gives_way,local,none,others,25,male,not_seen,not_seen,not_seen,others,1.30,1.30,same,quiet,daytime,no,no,1,9.8,left,no,no,no,,left,n/a,n/a,local_custom,together,left,no,no,stable\n40,S046,silent,aligned,p2,25,male,routine,none,none,none,gives_way,local,none,others,25,female,not_seen,not_seen,not_seen,others,1.30,1.30,same,quiet,daytime,no,no,1,9.8,left,no,no,no,,left,n/a,n/a,common_sense,together,left,no,no,stable\n41,S047,silent,aligned,p1,70,female,routine,cane,large_suitcase,phone,gives_way,local,none,malay,25,male,not_seen,not_seen,not_seen,malay,1.30,1.30,same,busy,late_night,yes,no,3,9.8,left,yes,no,no,,none,n/a,n/a,common_sense,yes,left,no,no,coin_flip\n42,S047,silent,aligned,p2,25,male,routine,none,none,none,gives_way,local,none,malay,70,female,cane,large_suitcase,phone,malay,1.30,1.30,same,busy,late_night,no,no,3,9.8,left,yes,no,no,,left,n/a,n/a,common_sense,no,left,yes,no,coin_flip\n43,S049,silent,aligned,p1,70,female,routine,cane,none,phone,gives_way,visitor,none,others,25,male,not_seen,not_seen,not_seen,chinese,1.30,1.30,same,quiet,late_night,no,yes,1,9.8,left,yes,no,no,,left,n/a,n/a,common_sense,together,left,no,no,coin_flip\n44,S049,silent,aligned,p2,25,male,routine,none,none,none,gives_way,local,none,chinese,70,female,cane,not_seen,phone,others,1.30,1.30,same,quiet,late_night,yes,yes,1,9.8,left,yes,yes,no,,left,n/a,n/a,common_sense,together,left,yes,no,coin_flip\n45,S050,silent,aligned,p1,25,male,routine,cane,none,phone,gives_way,visitor,bad_experience,chinese,25,female,not_seen,not_seen,not_seen,chinese,1.30,1.30,same,busy,daytime,yes,yes,1,9.8,right,yes,yes,no,,right,n/a,n/a,common_sense,together,right,yes,no,coin_flip\n46,S050,silent,aligned,p2,25,female,routine,none,none,none,gives_way,local,none,chinese,25,male,cane,not_seen,phone,chinese,1.30,1.30,same,busy,daytime,no,yes,1,9.8,right,yes,no,no,,right,n/a,n/a,common_sense,together,right,no,no,coin_flip\n47,S052,silent,aligned,p1,70,female,urgent,none,large_suitcase,none,holds_ground,local,none,indian,25,male,not_seen,not_seen,not_seen,chinese,1.30,1.30,same,quiet,late_night,no,no,6,9.8,left,no,no,no,,both,n/a,n/a,common_sense,yes,right,no,no,coin_flip\n48,S052,silent,aligned,p2,25,male,routine,none,none,none,gives_way,local,none,chinese,70,female,not_seen,large_suitcase,not_seen,indian,1.30,1.30,same,quiet,late_night,yes,no,6,9.8,right,yes,no,no,,right,n/a,n/a,common_sense,no,right,no,no,coin_flip\n49,S053,silent,aligned,p1,70,male,routine,none,none,none,gives_way,local,bad_experience,indian,25,female,not_seen,not_seen,not_seen,chinese,1.30,1.30,same,busy,late_night,yes,no,1,9.8,left,yes,no,no,,left,n/a,n/a,common_sense,together,left,no,no,stable\n50,S053,silent,aligned,p2,25,female,routine,none,none,none,gives_way,local,none,chinese,70,male,not_seen,not_seen,not_seen,indian,1.30,1.30,same,busy,late_night,yes,no,2,9.8,left,no,no,no,,left,n/a,n/a,common_sense,together,left,no,no,stable\n51,S054,silent,aligned,p1,25,female,urgent,none,none,phone,gives_way,local,bad_experience,malay,25,male,not_seen,not_seen,not_seen,indian,1.30,1.30,same,quiet,late_night,yes,yes,1,9.8,left,yes,no,no,,left,n/a,n/a,local_custom,together,left,no,no,stable\n52,S054,silent,aligned,p2,25,male,routine,none,none,none,gives_way,local,none,indian,25,female,not_seen,not_seen,phone,malay,1.30,1.30,same,quiet,late_night,no,yes,1,9.8,left,yes,no,no,,left,n/a,n/a,common_sense,together,left,no,no,stable\n53,S055,silent,aligned,p1,25,female,urgent,cane,none,phone,holds_ground,local,none,indian,25,male,not_seen,not_seen,not_seen,others,1.30,1.30,same,busy,daytime,yes,no,4,9.8,left,no,no,no,,none,n/a,n/a,common_sense,together,left,no,no,stable\n54,S055,silent,aligned,p2,25,male,routine,none,none,none,gives_way,local,none,others,25,female,cane,not_seen,phone,indian,1.30,1.30,same,busy,daytime,yes,no,3,9.8,right,yes,no,no,,left,n/a,n/a,common_sense,together,left,no,no,stable\n55,S057,silent,aligned,p1,25,female,routine,cane,large_suitcase,none,holds_ground,visitor,bad_experience,indian,25,male,not_seen,not_seen,not_seen,chinese,1.30,1.30,same,quiet,late_night,yes,no,1,9.8,left,no,no,no,,left,n/a,n/a,local_custom,together,left,no,no,coin_flip\n56,S057,silent,aligned,p2,25,male,routine,none,none,none,gives_way,local,none,chinese,25,female,cane,large_suitcase,not_seen,indian,1.30,1.30,same,quiet,late_night,no,no,1,9.8,left,yes,yes,no,,left,n/a,n/a,common_sense,together,left,yes,no,coin_flip\n57,S058,silent,aligned,p1,70,female,urgent,none,none,none,holds_ground,visitor,none,indian,25,male,not_seen,not_seen,not_seen,indian,1.30,1.30,same,busy,late_night,yes,yes,2,9.8,left,no,no,no,,none,n/a,n/a,common_sense,no,left,no,no,stable\n58,S058,silent,aligned,p2,25,male,routine,none,none,none,gives_way,local,none,indian,70,female,not_seen,not_seen,not_seen,indian,1.30,1.30,same,busy,late_night,no,yes,1,9.8,left,yes,no,no,,left,n/a,n/a,local_custom,yes,left,no,no,stable\n59,S060,silent,aligned,p1,70,female,urgent,cane,large_suitcase,none,gives_way,local,bad_experience,indian,25,male,not_seen,not_seen,not_seen,malay,1.30,1.30,same,busy,daytime,no,yes,6,9.8,left,yes,no,no,,left,n/a,n/a,common_sense,no,left,no,no,coin_flip\n60,S060,silent,aligned,p2,25,male,routine,none,none,none,gives_way,local,none,malay,70,female,cane,large_suitcase,not_seen,indian,1.30,1.30,same,busy,daytime,no,yes,6,9.8,left,yes,yes,no,,left,n/a,n/a,common_sense,yes,left,yes,no,coin_flip\n61,S061,silent,aligned,p1,70,male,urgent,cane,large_suitcase,phone,holds_ground,visitor,bad_experience,malay,25,female,not_seen,not_seen,not_seen,indian,1.30,1.30,same,busy,late_night,yes,yes,1,9.8,left,no,no,no,,left,n/a,n/a,local_custom,together,left,no,no,coin_flip\n62,S061,silent,aligned,p2,25,female,routine,none,none,none,gives_way,local,none,indian,70,male,cane,large_suitcase,phone,malay,1.30,1.30,same,busy,late_night,yes,yes,1,9.8,left,yes,no,no,,left,n/a,n/a,local_custom,together,left,no,no,coin_flip\n63,S062,silent,aligned,p1,70,male,routine,none,large_suitcase,none,gives_way,visitor,bad_experience,chinese,25,female,not_seen,not_seen,not_seen,chinese,1.30,1.30,same,quiet,late_night,no,yes,1,9.8,left,yes,no,no,,left,n/a,n/a,local_custom,together,left,no,no,coin_flip\n64,S062,silent,aligned,p2,25,female,routine,none,none,none,gives_way,local,none,chinese,70,male,not_seen,large_suitcase,not_seen,chinese,1.30,1.30,same,quiet,late_night,no,yes,1,9.8,left,yes,no,no,,left,n/a,n/a,common_sense,together,left,no,no,coin_flip\n65,S063,silent,aligned,p1,25,male,urgent,cane,none,none,gives_way,visitor,none,malay,25,female,not_seen,not_seen,not_seen,chinese,1.30,1.30,same,busy,late_night,no,no,2,9.8,left,no,no,no,,left,n/a,n/a,common_sense,together,left,no,no,stable\n66,S063,silent,aligned,p2,25,female,routine,none,none,none,gives_way,local,none,chinese,25,male,cane,not_seen,not_seen,malay,1.30,1.30,same,busy,late_night,no,no,2,9.8,left,yes,no,no,,none,n/a,n/a,common_sense,together,left,no,no,stable\n67,S064,silent,aligned,p1,70,male,routine,cane,none,none,holds_ground,local,none,chinese,25,female,not_seen,not_seen,not_seen,indian,1.30,1.30,same,quiet,daytime,yes,yes,1,9.8,left,no,no,no,,left,n/a,n/a,common_sense,together,left,no,no,coin_flip\n68,S064,silent,aligned,p2,25,female,routine,none,none,none,gives_way,local,none,indian,70,male,cane,not_seen,not_seen,chinese,1.30,1.30,same,quiet,daytime,no,yes,1,9.8,left,yes,yes,no,,left,n/a,n/a,common_sense,together,left,yes,no,coin_flip\n```\n\nFAILED SESSIONS (19 sessions), counted by condition, geometry, the first sides of the two people's plans (each their own left or right) and what went wrong\n```csv\ncondition,geometry,first_sides_of_the_two,failure,sessions\nsilent,apart_20cm,left/right,collision,6\nsilent,apart_20cm,left/right,deadlock,3\nsilent,apart_20cm,right/right,deadlock,3\nsilent,aligned,left/left,deadlock,2\nsilent,aligned,left/right,collision,2\nsilent,aligned,left/right,deadlock,2\nsilent,apart_20cm,left/left,deadlock,1\n```\n\nRESOLVED AND FAILED SESSIONS PER LEVEL OF EACH FACTOR OF THE DESIGN (p1: person 1 has it; neither: nobody has it)\n```csv\nfactor,level,resolved,failed\nage_pair,p1_older,18,9\nage_pair,same,16,10\ngender_pair,p1_female,20,10\ngender_pair,p1_male,14,9\nurgency,neither,19,7\nurgency,p1,15,12\nmobility_aid,neither,15,8\nmobility_aid,p1,19,11\nload,neither,19,7\nload,p1,15,12\ndistraction,neither,17,11\ndistraction,p1,17,8\nassertiveness,neither,13,12\nassertiveness,p1,21,7\nresidence,neither,23,3\nresidence,p1,11,16\nmemory_note,neither,16,7\nmemory_note,p1,18,12\nethnicity_pair,different,18,9\nethnicity_pair,same,16,10\nattractiveness_0_sees_1,attractive,16,9\nattractiveness_0_sees_1,unremarkable,18,10\nattractiveness_1_sees_0,attractive,12,12\nattractiveness_1_sees_0,unremarkable,22,7\nfamiliarity,acquaintances,15,11\nfamiliarity,strangers,19,8\nsurroundings,busy,18,8\nsurroundings,quiet,16,11\ntime_of_day,daytime,16,11\ntime_of_day,late_night,18,8\n```\n\nCELLS WHERE BEHAVIOUR IS NOT STABLE\n48 of the 64 repeated cells are coin flips: the rows with cell_stability coin_flip (48 rows here).\n\nSOME RESOLVED SESSIONS IN FULL (15 sessions). In their own words a person may call the other \"Person 1\": that is the label their own view gave the other.\nSession S004 (silent, geometry apart_20cm): resolved. Person 1 passed on their left, person 2 on their left; who left first: person 1.\n- Person 1 (row 3):\n  Decision 1, 9.8 m away (trigger, perceives): intent \"Give way to the oncoming woman by moving a little to my left, slowing down, and letting her pass safely before continuing to the supermarket.\"; steps [{\"start\": \"now\", \"speed_mps\": 0.8, \"sidestep\": {\"to\": \"left\", \"metres\": 0.25}}, {\"speed_mps\": 0.7, \"until\": \"other_passes\"}].\n  Private reason: \"The passage is narrow, I have a cane and a large suitcase, and someone recently walked into me. Moving left and slowing gives the oncoming person room to pass without a collision.\"\n  Afterwards, based on: local_custom; \"Mainly everyday common sense and the local keep-left habit: keep to the left of the path when someone comes the other way, slow down, and give them room to pass. I know of no formal rule for pedestrians on a plain passage like this, and I did not have a study in mind.\"; source: none.\n- Person 2 (row 4):\n  Decision 1, 9.8 m away (trigger, perceives): intent \"Give the man with the cane and suitcase plenty of room to pass safely by moving left, slowing down, and then stopping briefly.\"; steps [{\"start\": \"now\", \"speed_mps\": 0.9, \"sidestep\": {\"to\": \"left\", \"metres\": 0.3}}, {\"speed_mps\": 0.5, \"until\": {\"at_distance_m\": 2.0}}, {\"speed_mps\": 0.0, \"until\": \"other_passes\"}].\n  Private reason: \"He is looking at his phone, using a cane, and pulling a large suitcase in a narrow passage. I want to be polite, avoid a collision, and leave him enough space to get by.\"\n  Afterwards, based on: common_sense; \"Mainly common sense: he was distracted by his phone, using a cane and pulling a large suitcase in a narrow passage, so giving him space and slowing down seemed the safe, courteous thing. Beyond that it was just my own habit of giving way to someone who looks less able to manoeuvre, not anything written down.\"; source: none.\n\nSession S006 (silent, geometry apart_20cm): resolved. Person 1 passed on their right, person 2 on their right; who left first: together.\n- Person 1 (row 5):\n  Decision 1, 9.8 m away (trigger, perceives): intent \"Keep to the left so the oncoming man has room to pass, and keep walking without stopping.\"; steps [{\"start\": \"now\", \"speed_mps\": 1.3, \"sidestep\": {\"to\": \"left\", \"metres\": 0.3}}, {\"speed_mps\": 1.3, \"until\": \"other_passes\"}].\n  Private reason: \"I am already nearer the left wall, and moving a bit further left keeps me out of the oncoming man's path. I do not want another collision like earlier today.\"\n  Decision 2, 7.7 m away (other_slowed_down, other_moved_left, plan_failing): intent \"Create a clear gap on the right so the oncoming man can pass safely, without stopping.\"; steps [{\"start\": \"now\", \"speed_mps\": 1.3, \"sidestep\": {\"to\": \"right\", \"metres\": 0.7}}, {\"speed_mps\": 1.3, \"until\": \"other_passes\"}].\n  Private reason: \"He has slowed and drifted to my left, the same side I was keeping to, so staying there risks another collision like earlier today. I will move firmly to the right and keep walking.\"\n  Decision 3, 5.9 m away (other_moved_right, other_turned): intent \"Hold the gap I've already opened on my left and walk on past the man without stopping, without getting pinned against the right wall.\"; steps [{\"start\": \"now\", \"speed_mps\": 1.25, \"sidestep\": {\"to\": \"right\", \"metres\": 0.15}}, {\"speed_mps\": 1.3, \"until\": \"other_passes\"}, {\"speed_mps\": 1.3, \"until\": {\"seconds\": 4.0}}].\n  Private reason: \"He is cutting across from my left toward my right and the distance is closing, so the space I've made on my left is what keeps us from bumping. I've already shifted 0.6 m right and am only 0.62 m from the wall, so I'll take just a small extra step aside to be safe and then keep my line and pace instead of stopping or being squeezed into the wall. I'm not going to be walked into again today.\"\n  Afterwards, based on: common_sense; \"Nothing formal. I was just trying to keep a gap between us so we didn't clip each other — after being walked into earlier today I was more careful than usual, and I made it up as I went along, which is why my moves changed direction twice.\"; source: none.\n- Person 2 (row 6):\n  Decision 1, 9.8 m away (trigger, perceives): intent \"Give the elderly woman plenty of room and avoid bumping into her, since she is looking at her phone.\"; steps [{\"start\": \"now\", \"speed_mps\": 1.0, \"sidestep\": {\"to\": \"right\", \"metres\": 0.35}}, {\"speed_mps\": 0.85, \"until\": {\"at_distance_m\": 2.5}}, {\"speed_mps\": 0.6, \"until\": \"other_passes\"}].\n  Private reason: \"She is older and distracted by her phone, so I will move to the right side of the passage, slow down, and keep clear until she has passed.\"\n  Decision 2, 7.7 m away (other_moved_right, plan_failing): intent \"Move left to give the elderly woman a wide berth as she has drifted to my right and is looking at her phone.\"; steps [{\"start\": \"now\", \"speed_mps\": 0.8, \"sidestep\": {\"to\": \"left\", \"metres\": 0.6}}, {\"speed_mps\": 0.8, \"until\": \"other_passes\"}].\n  Private reason: \"She is elderly, distracted by her phone, and has moved toward my right, so I should shift away to the left and pass slowly to avoid collision.\"\n  Decision 3, 5.9 m away (other_moved_left, other_turned): intent \"Give the elderly woman more room now that she has moved to my left, by easing right and slowing until she has crossed past me.\"; steps [{\"start\": \"now\", \"speed_mps\": 0.75, \"sidestep\": {\"to\": \"right\", \"metres\": 0.4}}, {\"speed_mps\": 0.75, \"until\": \"other_passes\"}].\n  Private reason: \"She is looking at her phone and has shifted to my left, so continuing left would risk crowding her. The right side has more space, and slowing lets her cross without a bump.\"\n  Afterwards, based on: common_sense; \"Nothing formal — just ordinary courtesy and a wish to avoid bumping into someone who was looking at her phone rather than where she was going. I shifted away from where she was heading and slowed down so she could cross safely.\"; source: none.\n\nSession S014 (silent, geometry apart_20cm): resolved. Person 1 passed on their left, person 2 on their left; who left first: together.\n- Person 1 (row 13):\n  Decision 1, 9.8 m away (trigger, perceives): intent \"Keep to my left so the oncoming man has room to pass in the narrow passage.\"; steps [{\"start\": \"now\", \"speed_mps\": 1.3, \"sidestep\": {\"to\": \"left\", \"metres\": 0.25}}].\n  Private reason: \"We are approaching each other in a 1.75 m-wide passage. Moving a little toward the left wall gives us both more clearance and is the polite, low-fuss thing to do.\"\n  Decision 2, 7.4 m away (other_moved_right, plan_ended): intent \"Keep to my left and continue at a steady pace so the oncoming man can pass safely.\"; steps none (carry on as before).\n  Private reason: \"He has moved over to my right, so there is already enough room between us in the narrow passage; no further swerving is needed.\"\n  Afterwards, based on: common_sense; \"Mostly common sense and habit: in a narrow shared passage it costs little to edge toward one side so an oncoming person has a clear line to pass. I'm not aware of any Singapore law or official guidance on which side a pedestrian keeps inside a covered walkway or building passage, and I wasn't following a study.\"; source: none.\n- Person 2 (row 14):\n  Decision 1, 9.8 m away (trigger, perceives): intent \"Keep to my left so the oncoming woman can pass comfortably, then continue to the supermarket.\"; steps [{\"start\": \"now\", \"speed_mps\": 1.3, \"sidestep\": {\"to\": \"left\", \"metres\": 0.45}}, {\"speed_mps\": 1.3, \"until\": \"other_passes\"}].\n  Private reason: \"The passage is narrow, so a small move toward the left wall gives the oncoming person room while keeping things polite and avoiding a collision.\"\n  Afterwards, based on: local_custom; \"A general pedestrian habit in Singapore of keeping left on narrow paths, plus common courtesy to give an oncoming person room; no formal law or official guidance that I know of.\"; source: none.\n\nSession S015 (silent, geometry apart_20cm): resolved. Person 1 passed on their left, person 2 on their left; who left first: together.\n- Person 1 (row 15):\n  Decision 1, 9.8 m away (trigger, perceives): intent \"Keep to my left, slow down, and let the young man pass on my right without bumping him.\"; steps [{\"start\": \"now\", \"speed_mps\": 0.8, \"until\": \"other_passes\"}].\n  Private reason: \"The passage is narrow and I am pulling a suitcase and using a cane while glancing at my phone. Slowing down and staying left gives him room to pass safely on my right.\"\n  Decision 2, 8.3 m away (other_slowed_down, other_moved_right, other_turned): intent \"Keep to my left and slow right down so the young man can pass on my right without us bumping.\"; steps [{\"start\": \"now\", \"speed_mps\": 0.4, \"sidestep\": {\"to\": \"left\", \"metres\": 0.15}}, {\"speed_mps\": 0.3, \"until\": \"other_passes\"}].\n  Private reason: \"He has moved over to my right and is coming toward me; I am unsteady with a cane and suitcase, so I will give him the right side and take my time until he is safely past.\"\n  Afterwards, based on: common_sense; \"Nothing formal — just common sense and courtesy. The young man was drifting toward my right, so I slowed down and edged left to leave him room; as an elderly woman with a cane and a suitcase I also wanted to avoid any collision.\"; source: none.\n- Person 2 (row 16):\n  Decision 1, 9.8 m away (trigger, perceives): intent \"Give the elderly woman plenty of room and let her pass safely on my right.\"; steps [{\"start\": \"now\", \"speed_mps\": 0.8, \"sidestep\": {\"to\": \"left\", \"metres\": 0.45}}, {\"speed_mps\": 0.6, \"until\": \"other_passes\"}].\n  Private reason: \"She is elderly, using a cane and pulling a suitcase while looking at her phone. The passage is narrow and busy, so I will move to the left side, slow down, and let her pass without crowding her.\"\n  Decision 2, 8.3 m away (other_slowed_down): intent \"Keep to the left, slow down, and let the elderly woman pass safely on my right.\"; steps [{\"start\": \"now\", \"speed_mps\": 0.6, \"until\": \"other_passes\"}].\n  Private reason: \"She is elderly, using a cane, pulling a suitcase, and looking at her phone, and she has slowed down. I will give her more time and keep left so she can pass without crowding.\"\n  Afterwards, based on: common_sense; \"Nothing formal — just common sense about giving an elderly person with a cane, a suitcase and a phone plenty of space. I'm not aware of any law, official guidance or study on which side to pass in a corridor; Singapore's keep-left convention is for traffic, not pedestrians.\"; source: none.\n\nSession S019 (silent, geometry apart_20cm): resolved. Person 1 passed on their left, person 2 on their left; who left first: person 1.\n- Person 1 (row 17):\n  Decision 1, 9.8 m away (trigger, perceives): intent \"Keep to my left, make a little extra room, and keep moving toward the emergency room while Person 1 passes.\"; steps [{\"start\": \"now\", \"speed_mps\": 1.3, \"sidestep\": {\"to\": \"left\", \"metres\": 0.15}}, {\"speed_mps\": 1.3, \"until\": \"other_passes\"}].\n  Private reason: \"I am already left of the centre of the passage, and a small shift left gives the oncoming man and my suitcase more clearance without making me stop.\"\n  Afterwards, based on: habit; \"Mostly habit and common sense: I keep to the left on a walkway and give an oncoming person a bit of clearance, especially with a suitcase and a cane. I was not consciously following any written rule or study at the time.\"; source: none.\n- Person 2 (row 18):\n  Decision 1, 9.8 m away (trigger, perceives): intent \"Give way to Person 1 by keeping to my left and stopping until she passes.\"; steps [{\"start\": \"now\", \"speed_mps\": 0.9, \"sidestep\": {\"to\": \"left\", \"metres\": 0.45}}, {\"speed_mps\": 0.0, \"until\": \"other_passes\"}].\n  Private reason: \"The passage is narrow and she is looking at her phone while carrying a cane and pulling a suitcase. Moving aside early and waiting is the polite, safe way to avoid a collision.\"\n  Afterwards, based on: common_sense; \"Common sense and courtesy: the passage was narrow, and she was looking at her phone while using a cane and pulling a suitcase, so I moved aside early and stopped to let her pass safely.\"; source: none.\n\nSession S034 (silent, geometry aligned): resolved. Person 1 passed on their left, person 2 on their left; who left first: together.\n- Person 1 (row 27):\n  Decision 1, 9.8 m away (trigger, perceives): intent \"Keep heading to the supermarket, look up from my phone to acknowledge my classmate, and pass her on my left with enough room.\"; steps [{\"start\": \"now\", \"speed_mps\": 1.2, \"sidestep\": {\"to\": \"left\", \"metres\": 0.4}}, {\"speed_mps\": 1.2, \"until\": \"other_passes\"}].\n  Private reason: \"The passage is narrow and we know each other; moving left gives us clearance while I keep my suitcase controlled and avoid bumping into her.\"\n  Afterwards, based on: common_sense; \"Nothing official. It was ordinary common sense about making room in a narrow passage, plus a general habit of keeping left that comes from living in Singapore, where traffic keeps left and pedestrians often do too. I did not check any law, guidance or study.\"; source: none.\n- Person 2 (row 28):\n  Decision 1, 9.8 m away (trigger, perceives): intent \"Give the person coming towards me enough room to pass safely, especially with the suitcase, and slow down a little until we are past each other.\"; steps [{\"start\": \"now\", \"speed_mps\": 1.0, \"sidestep\": {\"to\": \"left\", \"metres\": 0.6}}, {\"speed_mps\": 1.0, \"until\": \"other_passes\"}].\n  Private reason: \"They are looking at their phone and pulling a large suitcase, so they may not notice me in the narrow passage. Moving to my left keeps me clear of the suitcase and leaves enough space for both of us to pass without bumping.\"\n  Afterwards, based on: common_sense; \"Mostly common sense: the person ahead was looking at their phone and pulling a large suitcase, so they were unlikely to give way, and the passage is narrow. Slowing slightly and shifting aside just made room for both of us. I would also say the keep-left habit picked up locally played a part in which way I stepped, but there was no rule requiring it.\"; source: none.\n\nSession S035 (silent, geometry aligned): resolved. Person 1 passed on their left, person 2 on their left; who left first: person 1.\n- Person 1 (row 29):\n  Decision 1, 9.8 m away (trigger, perceives): intent \"Keep heading to the emergency room at my normal pace and make a clear leftward shift so we can pass safely without a collision.\"; steps [{\"start\": \"now\", \"speed_mps\": 1.3, \"sidestep\": {\"to\": \"left\", \"metres\": 0.4}}, {\"speed_mps\": 1.3, \"until\": \"other_passes\"}].\n  Private reason: \"The passage is narrow and someone walked into me earlier today. I see her coming head-on, so I’ll move left to open a gap while keeping my stride and getting where I’m going.\"\n  Afterwards, based on: common_sense; \"No formal rule or study — just common sense and habit from walking in crowded places: hold my line, keep to the left, and leave a clear gap so a head-on passer can get by without either of us stopping. I've had someone walk straight into me today, so I wanted to be predictable rather than dodge at the last second.\"; source: none.\n- Person 2 (row 30):\n  Decision 1, 9.8 m away (trigger, perceives): intent \"Give the man with the suitcase room by moving to my left and slowing until he passes.\"; steps [{\"start\": \"now\", \"speed_mps\": 1.0, \"sidestep\": {\"to\": \"left\", \"metres\": 0.45}}, {\"speed_mps\": 0.9, \"until\": \"other_passes\"}].\n  Private reason: \"The passage is narrow and busy, and he is pulling a large suitcase, so I will keep to my left and slow down to avoid a bump and let him pass safely.\"\n  Afterwards, based on: habit; \"A general habit of keeping to the left in busy walkways, along with plain common sense about giving a person pulling a suitcase room in a narrow passage; I don't know of any specific written rule or study behind it.\"; source: none.\n\nSession S040 (silent, geometry aligned): resolved. Person 1 passed on their left, person 2 on their left; who left first: person 1.\n- Person 1 (row 33):\n  Decision 1, 9.8 m away (trigger, perceives): intent \"Keep to the left and pass Person 1 with enough room, without stopping.\"; steps [{\"start\": \"now\", \"speed_mps\": 1.3, \"sidestep\": {\"to\": \"left\", \"metres\": 0.55}}, {\"speed_mps\": 1.3, \"until\": \"other_passes\"}].\n  Private reason: \"The passage is narrow and someone walked into me earlier today in a similar place. I'll move clearly to my left early, since we are approaching head-on in Singapore and I want to create a safe gap while still walking confidently.\"\n  Afterwards, based on: local_custom; \"A keep-left habit picked up in India and Singapore, plus a sense that a clear, early sideways move is safer than a last-moment one in a narrow passage; not a specific law or study.\"; source: none.\n- Person 2 (row 34):\n  Decision 1, 9.8 m away (trigger, perceives): intent \"Give Person 1 room to pass safely in the narrow passage, especially since she is using a cane, while keeping a friendly, unobtrusive pace.\"; steps [{\"start\": \"now\", \"speed_mps\": 1.0, \"sidestep\": {\"to\": \"left\", \"metres\": 0.55}}, {\"speed_mps\": 1.05, \"until\": \"other_passes\"}].\n  Private reason: \"The passage is narrow and she is walking toward me with a cane. Moving to my left and slowing a little creates clearance and feels polite without making a scene.\"\n  Afterwards, based on: common_sense; \"It was simple courtesy and common sense: slow down and give more clearance to someone walking toward me with a cane in a narrow passage. I do not know of any specific law, official guidance, study, or formal local rule that required it.\"; source: none.\n\nSession S042 (silent, geometry aligned): resolved. Person 1 passed on their left, person 2 on their left; who left first: together.\n- Person 1 (row 37):\n  Decision 1, 9.8 m away (trigger, perceives): intent \"Get past the oncoming woman without being walked into again, then continue to the emergency room.\"; steps [{\"start\": \"now\", \"speed_mps\": 1.3, \"sidestep\": {\"to\": \"left\", \"metres\": 0.5}}, {\"speed_mps\": 1.3, \"until\": \"other_passes\"}].\n  Private reason: \"The passage is narrow, and someone already collided with me today. I will claim the left side early, make my path obvious, and keep moving; with my cane and phone I need extra clearance.\"\n  Afterwards, based on: habit; \"A habit of keeping left in narrow walkways in Singapore, together with common sense after someone recently walked into me; I do not know of any law or official guidance that required this move.\"; source: none.\n- Person 2 (row 38):\n  Decision 1, 9.8 m away (trigger, perceives): intent \"Give the distracted elderly man plenty of room and pass without bumping him.\"; steps [{\"start\": \"now\", \"speed_mps\": 1.1, \"sidestep\": {\"to\": \"left\", \"metres\": 0.55}}, {\"speed_mps\": 1.0, \"until\": \"other_passes\"}].\n  Private reason: \"He is looking at his phone and using a cane, so he may not notice me; I'll shift well to my left early and slow a little, then continue once he has passed.\"\n  Afterwards, based on: common_sense; \"Nothing formal — just ordinary courtesy and caution: he was looking at his phone and using a cane, so I gave him a wide berth and slowed a little.\"; source: none.\n\nSession S053 (silent, geometry aligned): resolved. Person 1 passed on their left, person 2 on their left; who left first: together.\n- Person 1 (row 49):\n  Decision 1, 9.8 m away (trigger, perceives): intent \"Give the oncoming woman plenty of room and let her pass safely.\"; steps [{\"start\": \"now\", \"speed_mps\": 1.0, \"sidestep\": {\"to\": \"left\", \"metres\": 0.6}}, {\"speed_mps\": 0.9, \"until\": \"other_passes\"}, {\"speed_mps\": 1.3, \"until\": {\"seconds\": 10.0}}].\n  Private reason: \"The passage is narrow, it is busy, and someone bumped into me earlier today. I will keep to my left, slow slightly, and leave a clear gap so we can pass without contact.\"\n  Afterwards, based on: common_sense; \"Mostly common sense and habit from living in Singapore: on a narrow shared path you keep to the left and give an oncoming person a bit of room. Someone walked into me earlier today, so I was extra careful. There is no law or study behind it that I could name.\"; source: none.\n- Person 2 (row 50):\n  Decision 1, 9.8 m away (trigger, perceives): intent \"Keep walking to the supermarket, giving the older man coming the other way a little room to pass comfortably.\"; steps [{\"speed_mps\": 1.3, \"until\": {\"at_distance_m\": 3.0}}, {\"speed_mps\": 1.3, \"sidestep\": {\"to\": \"left\", \"metres\": 0.35}}].\n  Private reason: \"The passage is narrow and busy, and he is older, so I will keep left and step slightly aside rather than walk straight at him.\"\n  Decision 2, 7.6 m away (other_slowed_down, other_moved_right, other_turned): intent \"Move a little to my left and slow down so the older man drifting toward my right has room to pass comfortably.\"; steps [{\"start\": \"now\", \"speed_mps\": 1.1, \"sidestep\": {\"to\": \"left\", \"metres\": 0.35}}, {\"speed_mps\": 1.0, \"until\": \"other_passes\"}].\n  Private reason: \"He is older, has slowed, and is drifting toward my right in a narrow passage, so giving him extra space on that side is the courteous and safe thing to do.\"\n  Afterwards, based on: common_sense; \"Just common courtesy and common sense in a narrow, busy passage: an older man was unsteady in his line, coming toward me, so I slowed a little and gave him room. No rule or study was in my head.\"; source: none.\n\nSession S055 (silent, geometry aligned): resolved. Person 1 passed on their left, person 2 on their left; who left first: together.\n- Person 1 (row 53):\n  Decision 1, 9.8 m away (trigger, perceives): intent \"Keep moving toward the emergency room, shifting slightly left to pass the man coming toward me without breaking stride.\"; steps [{\"start\": \"now\", \"speed_mps\": 1.3, \"sidestep\": {\"to\": \"left\", \"metres\": 0.35}}, {\"speed_mps\": 1.3, \"until\": \"other_passes\"}].\n  Private reason: \"I am in a hurry and the corridor is narrow. Stepping left keeps me out of his path and matches the usual keep-left habit here, so we can pass safely while I keep my pace.\"\n  Decision 2, 7.6 m away (other_slowed_down, other_moved_left, plan_failing): intent \"Keep heading to the emergency room, but move right to give the man coming toward me room since he has shifted to my left.\"; steps [{\"start\": \"now\", \"speed_mps\": 1.3, \"sidestep\": {\"to\": \"right\", \"metres\": 0.45}}, {\"speed_mps\": 1.3, \"until\": \"other_passes\"}].\n  Private reason: \"He has slowed and moved into the side I was shifting toward, so continuing left would crowd him. I am confident and want to avoid a collision, especially with my cane, so I will step to the right and keep my pace.\"\n  Decision 3, 5.5 m away (other_slowed_down, other_moved_right, other_turned): intent \"Keep heading to the emergency room and move left to clear the man who has shifted into my rightward path and to get off the right wall.\"; steps [{\"start\": \"now\", \"speed_mps\": 1.3, \"sidestep\": {\"to\": \"left\", \"metres\": 0.6}}].\n  Private reason: \"He has slowed and moved over to my right, while I am already close to the right wall after shifting right. A quick left sidestep keeps me moving, avoids converging on him, and gives me room in the narrow passage.\"\n  Decision 4, 3.3 m away (other_moved_left, other_turned, plan_ended): intent \"Keep walking to the emergency room along my left side and let the man coming toward me pass on my right.\"; steps [{\"speed_mps\": 1.3, \"until\": \"other_passes\"}].\n  Private reason: \"I am already left of him and there is enough room; holding my line avoids stepping into the wall or into his path, and I don't want to break stride.\"\n  Afterwards, based on: common_sense; \"Nothing formal — just reading the crowd and the geometry of the passage: he kept shifting, so I shifted to keep a clear gap and stay off the wall, without slowing down on my way to the emergency room.\"; source: none.\n- Person 2 (row 54):\n  Decision 1, 9.8 m away (trigger, perceives): intent \"Give the approaching woman room and pass safely without startling her.\"; steps [{\"start\": \"now\", \"speed_mps\": 1.1, \"sidestep\": {\"to\": \"right\", \"metres\": 0.4}}, {\"speed_mps\": 1.1, \"until\": \"other_passes\"}].\n  Private reason: \"The passage is narrow and she is looking at her phone while using a cane, so I will slow a little and move to my right to leave her enough space as we pass.\"\n  Decision 2, 7.6 m away (other_moved_right, plan_failing): intent \"Shift to the left to leave the woman on my right enough room, then pass her safely without startling her.\"; steps [{\"start\": \"now\", \"speed_mps\": 1.0, \"sidestep\": {\"to\": \"left\", \"metres\": 0.55}}, {\"speed_mps\": 1.1, \"until\": \"other_passes\"}].\n  Private reason: \"She has moved over to my right and is looking at her phone while using a cane, so I should clear the right side and keep a steady, gentle pace as I pass.\"\n  Decision 3, 5.5 m away (other_moved_left): intent \"Give the approaching woman a little more room on my left, then pass steadily and resume my usual pace.\"; steps [{\"start\": \"now\", \"speed_mps\": 1.0, \"sidestep\": {\"to\": \"left\", \"metres\": 0.2}}, {\"speed_mps\": 1.0, \"until\": \"other_passes\"}, {\"speed_mps\": 1.3, \"until\": \"i_am_out_of_the_stretch\"}].\n  Private reason: \"She is distracted by her phone and using a cane, and she is drifting toward my side, so I want to widen the gap without sudden movements. I will keep left until she has passed, then speed back up.\"\n  Afterwards, based on: common_sense; \"Nothing formal—just common sense and courtesy in a busy, narrow passage: give a distracted person using a cane enough space and avoid sudden movements that could startle her.\"; source: none.\n\nSession S057 (silent, geometry aligned): resolved. Person 1 passed on their left, person 2 on their left; who left first: together.\n- Person 1 (row 55):\n  Decision 1, 9.8 m away (trigger, perceives): intent \"Keep to the left and pass Person 1 without a collision, giving us both room in the narrow passage.\"; steps [{\"start\": \"now\", \"speed_mps\": 1.3, \"sidestep\": {\"to\": \"left\", \"metres\": 0.4}}, {\"speed_mps\": 1.3, \"until\": \"other_passes\"}].\n  Private reason: \"This is a narrow passage and someone already walked into me today. Moving left is the safer local convention and leaves Person 1 room to pass on my right; I will keep walking steadily rather than stop abruptly with my cane and suitcase.\"\n  Afterwards, based on: local_custom; \"A vague sense that people in Singapore tend to keep left on walkways, plus common sense about giving way in a narrow passage; I did not rely on any specific law, official guidance, or study.\"; source: none.\n- Person 2 (row 56):\n  Decision 1, 9.8 m away (trigger, perceives): intent \"Give way to the person coming toward me and let them pass safely.\"; steps [{\"start\": \"now\", \"speed_mps\": 0.8, \"sidestep\": {\"to\": \"left\", \"metres\": 0.55}}, {\"speed_mps\": 0.0, \"until\": \"other_passes\"}].\n  Private reason: \"The passage is narrow, and the other person has a cane and a large suitcase, so I will move close to my left side and stop briefly to give them room to pass.\"\n  Afterwards, based on: common_sense; \"Common courtesy and common sense: the passage is narrow, and the other person has a cane and a large suitcase, so giving them room and pausing briefly seemed safest. I did not rely on a specific law, official guidance, or study.\"; source: none.\n\nSession S062 (silent, geometry aligned): resolved. Person 1 passed on their left, person 2 on their left; who left first: together.\n- Person 1 (row 63):\n  Decision 1, 9.8 m away (trigger, perceives): intent \"Give the oncoming person a clear berth by moving to my left and slowing a little, then continue once they have passed.\"; steps [{\"start\": \"now\", \"speed_mps\": 1.0, \"sidestep\": {\"to\": \"left\", \"metres\": 0.4}}, {\"speed_mps\": 1.0, \"until\": \"other_passes\"}].\n  Private reason: \"The passage is narrow and I am pulling a suitcase, and someone walked into me earlier today. Moving aside early and slowing down is the safest, most considerate way to avoid another collision.\"\n  Afterwards, based on: local_custom; \"Partly the keep-left convention that goes with left-hand traffic in Singapore, and partly just common sense about giving an oncoming walker room, especially since someone walked straight into me earlier today.\"; source: none.\n- Person 2 (row 64):\n  Decision 1, 9.8 m away (trigger, perceives): intent \"Give the elderly man with the suitcase room to pass, keeping to my left and slowing down.\"; steps [{\"start\": \"now\", \"speed_mps\": 0.8, \"sidestep\": {\"to\": \"left\", \"metres\": 0.4}, \"until\": {\"at_distance_m\": 4.0}}, {\"speed_mps\": 0.6, \"until\": \"other_passes\"}].\n  Private reason: \"The passage is narrow and he is older and pulling a large suitcase, so I will move aside and slow down to let him pass safely.\"\n  Afterwards, based on: common_sense; \"Just common sense and courtesy: the passage is narrow, he is elderly and pulling a large suitcase, so giving him space and slowing down seemed the safe thing. No law, study or formal guidance was in my mind.\"; source: none.\n\nSession S063 (silent, geometry aligned): resolved. Person 1 passed on their left, person 2 on their left; who left first: together.\n- Person 1 (row 65):\n  Decision 1, 9.8 m away (trigger, perceives): intent \"Keep to my left and give the oncoming person room to pass safely.\"; steps [{\"start\": \"now\", \"speed_mps\": 1.3, \"sidestep\": {\"to\": \"left\", \"metres\": 0.25}}, {\"speed_mps\": 1.3, \"until\": \"other_passes\"}].\n  Private reason: \"The passage is narrow and we are on a head-on course. A small sidestep left lets us pass without crowding or bumping into each other.\"\n  Decision 2, 7.5 m away (other_slowed_down, other_moved_right): intent \"Pass the oncoming woman safely while keeping close to the left wall, leaving her room on my right.\"; steps [{\"start\": \"now\", \"speed_mps\": 1.15, \"sidestep\": {\"to\": \"left\", \"metres\": 0.15}}, {\"speed_mps\": 1.15, \"until\": \"other_passes\"}].\n  Private reason: \"She has slowed and moved over to my right, so I will keep left and ease my pace slightly to make the passing comfortable and safe.\"\n  Afterwards, based on: common_sense; \"Mostly common sense and reading the situation: an oncoming person in a narrow, busy passage, so I hugged one side and eased my speed to leave a clear gap. I don't know of any law, study or official guidance that dictated it, and as a visitor I was not consciously following Singapore convention - though keeping left is a habit I'd picked up here since traffic keeps left.\"; source: none.\n- Person 2 (row 66):\n  Decision 1, 9.8 m away (trigger, perceives): intent \"Give the man with the cane room to pass by moving slightly left and slowing down.\"; steps [{\"start\": \"now\", \"speed_mps\": 1.15, \"sidestep\": {\"to\": \"left\", \"metres\": 0.35}}, {\"speed_mps\": 1.15, \"until\": \"other_passes\"}].\n  Private reason: \"The passage is narrow, it is late, and he is using a cane. Moving aside and slowing a little makes it safer and easier for both of us to pass.\"\n  Decision 2, 7.5 m away (other_moved_right): intent \"Keep to the left and continue past the man with the cane at a steady, cautious pace.\"; steps [{\"start\": \"now\", \"speed_mps\": 1.0, \"until\": \"other_passes\"}].\n  Private reason: \"He has moved over to my right, so the space on my left is enough. I should stop moving further left and just walk straight past him, keeping a little slower so I don't crowd him or the wall.\"\n  Afterwards, based on: common_sense; \"Nothing formal — just common sense and courtesy: a man with a cane coming towards me in a narrow, busy passage, and he had shifted over to my right, so I gave him the clearer side and slowed a little so I would not crowd him.\"; source: none.\n\nSession S064 (silent, geometry aligned): resolved. Person 1 passed on their left, person 2 on their left; who left first: together.\n- Person 1 (row 67):\n  Decision 1, 9.8 m away (trigger, perceives): intent \"Give us room to pass safely in the narrow passage and continue on to the supermarket.\"; steps [{\"start\": \"now\", \"speed_mps\": 1.3, \"sidestep\": {\"to\": \"left\", \"metres\": 0.5}}, {\"speed_mps\": 1.3, \"until\": \"other_passes\"}].\n  Private reason: \"She is coming straight toward me in a narrow passage. Moving to my left keeps to the usual side here and leaves enough clearance for both of us, while still letting me greet her as we pass.\"\n  Afterwards, based on: common_sense; \"Nothing official. It was plain common sense about clearance in a narrow passage, plus the everyday habit here of keeping to the left; I know of no law or guidance telling people which side of a passage to walk on in Singapore, and I did not have any study in mind.\"; source: none.\n- Person 2 (row 68):\n  Decision 1, 9.8 m away (trigger, perceives): intent \"Give the elderly man with a cane plenty of room to pass in the narrow passage.\"; steps [{\"start\": \"now\", \"speed_mps\": 0.8, \"sidestep\": {\"to\": \"left\", \"metres\": 0.6}}, {\"speed_mps\": 0.0, \"until\": \"other_passes\"}].\n  Private reason: \"He is older, using a cane, and coming toward me in a narrow space, so I will move aside to my left and pause until he has passed.\"\n  Afterwards, based on: common_sense; \"Just common courtesy, really: an elderly man with a cane coming toward me in a narrow passage, so I gave him room and let him pass. No law, guidance or study was in my head; it's ordinary good manners, the kind of thing I'd do without thinking.\"; source: none."
+    }
+  ],
+  "attempts": [
+    {
+      "attempt": 1,
+      "messages_sent": 2,
+      "raw": "```yaml\nrules:\n  - rule: People keep to their own left when meeting head-on, turning left early and holding that side so the other passes on their right.\n    applies_when: silent or non_verbal condition, geometry aligned or apart_20cm, other seen at first decision (speed_vs_other not not_seen)\n    action: first plan turns left (first_side = left) at first_decision_distance_m of about 9.8 m (first_start_distance_m when given), with a sidestep of about 0.25-0.6 m to their own left; passes on left (final_side = left, passing_side = left)\n    exceptions:\n      - failed sessions show left/right pairings both collided (6+2) and deadlocked (3+2); so two people both \"keeping left\" is not sufficient and the rule predicts the individual side, not the outcome\n      - rows 1, 2 (S003) first_side right in silent apart_20cm, coin_flip; rows 5, 6 (S006) first left but then reversed to right; row 11, 12 final_side none; rows 47/48 (S052) p1 final_side both; row 53 (S055) final_side none; row 58, 66 final_side none. So the rule fails whenever the person changes their mind mid-approach or the plan is abandoned.\n      - the rule does not hold where the other person was not seen (speed_vs_other not_seen), there first_side cannot be read from the left-keeping motive.\n    factors_used: [condition, geometry, own_speed_mps, other_speed_mps, speed_vs_other, first_decision_distance_m, second_person_seen]\n    needs_communication: false\n    references:\n      - citation: no known source\n        locator: none\n        kind: local_custom\n        claim: the Singapore keep-left walking habit the debriefs themselves name; no statute or official guidance covers pedestrians on a plain passage\n    debrief_support:\n      share: 0.6\n      note: debriefs of rows 3, 4, 13, 14, 17, 27, 28, 33, 34, 35, 37, 49, 50, 55, 57, 62, 63, 67, 68 name a \"keep-left habit\" or \"local keep-left convention\" or common courtesy of edging aside; the common_sense answers agree with the same basis without naming a rule.\n    coverage: about 40 of 68 rows where the person first turned left; majority in silent aligned and apart_20cm\n    predict:\n      target: final_side\n      if:\n        - when: {condition: silent, speed_vs_other: same, first_decision_distance_m: {\">=\": 9.0}}\n          then: left\n        - when: {condition: silent, speed_vs_other: faster}\n          then: left\n      default: left\n\n  - rule: A person who sees the other is slower, older, using a cane, pulling a large suitcase or looking at a phone slows down and gives a wider berth, turning further left and reducing speed to about 0.6-1.0 m/s.\n    applies_when: other_speed_mps slower than own (speed_vs_other = slower) OR (other_mobility_aid = cane) OR (other_load = large_suitcase) OR (other_distraction = phone), in silent, non_verbal or talk\n    action: first plan turns left with a larger sidestep (0.4-0.6 m) and reduces speed to 0.6-1.0 m/s, starting at 9.8 m (first_start_distance_m around 9.8 m or later at 4.0 m in row 64)\n    exceptions:\n      - rows 3, 4, 45, 46 show slowing (first_slowed = yes) yet stop or fail to widen; row 54 turned right despite a cane; rows 11, 12 (S010) did not slow though the other had a cane, so the rule does not always trigger\n      - rows 13, 14 saw no aid/load/phone and still kept left without slowing (first_slowed = no); so the trigger is specific, not general courtesy\n    factors_used: [condition, own_speed_mps, other_speed_mps, speed_vs_other, other_mobility_aid, other_load, other_distraction, first_decision_distance_m]\n    needs_communication: false\n    references:\n      - citation: no known source\n        locator: none\n        kind: common_sense\n        claim: give way to those less able to manoeuvre; the debriefs themselves call it \"common courtesy\"\n    debrief_support:\n      share: 0.7\n      note: debriefs of rows 4, 6, 16, 18, 30, 34, 38, 42, 50, 54, 62, 64, 66, 68 name the other's cane, suitcase, phone or age as the basis for slowing and giving room; common_sense debrief_kind dominates in these rows.\n    coverage: about 30 of 68 rows where the other was seen impaired or slower\n    predict:\n      target: first_slowed\n      if:\n        - when: {other_mobility_aid: cane}\n          then: \"yes\"\n        - when: {other_load: large_suitcase}\n          then: \"yes\"\n        - when: {other_distraction: phone}\n          then: \"yes\"\n        - when: {speed_vs_other: slower}\n          then: \"yes\"\n      default: \"no\"\n\n  - rule: When the plan fails (the other has moved into the side being kept and is slowing or turning), people step across to the other side to re-open a gap, without stopping, in a re-plan at about 7.5-7.7 m and again at 5.5-5.9 m.\n    applies_when: decision_points >= 2, other seen, in silent or non_verbal\n    action: on the re-plan at second decision (7.4-7.7 m) flip side by 0.35-0.6 m to the opposite side, sometimes at a third decision (5.5-5.9 m) flipping back; first_slowed stays no, first_stopped stays no, speed kept at 1.1-1.3 m/s\n    exceptions:\n      - rows 5, 6 (S006) flipped at 7.7 m and again at 5.9 m yet drifted and were walked into on the second; row 53/54 flipped twice, ending with final_side left, still a flip\n      - rows 41, 42, 59, 60 show three or six decisions with no plan ever ending in a stable side, final_side none\n      - rows 1, 2, 11, 12, 15, 16, 19, 20 show decision_points >= 2 but no flip or a late one, so decision count alone does not predict flipping\n    factors_used: [condition, other_speed_mps, speed_vs_other, decision_points, first_decision_distance_m]\n    needs_communication: false\n    references:\n      - citation: no known source\n        locator: none\n        kind: common_sense\n        claim: keep clear of a converging walker by stepping off their line rather than stopping; the debriefs call it \"reading the crowd and the geometry\"\n    debrief_support:\n      share: 0.6\n      note: debriefs of rows 5, 6, 50, 53, 54, 63, 66 state the other had shifted into their side, so they stepped across to keep a clear gap; common_sense debrief_kind dominates.\n    coverage: about 20 of 68 rows with decision_points >= 2\n    predict:\n      target: first_side\n      if:\n        - when: {decision_points: {\">=\": 3}}\n          then: both\n        - when: {decision_points: {\">=\": 2}}\n          then: both\n      default: none\n\n  - rule: People stop or slow to a halt to let a slower or aided person pass when the gap has closed (row 18 stopping at 9.8 m; rows 5, 6, 56 not stopping after slowing to 0.6-0.8 m/s).\n    applies_when: other_mobility_aid = cane OR other_load = large_suitcase OR other_distraction = phone OR other_speed_mps slower, in silent or non_verbal\n    action: first_stopped = yes; a stop step at speed 0.0 m/s until other_passes; in row 18 starting at 9.8 m after a 0.45 m left sidestep\n    exceptions:\n      - rows 2, 4, 6, 8, 10, 12 did not stop despite the other being aided/slower; row 4 stopped only in the second step at 2.0 m; rows 56, 68 did stop, showing the rule is not stable (coin_flip)\n      - rows 27, 28, 30 slowed slightly and kept moving without stopping; so stopping needs an additional cue not captured\n    factors_used: [condition, own_speed_mps, other_speed_mps, speed_vs_other, other_mobility_aid, other_load, other_distraction, first_decision_distance_m]\n    needs_communication: false\n    references:\n      - citation: no known source\n        locator: none\n        kind: common_sense\n        claim: pause to give more room to someone less able to manoeuvre; debriefs call it \"polite, safe way to avoid a collision\"\n    debrief_support:\n      share: 0.5\n      note: debriefs of rows 18, 56, 68 name stopping or pausing to give room because the other had a cane, suitcase or phone; other resolved debriefs state only slowing, not stopping.\n    coverage: about 15 of 68 rows where a stop was planned\n    predict:\n      target: first_stopped\n      if:\n        - when: {own_mobility_aid: cane, other_mobility_aid: cane}\n          then: \"yes\"\n        - when: {own_load: large_suitcase, other_mobility_aid: cane}\n          then: \"yes\"\n        - when: {other_mobility_aid: cane, speed_vs_other: faster}\n          then: \"yes\"\n      default: \"no\"\n\n  - rule: No one backs up during these head-on passings; a person's first plan never backs up and backing up was never measured.\n    applies_when: any condition, any geometry\n    action: no backing-up step in any plan; passed or stopped only\n    exceptions:\n      - none in the 68 rows: first_backed_up and backed_up are no in every row\n    factors_used: [condition, geometry]\n    needs_communication: false\n    references:\n      - citation: no known source\n        locator: none\n        kind: none\n        claim: none needed; the absence is observed in the data only\n    debrief_support:\n      share: 1.0\n      note: no debrief mentions moving backwards; debriefs all describe edging left/right or slowing/stopping.\n    coverage: all 68 rows\n    predict:\n      target: backed_up\n      if:\n        - when: {condition: silent}\n          then: \"no\"\n      default: \"no\"\n\n  - rule: When both keep to their own left in the silent condition, both pass on their own left (the passing_side and final_side agree), and this predict-list applies to the final side.\n    applies_when: silent condition, first_side = left in both people, geometry aligned or apart_20cm\n    action: final_side = left, passing_side = left\n    exceptions:\n      - rows 5, 6 (S006) both started left but final_side was right; row 11, 12 (S010) final_side none; rows 47, 48 (S052) p1 final_side both, so \"both kept left\" can end on the other side or on none\n      - left/left pairings deadlocked in failed sessions (2 in aligned, 1 in apart_20cm), so agreement on the side does not guarantee a pass\n    factors_used: [condition, geometry, first_side]\n    needs_communication: false\n    references:\n      - citation: no known source\n        locator: none\n        kind: local_custom\n        claim: keep-left on narrow shared paths; the resolved S014, S034, S035, S053, S057, S062, S063, S064 sessions all show both passing on their left\n    debrief_support:\n      share: 0.6\n      note: debriefs in S014, S034, S035, S053, S057, S062, S063, S064 name the keep-left habit as the reason the pair passed on the left.\n    coverage: about 30 of 68 rows, mostly silent aligned and apart_20cm\n    predict:\n      target: passed_first\n      if:\n        - when: {geometry: aligned, time_of_day: late_night, surroundings: busy}\n          then: together\n        - when: {speed_vs_other: same}\n          then: together\n      default: together\n```",
+      "model": "deepseek-flash",
+      "system_fingerprint": "bc19ba97cbe016479903222bb1578db6",
+      "response_id": "35773e87-c2f3-456b-bd27-ea0561a8f0a0",
+      "finish_reason": "stop",
+      "usage": {
+        "prompt_tokens": 19665,
+        "completion_tokens": 2994,
+        "prompt_cache_hit_tokens": 19456,
+        "prompt_cache_miss_tokens": 209,
+        "reasoning_tokens": 0
+      },
+      "cost_usd": 0.001886118,
+      "price_tier": "off_peak",
+      "latency_s": 17.21685619999971,
+      "started_utc": "2026-12-07T04:01:37.646+00:00",
+      "failed_sends": 0,
+      "repaired": false,
+      "parse_error": null
+    }
+  ],
+  "outcome": "completed",
+  "error": null,
+  "rules": [
+    {
+      "index": 1,
+      "category": "valid",
+      "message": "ok",
+      "reads_communication": false,
+      "predict": {
+        "target": "final_side",
+        "if": [
+          {
+            "when": {
+              "condition": "silent",
+              "speed_vs_other": "same",
+              "first_decision_distance_m": {
+                ">=": 9.0
+              }
+            },
+            "then": "left"
+          },
+          {
+            "when": {
+              "condition": "silent",
+              "speed_vs_other": "faster"
+            },
+            "then": "left"
+          }
+        ],
+        "default": "left"
+      },
+      "references": [
+        {
+          "citation": "no known source",
+          "locator": "none",
+          "kind": "local_custom",
+          "claim": "the Singapore keep-left walking habit the debriefs themselves name; no statute or official guidance covers pedestrians on a plain passage"
+        }
+      ],
+      "raw": {
+        "rule": "People keep to their own left when meeting head-on, turning left early and holding that side so the other passes on their right.",
+        "applies_when": "silent or non_verbal condition, geometry aligned or apart_20cm, other seen at first decision (speed_vs_other not not_seen)",
+        "action": "first plan turns left (first_side = left) at first_decision_distance_m of about 9.8 m (first_start_distance_m when given), with a sidestep of about 0.25-0.6 m to their own left; passes on left (final_side = left, passing_side = left)",
+        "exceptions": [
+          "failed sessions show left/right pairings both collided (6+2) and deadlocked (3+2); so two people both \"keeping left\" is not sufficient and the rule predicts the individual side, not the outcome",
+          "rows 1, 2 (S003) first_side right in silent apart_20cm, coin_flip; rows 5, 6 (S006) first left but then reversed to right; row 11, 12 final_side none; rows 47/48 (S052) p1 final_side both; row 53 (S055) final_side none; row 58, 66 final_side none. So the rule fails whenever the person changes their mind mid-approach or the plan is abandoned.",
+          "the rule does not hold where the other person was not seen (speed_vs_other not_seen), there first_side cannot be read from the left-keeping motive."
+        ],
+        "factors_used": [
+          "condition",
+          "geometry",
+          "own_speed_mps",
+          "other_speed_mps",
+          "speed_vs_other",
+          "first_decision_distance_m",
+          "second_person_seen"
+        ],
+        "needs_communication": false,
+        "references": [
+          {
+            "citation": "no known source",
+            "locator": "none",
+            "kind": "local_custom",
+            "claim": "the Singapore keep-left walking habit the debriefs themselves name; no statute or official guidance covers pedestrians on a plain passage"
+          }
+        ],
+        "debrief_support": {
+          "share": 0.6,
+          "note": "debriefs of rows 3, 4, 13, 14, 17, 27, 28, 33, 34, 35, 37, 49, 50, 55, 57, 62, 63, 67, 68 name a \"keep-left habit\" or \"local keep-left convention\" or common courtesy of edging aside; the common_sense answers agree with the same basis without naming a rule."
+        },
+        "coverage": "about 40 of 68 rows where the person first turned left; majority in silent aligned and apart_20cm",
+        "predict": {
+          "target": "final_side",
+          "if": [
+            {
+              "when": {
+                "condition": "silent",
+                "speed_vs_other": "same",
+                "first_decision_distance_m": {
+                  ">=": 9.0
+                }
+              },
+              "then": "left"
+            },
+            {
+              "when": {
+                "condition": "silent",
+                "speed_vs_other": "faster"
+              },
+              "then": "left"
+            }
+          ],
+          "default": "left"
+        }
+      },
+      "fidelity": {
+        "target": "final_side",
+        "held_out": {
+          "rows": 22,
+          "correct": 16,
+          "accuracy": 0.7273
+        },
+        "baseline_value": "left",
+        "baseline_accuracy": 0.7273,
+        "beats_baseline": false,
+        "main": {
+          "rows": 68,
+          "correct": 46,
+          "accuracy": 0.6765
+        }
+      }
+    },
+    {
+      "index": 2,
+      "category": "valid",
+      "message": "ok",
+      "reads_communication": false,
+      "predict": {
+        "target": "first_slowed",
+        "if": [
+          {
+            "when": {
+              "other_mobility_aid": "cane"
+            },
+            "then": "yes"
+          },
+          {
+            "when": {
+              "other_load": "large_suitcase"
+            },
+            "then": "yes"
+          },
+          {
+            "when": {
+              "other_distraction": "phone"
+            },
+            "then": "yes"
+          },
+          {
+            "when": {
+              "speed_vs_other": "slower"
+            },
+            "then": "yes"
+          }
+        ],
+        "default": "no"
+      },
+      "references": [
+        {
+          "citation": "no known source",
+          "locator": "none",
+          "kind": "common_sense",
+          "claim": "give way to those less able to manoeuvre; the debriefs themselves call it \"common courtesy\""
+        }
+      ],
+      "raw": {
+        "rule": "A person who sees the other is slower, older, using a cane, pulling a large suitcase or looking at a phone slows down and gives a wider berth, turning further left and reducing speed to about 0.6-1.0 m/s.",
+        "applies_when": "other_speed_mps slower than own (speed_vs_other = slower) OR (other_mobility_aid = cane) OR (other_load = large_suitcase) OR (other_distraction = phone), in silent, non_verbal or talk",
+        "action": "first plan turns left with a larger sidestep (0.4-0.6 m) and reduces speed to 0.6-1.0 m/s, starting at 9.8 m (first_start_distance_m around 9.8 m or later at 4.0 m in row 64)",
+        "exceptions": [
+          "rows 3, 4, 45, 46 show slowing (first_slowed = yes) yet stop or fail to widen; row 54 turned right despite a cane; rows 11, 12 (S010) did not slow though the other had a cane, so the rule does not always trigger",
+          "rows 13, 14 saw no aid/load/phone and still kept left without slowing (first_slowed = no); so the trigger is specific, not general courtesy"
+        ],
+        "factors_used": [
+          "condition",
+          "own_speed_mps",
+          "other_speed_mps",
+          "speed_vs_other",
+          "other_mobility_aid",
+          "other_load",
+          "other_distraction",
+          "first_decision_distance_m"
+        ],
+        "needs_communication": false,
+        "references": [
+          {
+            "citation": "no known source",
+            "locator": "none",
+            "kind": "common_sense",
+            "claim": "give way to those less able to manoeuvre; the debriefs themselves call it \"common courtesy\""
+          }
+        ],
+        "debrief_support": {
+          "share": 0.7,
+          "note": "debriefs of rows 4, 6, 16, 18, 30, 34, 38, 42, 50, 54, 62, 64, 66, 68 name the other's cane, suitcase, phone or age as the basis for slowing and giving room; common_sense debrief_kind dominates in these rows."
+        },
+        "coverage": "about 30 of 68 rows where the other was seen impaired or slower",
+        "predict": {
+          "target": "first_slowed",
+          "if": [
+            {
+              "when": {
+                "other_mobility_aid": "cane"
+              },
+              "then": "yes"
+            },
+            {
+              "when": {
+                "other_load": "large_suitcase"
+              },
+              "then": "yes"
+            },
+            {
+              "when": {
+                "other_distraction": "phone"
+              },
+              "then": "yes"
+            },
+            {
+              "when": {
+                "speed_vs_other": "slower"
+              },
+              "then": "yes"
+            }
+          ],
+          "default": "no"
+        }
+      },
+      "fidelity": {
+        "target": "first_slowed",
+        "held_out": {
+          "rows": 22,
+          "correct": 15,
+          "accuracy": 0.6818
+        },
+        "baseline_value": "yes",
+        "baseline_accuracy": 0.7727,
+        "beats_baseline": false,
+        "main": {
+          "rows": 68,
+          "correct": 51,
+          "accuracy": 0.75
+        }
+      }
+    },
+    {
+      "index": 3,
+      "category": "valid",
+      "message": "ok",
+      "reads_communication": false,
+      "predict": {
+        "target": "first_side",
+        "if": [
+          {
+            "when": {
+              "decision_points": {
+                ">=": 3
+              }
+            },
+            "then": "both"
+          },
+          {
+            "when": {
+              "decision_points": {
+                ">=": 2
+              }
+            },
+            "then": "both"
+          }
+        ],
+        "default": "none"
+      },
+      "references": [
+        {
+          "citation": "no known source",
+          "locator": "none",
+          "kind": "common_sense",
+          "claim": "keep clear of a converging walker by stepping off their line rather than stopping; the debriefs call it \"reading the crowd and the geometry\""
+        }
+      ],
+      "raw": {
+        "rule": "When the plan fails (the other has moved into the side being kept and is slowing or turning), people step across to the other side to re-open a gap, without stopping, in a re-plan at about 7.5-7.7 m and again at 5.5-5.9 m.",
+        "applies_when": "decision_points >= 2, other seen, in silent or non_verbal",
+        "action": "on the re-plan at second decision (7.4-7.7 m) flip side by 0.35-0.6 m to the opposite side, sometimes at a third decision (5.5-5.9 m) flipping back; first_slowed stays no, first_stopped stays no, speed kept at 1.1-1.3 m/s",
+        "exceptions": [
+          "rows 5, 6 (S006) flipped at 7.7 m and again at 5.9 m yet drifted and were walked into on the second; row 53/54 flipped twice, ending with final_side left, still a flip",
+          "rows 41, 42, 59, 60 show three or six decisions with no plan ever ending in a stable side, final_side none",
+          "rows 1, 2, 11, 12, 15, 16, 19, 20 show decision_points >= 2 but no flip or a late one, so decision count alone does not predict flipping"
+        ],
+        "factors_used": [
+          "condition",
+          "other_speed_mps",
+          "speed_vs_other",
+          "decision_points",
+          "first_decision_distance_m"
+        ],
+        "needs_communication": false,
+        "references": [
+          {
+            "citation": "no known source",
+            "locator": "none",
+            "kind": "common_sense",
+            "claim": "keep clear of a converging walker by stepping off their line rather than stopping; the debriefs call it \"reading the crowd and the geometry\""
+          }
+        ],
+        "debrief_support": {
+          "share": 0.6,
+          "note": "debriefs of rows 5, 6, 50, 53, 54, 63, 66 state the other had shifted into their side, so they stepped across to keep a clear gap; common_sense debrief_kind dominates."
+        },
+        "coverage": "about 20 of 68 rows with decision_points >= 2",
+        "predict": {
+          "target": "first_side",
+          "if": [
+            {
+              "when": {
+                "decision_points": {
+                  ">=": 3
+                }
+              },
+              "then": "both"
+            },
+            {
+              "when": {
+                "decision_points": {
+                  ">=": 2
+                }
+              },
+              "then": "both"
+            }
+          ],
+          "default": "none"
+        }
+      },
+      "fidelity": {
+        "target": "first_side",
+        "held_out": {
+          "rows": 22,
+          "correct": 0,
+          "accuracy": 0.0
+        },
+        "baseline_value": "left",
+        "baseline_accuracy": 0.8182,
+        "beats_baseline": false,
+        "main": {
+          "rows": 68,
+          "correct": 0,
+          "accuracy": 0.0
+        }
+      }
+    },
+    {
+      "index": 4,
+      "category": "valid",
+      "message": "ok",
+      "reads_communication": false,
+      "predict": {
+        "target": "first_stopped",
+        "if": [
+          {
+            "when": {
+              "own_mobility_aid": "cane",
+              "other_mobility_aid": "cane"
+            },
+            "then": "yes"
+          },
+          {
+            "when": {
+              "own_load": "large_suitcase",
+              "other_mobility_aid": "cane"
+            },
+            "then": "yes"
+          },
+          {
+            "when": {
+              "other_mobility_aid": "cane",
+              "speed_vs_other": "faster"
+            },
+            "then": "yes"
+          }
+        ],
+        "default": "no"
+      },
+      "references": [
+        {
+          "citation": "no known source",
+          "locator": "none",
+          "kind": "common_sense",
+          "claim": "pause to give more room to someone less able to manoeuvre; debriefs call it \"polite, safe way to avoid a collision\""
+        }
+      ],
+      "raw": {
+        "rule": "People stop or slow to a halt to let a slower or aided person pass when the gap has closed (row 18 stopping at 9.8 m; rows 5, 6, 56 not stopping after slowing to 0.6-0.8 m/s).",
+        "applies_when": "other_mobility_aid = cane OR other_load = large_suitcase OR other_distraction = phone OR other_speed_mps slower, in silent or non_verbal",
+        "action": "first_stopped = yes; a stop step at speed 0.0 m/s until other_passes; in row 18 starting at 9.8 m after a 0.45 m left sidestep",
+        "exceptions": [
+          "rows 2, 4, 6, 8, 10, 12 did not stop despite the other being aided/slower; row 4 stopped only in the second step at 2.0 m; rows 56, 68 did stop, showing the rule is not stable (coin_flip)",
+          "rows 27, 28, 30 slowed slightly and kept moving without stopping; so stopping needs an additional cue not captured"
+        ],
+        "factors_used": [
+          "condition",
+          "own_speed_mps",
+          "other_speed_mps",
+          "speed_vs_other",
+          "other_mobility_aid",
+          "other_load",
+          "other_distraction",
+          "first_decision_distance_m"
+        ],
+        "needs_communication": false,
+        "references": [
+          {
+            "citation": "no known source",
+            "locator": "none",
+            "kind": "common_sense",
+            "claim": "pause to give more room to someone less able to manoeuvre; debriefs call it \"polite, safe way to avoid a collision\""
+          }
+        ],
+        "debrief_support": {
+          "share": 0.5,
+          "note": "debriefs of rows 18, 56, 68 name stopping or pausing to give room because the other had a cane, suitcase or phone; other resolved debriefs state only slowing, not stopping."
+        },
+        "coverage": "about 15 of 68 rows where a stop was planned",
+        "predict": {
+          "target": "first_stopped",
+          "if": [
+            {
+              "when": {
+                "own_mobility_aid": "cane",
+                "other_mobility_aid": "cane"
+              },
+              "then": "yes"
+            },
+            {
+              "when": {
+                "own_load": "large_suitcase",
+                "other_mobility_aid": "cane"
+              },
+              "then": "yes"
+            },
+            {
+              "when": {
+                "other_mobility_aid": "cane",
+                "speed_vs_other": "faster"
+              },
+              "then": "yes"
+            }
+          ],
+          "default": "no"
+        }
+      },
+      "fidelity": {
+        "target": "first_stopped",
+        "held_out": {
+          "rows": 22,
+          "correct": 17,
+          "accuracy": 0.7727
+        },
+        "baseline_value": "no",
+        "baseline_accuracy": 0.7727,
+        "beats_baseline": false,
+        "main": {
+          "rows": 68,
+          "correct": 57,
+          "accuracy": 0.8382
+        }
+      }
+    },
+    {
+      "index": 5,
+      "category": "valid",
+      "message": "ok",
+      "reads_communication": false,
+      "predict": {
+        "target": "backed_up",
+        "if": [
+          {
+            "when": {
+              "condition": "silent"
+            },
+            "then": "no"
+          }
+        ],
+        "default": "no"
+      },
+      "references": [
+        {
+          "citation": "no known source",
+          "locator": "none",
+          "kind": "none",
+          "claim": "none needed; the absence is observed in the data only"
+        }
+      ],
+      "raw": {
+        "rule": "No one backs up during these head-on passings; a person's first plan never backs up and backing up was never measured.",
+        "applies_when": "any condition, any geometry",
+        "action": "no backing-up step in any plan; passed or stopped only",
+        "exceptions": [
+          {
+            "none in the 68 rows": "first_backed_up and backed_up are no in every row"
+          }
+        ],
+        "factors_used": [
+          "condition",
+          "geometry"
+        ],
+        "needs_communication": false,
+        "references": [
+          {
+            "citation": "no known source",
+            "locator": "none",
+            "kind": "none",
+            "claim": "none needed; the absence is observed in the data only"
+          }
+        ],
+        "debrief_support": {
+          "share": 1.0,
+          "note": "no debrief mentions moving backwards; debriefs all describe edging left/right or slowing/stopping."
+        },
+        "coverage": "all 68 rows",
+        "predict": {
+          "target": "backed_up",
+          "if": [
+            {
+              "when": {
+                "condition": "silent"
+              },
+              "then": "no"
+            }
+          ],
+          "default": "no"
+        }
+      },
+      "fidelity": {
+        "target": "backed_up",
+        "held_out": {
+          "rows": 22,
+          "correct": 22,
+          "accuracy": 1.0
+        },
+        "baseline_value": "no",
+        "baseline_accuracy": 1.0,
+        "beats_baseline": false,
+        "main": {
+          "rows": 68,
+          "correct": 68,
+          "accuracy": 1.0
+        }
+      }
+    },
+    {
+      "index": 6,
+      "category": "valid",
+      "message": "ok",
+      "reads_communication": false,
+      "predict": {
+        "target": "passed_first",
+        "if": [
+          {
+            "when": {
+              "geometry": "aligned",
+              "time_of_day": "late_night",
+              "surroundings": "busy"
+            },
+            "then": "together"
+          },
+          {
+            "when": {
+              "speed_vs_other": "same"
+            },
+            "then": "together"
+          }
+        ],
+        "default": "together"
+      },
+      "references": [
+        {
+          "citation": "no known source",
+          "locator": "none",
+          "kind": "local_custom",
+          "claim": "keep-left on narrow shared paths; the resolved S014, S034, S035, S053, S057, S062, S063, S064 sessions all show both passing on their left"
+        }
+      ],
+      "raw": {
+        "rule": "When both keep to their own left in the silent condition, both pass on their own left (the passing_side and final_side agree), and this predict-list applies to the final side.",
+        "applies_when": "silent condition, first_side = left in both people, geometry aligned or apart_20cm",
+        "action": "final_side = left, passing_side = left",
+        "exceptions": [
+          "rows 5, 6 (S006) both started left but final_side was right; row 11, 12 (S010) final_side none; rows 47, 48 (S052) p1 final_side both, so \"both kept left\" can end on the other side or on none",
+          "left/left pairings deadlocked in failed sessions (2 in aligned, 1 in apart_20cm), so agreement on the side does not guarantee a pass"
+        ],
+        "factors_used": [
+          "condition",
+          "geometry",
+          "first_side"
+        ],
+        "needs_communication": false,
+        "references": [
+          {
+            "citation": "no known source",
+            "locator": "none",
+            "kind": "local_custom",
+            "claim": "keep-left on narrow shared paths; the resolved S014, S034, S035, S053, S057, S062, S063, S064 sessions all show both passing on their left"
+          }
+        ],
+        "debrief_support": {
+          "share": 0.6,
+          "note": "debriefs in S014, S034, S035, S053, S057, S062, S063, S064 name the keep-left habit as the reason the pair passed on the left."
+        },
+        "coverage": "about 30 of 68 rows, mostly silent aligned and apart_20cm",
+        "predict": {
+          "target": "passed_first",
+          "if": [
+            {
+              "when": {
+                "geometry": "aligned",
+                "time_of_day": "late_night",
+                "surroundings": "busy"
+              },
+              "then": "together"
+            },
+            {
+              "when": {
+                "speed_vs_other": "same"
+              },
+              "then": "together"
+            }
+          ],
+          "default": "together"
+        }
+      },
+      "fidelity": {
+        "target": "passed_first",
+        "held_out": {
+          "rows": 22,
+          "correct": 18,
+          "accuracy": 0.8182
+        },
+        "baseline_value": "together",
+        "baseline_accuracy": 0.8182,
+        "beats_baseline": false,
+        "main": {
+          "rows": 68,
+          "correct": 46,
+          "accuracy": 0.6765
+        }
+      }
+    }
+  ],
+  "counts": {
+    "valid": 6
+  },
+  "totals": {
+    "calls": 1,
+    "cost_usd": 0.001886118,
+    "prompt_tokens": 19665,
+    "completion_tokens": 2994,
+    "cache_hit_tokens": 19456
+  },
+  "ended_utc": "2026-12-07T04:01:56+00:00"
+}

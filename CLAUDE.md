@@ -170,6 +170,9 @@ Budget:
   checked 2026-12-05 (4.24 just before it).
   After issue #171's run with its pilot (USD 3.0514 in the ledger, cap 3.50): **USD 1.00**,
   checked 2026-12-06 (3.92 just before it; the drop, 2.92, is below the ledger's estimate).
+  After issue #174's extraction with its pilot (USD 0.0121 in the ledger, cap 0.10, including a second
+  call of run 3 made by another session at the same time): **USD 1.00**, checked 2026-12-07 (the
+  endpoint shows two decimals; 1.00 just before it).
 
 ### Phase 1 (on hold): the behaviour dataset
 The task from the first supervisor meeting, on hold since the second meeting.
