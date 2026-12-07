@@ -166,6 +166,21 @@ pause an agent speaks when it decides, often 9 to 10 m from the other; with D2's
 113 messages in RF-40's first mock rehearsal were heard by nobody. Within the encounter the range
 no longer limits who hears, so a report must say so.
 
+**Re-asks one at a time (issue #178, RF-65, `protocol.reask_one_at_a_time`, the user's design of
+2026-12-07; off by default).** In RF-62 (thinking on) both people, due to be asked again at the same
+step, were asked in the same pause on the same state, so in silent neither saw the other's new move,
+and the other mirrored a change of side 0.68 of the time (RF-63's dance check). With the option, when
+two or more members are due to be asked again at one step, one is asked now and the others are put off
+by `protocol.reask_delay_s` (1.0 s, D5's least gap: the user's choice). The one asked now is one put off
+earlier, if any (the longest waiting), else the session's `reask_first` (drawn per session from its id
+with SHA-256: the user's choice of "random per session"; independent of `first_asked`), else the
+encounter's order. One put off is asked when its time comes, with the reasons it was due for and any
+new ones, if the conflict still matters for it (as D5's first condition) and it has decision points
+left; otherwise it is dropped. First decision points are never put off (the user's choice: re-asks
+only). Its decision point records `deferred_s`, how long it waited, and the encounter its
+`reask_first`; neither is in a record without the option. *Assumption (mine):* a member put off does
+not lose its turn to someone due later.
+
 ## 5. The end, the hand-over to ORCA, and the debrief (D6, D8)
 
 The encounter ends, checked at the start of every step, on the first of:
@@ -289,7 +304,7 @@ python run_experiment.py configs/resolution/<config>.yaml --client deepseek --co
 | `scenarios` | optional: case id → plug-in; otherwise the plug-in whose `CASE_TYPES` holds the case's type |
 | `conditions` | any of `independent`, `non_verbal`, `talk` |
 | `design` | `seed`, `factors` (`age_pair`, `gender_pair`, `task`, `demographics_visible`, `mapping`), `repeats`, `base_age`, `age_difference`, `tasks`; issue #62: `kind` (`full`, `fractional`, `sample`), `cells`, `geometries`, `exact_repeats` (`cells`, `times`), `counterfactual_pairs` (`screening-designs.md`); issue #92: `ethnicity_shares` (default `configs/resolution/ethnicity_sg_2026.yaml`) and `ethnicity_draw` (`real`, the default, or `balanced`), for a design that varies `ethnicity_pair` (`ethnicity.md`) |
-| `protocol` | `max_decision_points` (3), `min_gap_s` (1), `no_conflict_end_s` (1), `max_prompted` (none), `speech_words_per_second` (2.5), `execution` (`rf4`, or `as_prompted`: issue #64, `keep_line`: issue #101, `keep_line_replan`: issue #127; `execute.py`), `no_conflict_waits_for_plans` (false; issue #65), `orca_within_groups` (false; issue #110), `distance_to_partner` (false; issue #115), `exchange` (`real_time`, or `turn_taking`: issue #129), `always_heard` (false; only with `turn_taking`, issue #129) |
+| `protocol` | `max_decision_points` (3), `min_gap_s` (1), `no_conflict_end_s` (1), `max_prompted` (none), `speech_words_per_second` (2.5), `execution` (`rf4`, or `as_prompted`: issue #64, `keep_line`: issue #101, `keep_line_replan`: issue #127; `execute.py`), `no_conflict_waits_for_plans` (false; issue #65), `orca_within_groups` (false; issue #110), `distance_to_partner` (false; issue #115), `exchange` (`real_time`, or `turn_taking`: issue #129), `always_heard` (false; only with `turn_taking`, issue #129), `reask_one_at_a_time` (false; issue #178), `reask_delay_s` (1.0; issue #178) |
 | `templates` | `core` (`resolve_v2`; `resolve_v3` for a design that varies an RF-5 or RF-6 factor, issue #61; `resolve_v4`, named, also gives the other's age and gender from 10 m, issue #64; `resolve_v5`, named, also lets any step have a `start`, issue #64; `resolve_v6`, named, also reads an `until` at a distance or written as an object, and calls a walker up to 45° off the opposite or the same direction drifting rather than walking across, issue #65), `debrief` (`resolve_debrief_v1`); with factors also `factors` (`resolve_factors_v1`; `resolve_factors_v2` for a design that varies real ethnicity, issue #92) and `pairwise` (`resolve_pairwise_v1`) |
 | `llm_view` | the perception config (`configs/resolution/llm_view_v1.yaml`) |
 | `llm` | `client`, `mock_policy` (`resolution_rehearsal_v1`), `model`, `temperature`, `max_tokens` (400), `thinking` (disabled), `transport_retries` |

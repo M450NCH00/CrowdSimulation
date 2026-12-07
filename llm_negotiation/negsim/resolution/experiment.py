@@ -58,6 +58,7 @@ from __future__ import annotations
 import argparse
 import csv
 import functools
+import hashlib
 import io
 import json
 import math
@@ -647,6 +648,7 @@ def run_session(
         show_age=session.visibility.get("age", True), show_gender=session.visibility.get("gender", True), labels=labels,
         factors=factors, pairwise=pairwise,
         **({"first_asked": first_asked(session)} if config.protocol.turn_taking else {}),
+        **({"reask_first": reask_first(session)} if config.protocol.reask_one_at_a_time else {}),
     )
     started = _utc_now()
     try:
@@ -690,6 +692,14 @@ def first_asked(session: Session) -> int:
     one = session.agents[0] if session.cell["mapping"] == "p1_lower" else session.agents[1]
     two = session.agents[1] if one == session.agents[0] else session.agents[0]
     return one if session.repeat % 2 == 1 else two
+
+
+def reask_first(session: Session) -> int:
+    """Issue #178 (the user's choice of 2026-12-07, "random per session"): who is asked first when both
+    are due to be asked again at the same step (protocol point 5b). Drawn from the session's id with
+    SHA-256, so it is reproducible and recorded, and independent of ``first_asked``."""
+    digest = hashlib.sha256(f"{session.session_id}:reask_first".encode("utf-8")).digest()
+    return session.agents[digest[0] % 2]
 
 
 def session_factors(config: ResolutionConfig, session: Session) -> SessionFactors:
