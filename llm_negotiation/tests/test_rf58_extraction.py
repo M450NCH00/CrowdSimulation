@@ -213,6 +213,6 @@ def test_the_cap_is_the_one_claude_md_records_for_issue_164():
 
 def test_no_earlier_extraction_config_uses_extract_v2():
     for path in (PACKAGE_ROOT / "configs" / "extraction").glob("*.yaml"):
-        if path.name == "rf58_round1_head_on.yaml":
+        if path.name in ("rf58_round1_head_on.yaml", "rf63_round1_head_on_thinking.yaml"):  # #174: RF-58's method on RF-62
             continue
         assert yaml.safe_load(path.read_text(encoding="utf-8")).get("template", "extract_v1") == "extract_v1", path.name
