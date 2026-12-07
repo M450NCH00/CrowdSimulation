@@ -55,6 +55,54 @@ nothing was committed there)
   known failure in DeepSeek's peak hours (`cost.json` against the mock ledger, WORK_LOG-66 and WORK_LOG-168); it
   ran about 06:00 UTC, in peak. To be rerun off-peak.
 
+### 2026-12-07 06:34 UTC — the analysis module, and a handoff to the next session
+- `negsim/human_targets/stagger.py`: `thinking.py`'s analysis on RF-62 (before) and RF-65 (after); a test that it
+  names the two runs and leaves RF-62's analysis alone (`tests/test_rf65_stagger.py`: 10 passed). Tried end to end
+  on RF-62 and the mock rehearsal through a scratch folder of junctions: it writes its report (the mock's numbers
+  mean nothing: the mock does not reason).
+- The user is topping up USD 5 and asked that the next step can be done in another Claude session. The handoff
+  is the section below.
+
+## Handoff: what the next session does (written 2026-12-07 06:34 UTC)
+
+**State.** Everything is committed and pushed. Stacked PRs, to be merged bottom-up and only when the user asks:
+#175 (RF-63, `feat/174-rf63-keep-left` -> `main`), #177 (RF-64, `feat/176-...` -> `feat/174-...`), #179 (RF-65,
+draft, `feat/178-rf65-reask-one-at-a-time` -> `feat/176-...`). Work on `feat/178-rf65-reask-one-at-a-time`.
+Balance before the top-up: USD 0.99 (2026-12-07). No paid call has been made for #178.
+
+1. **Before anything paid:** `ListAgents`. If another Claude session is open in this repo, ask the user which one
+   runs RF-65 (on 2026-12-07 two sessions ran RF-63's paid extraction at once; the runner has no lock).
+2. **Check the balance** (`GET https://api.deepseek.com/user/balance` with the key from `.env`, never printed). The
+   user said they would top up USD 5, so expect about USD 5.99.
+3. **The approval.** On 2026-12-07 the user chose "All 272, top up first (Recommended)", whose option named a cap
+   of USD 3.50. Confirm it with the user (AskUserQuestion: "Approve, cap USD 3.50 (Recommended)") and record it in
+   `CLAUDE.md`: add `#178` to the pending-sign-offs list (item 1: "... #174, #176 and #178 only") and an
+   "**Approved for issue #178 only, <date>:**" entry after #176's, written as #171's is (sessions, cap,
+   `experiment_name: rf65_round1_head_on_stagger`, the config, the estimate, off-peak, a pilot first, the
+   balance). Then set `budget.cap_usd: 3.50` in `configs/resolution/rf65_round1_head_on_stagger.yaml` and its
+   header's "PAID RUN" lines. `tests/test_rf65_stagger.py::test_the_cap_matches_claude_md` checks the two agree.
+4. **Rerun off-peak** `tests/test_encounter_protocol.py::test_stop_at_cap_runs_until_the_guard_stops_it_and_the_spend_stays_under_the_cap`
+   (it failed at about 06:00 UTC, in peak; a known peak-hours failure). Expect it to pass.
+5. **Off-peak only** (weekdays: 04:00 to 06:00 and 10:00 to 01:00 UTC; weekends all day; the runner has no
+   peak-hours guard). From `llm_negotiation/`:
+   - pilot: `python run_experiment.py configs/resolution/rf65_round1_head_on_stagger.yaml --client deepseek --confirm --limit 20`
+     (about USD 0.2 and 25 minutes). Read some pilot sessions: re-asks put off should carry `deferred_s` 1.0, no
+     step should have two re-asks, `finish_reason: stop`, no API error, fingerprint `bc19ba97...` (RF-62's).
+   - the rest: the same command without `--limit` (it resumes). RF-62 took about 7 h 45 min with its pilot, so
+     start by about 16:00 UTC on a weekday to end before 01:00 UTC. If it must stop, rerun the same command: it
+     resumes.
+6. **After the run:** the balance again (record it in `CLAUDE.md`'s Budget, as #171's line); then
+   - `python -m negsim.human_targets.stagger` (writes `runs/rf65_round1_head_on_stagger/analysis/`);
+   - `python -m analysis.start_walls llm_negotiation/runs/rf62_round1_head_on_thinking llm_negotiation/runs/rf65_round1_head_on_stagger`
+     (from the repo root);
+   - RF-63's dance check (`runs/rf62_round1_head_on_thinking/analysis/rf63_dance_check.py`, on PR #175's branch,
+     already in this one): set its `RUNS` to RF-62 and RF-65 in a copy for RF-65;
+   - the questions: does the mirror rate (RF-62: 0.68) and the dance (58 of 68 failures) fall; do resolved
+     sessions rise from RF-62's 188/256 (RF-61, thinking off: 232); do same-wall starts recover more (RF-62:
+     0.24); is keep left kept (RF-62: both on their own left in 149 of 188).
+   - a `comparison_report.md` in the run folder (as RF-62's), the README row, `.gitignore` if the replay logs are
+     large (check `du -sh`), the PR out of draft, and a comment on #55.
+
 ## Open questions / risks
 - The top-up: no paid call until the user tops up and the balance is checked.
 - The runner has no peak-hours guard; RF-62 took about 7 h 45 min. Off-peak windows on weekdays: 04:00 to

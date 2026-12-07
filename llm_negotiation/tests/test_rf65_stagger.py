@@ -157,3 +157,16 @@ def test_the_cap_matches_claude_md():
     else:
         assert f"**USD {cap:.2f}** on that experiment's own calls" in recorded
         assert "`experiment_name: rf65_round1_head_on_stagger`" in recorded
+
+
+# --- the analysis (negsim.human_targets.stagger) -------------------------------------------------------
+
+
+def test_the_analysis_compares_rf62_with_rf65_and_leaves_rf62s_unchanged():
+    from negsim.human_targets import stagger as G
+    from negsim.human_targets import thinking as T
+
+    rf62, rf65 = E.ResolutionConfig.load(RF62), E.ResolutionConfig.load(RF65)
+    assert (G.BEFORE[1], G.AFTER[1]) == (rf62.experiment_name, rf65.experiment_name)
+    assert G.BEFORE[1] == T.AFTER[1]  # RF-65's "before" is RF-62's "after"
+    assert T.TITLE == "# Thinking mode on: RF-61 against RF-62 (issue #171)"  # RF-62's own analysis unchanged
