@@ -168,6 +168,8 @@ Budget:
   checked 2026-11-29.
   After issue #169's run with its pilot (USD 0.3219 in the ledger, cap 0.60): **USD 3.92**,
   checked 2026-12-05 (4.24 just before it).
+  After issue #171's run with its pilot (USD 3.0514 in the ledger, cap 3.50): **USD 1.00**,
+  checked 2026-12-06 (3.92 just before it; the drop, 2.92, is below the ledger's estimate).
 
 ### Phase 1 (on hold): the behaviour dataset
 The task from the first supervisor meeting, on hold since the second meeting.
@@ -279,7 +281,7 @@ on". Numbered SV15 (architecture section 8.8; recorded 2026-11-28, issue #144) a
     RF-43), the grid's cells and clash rule, when RF-41 runs, and the order of work.
 
 ## Pending sign-offs
-Items 1 and 5 are still pending (item 1 was approved for issues #64, #65, #98, #100, #101, #104, #66, #67, #108, #110, #115, #117, #119, #127, #129, #141, #138, #144 (stage 1 and the stage 2 pilot), #155, #157, #161 (runs 1 and 2), #164, #166 and #169 only).
+Items 1 and 5 are still pending (item 1 was approved for issues #64, #65, #98, #100, #101, #104, #66, #67, #108, #110, #115, #117, #119, #127, #129, #141, #138, #144 (stage 1 and the stage 2 pilot), #155, #157, #161 (runs 1 and 2), #164, #166, #169 and #171 only).
 **Do not treat any of them as approved** until the user records the
 supervisor's answer in this file, with a date. Items 2 and 3, the ethics
 sign-offs for perceived attractiveness and real ethnicity, were recorded by the
@@ -478,6 +480,13 @@ used in this track). Numbers in brackets are the decisions of track issue #55.
      measured cost and the mock's call count, `WORK_LOG-169.md`), run off-peak, a pilot first. The balance was
      USD 4.24. It is the first of the two steps the user chose that day; **thinking mode on (RF-53's full stage 2)
      is not approved.**
+   - **Approved for issue #171 only, 2026-12-06:** the user approved paid runs for RF-62's run of RF-61's 272 silent
+     head-on sessions (`llm_view_v2`) with DeepSeek's thinking mode on (#171), the second of the two steps chosen on
+     2026-12-05 and RF-53's full stage 2 in the silent condition only, and only for it, choosing "Approve, cap USD 3.50
+     (Recommended)" and "llm_view_v2, vs RF-61 (Recommended)": a cap of **USD 3.50** on that experiment's own calls
+     (`experiment_name: rf62_round1_head_on_thinking`; thinking on, `max_tokens` 16000, `timeout_s` 240, everything
+     else RF-61's, `configs/resolution/rf62_round1_head_on_thinking.yaml`; about USD 2.3 to 3.0 off-peak and about
+     7 hours from RF-53's stage 2 pilot, `WORK_LOG-171.md`), run off-peak, a pilot first. The balance was USD 3.92.
 2. **Approved by the supervisor, 2026-10-24** — Ethics sign-off for perceived
    attractiveness as a factor (#55, 3). *The user decided on 2026-10-24* that
    attractiveness (both directions) is **in** RF-10's design, because bias can
