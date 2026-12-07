@@ -74,6 +74,47 @@ nothing was committed there)
 - `tests/test_rf65_stagger.py` and `tests/test_repo_hygiene.py`: 17 passed (the cap agrees with `CLAUDE.md`).
 - It is Monday 08:04 UTC, peak hours; the off-peak test rerun and the pilot wait for 10:00 UTC.
 
+### 2026-12-07 10:34 UTC — the off-peak test, the pilot (handoff steps 4 and 5)
+- `ListAgents` again at 10:00 UTC: the same two peers, idle; no `runs/rf65*` folder and no `rf65` ledger line.
+- `test_stop_at_cap_runs_until_the_guard_stops_it_and_the_spend_stays_under_the_cap`, off-peak (10:00 to 10:01 UTC):
+  **1 passed**, as expected (the 06:00 UTC failure was the known peak-hours one).
+- Pilot, `--limit 20` (10:00 to 10:33 UTC): 20 sessions, 142 calls, **USD 0.1719**, all `off_peak`; 18 passed, 2
+  collisions. Checks (a scratch script over `sessions/*.json`): 100 decision points, **12 put off, each
+  `deferred_s` 1.0**; **no step with two re-asks**; every reply and debrief `finish_reason: stop`; all 142 calls on
+  fingerprint `bc19ba97cbe016479903222bb1578db6` (RF-62's); no API or session error; `reask_first` 11 to 9.
+- Read: in `S_head_on_02dfbadb_5767d932_r1` (a collision) both were due at 3.4 s; person 0 (`reask_first`) was asked,
+  person 1 put off to 4.4 s, whose triggers include `other_moved_left:0`, the first one's new move. After that the two
+  are asked in turn, about 1 s apart, as designed.
+- Projection: USD 0.1719 / 20 x 272 = **about USD 2.34** (cap 3.50); at 33 min per 20 sessions, about 7.5 h. The rest
+  started 10:34 UTC (Monday, off-peak until 01:00 UTC).
+
+### 2026-12-07 15:42 UTC — paused at the user's request, 265 of 272 done
+- The user asked to pause and finish in another session the next day. The run's process was stopped (`taskkill`)
+  at 15:42:08 UTC, 1 s after a session's record was written (the runner's stdout to a file is buffered, so the
+  `sessions/` count, not the log, shows where it is). The session in flight, if any, wrote no record and runs again
+  on resume; its calls (at most a few, the last ledger line is 15:42:02 UTC) stay in the ledger.
+- State: **265 of 272 sessions** have records, all readable, none `.aborted`; **1,602 calls, USD 1.9632**, all
+  `off_peak`, no error, all on fingerprint `bc19ba97...`; 1,054 decision points, 113 put off (each 1.0 s), never two
+  re-asks at one step. About 7 sessions (about USD 0.06, 10 min) are left. Nothing is committed from the run folder
+  yet (it is on disk only; check `du -sh` and `.gitignore` before `git add`).
+
+## Handoff to resume (written 2026-12-07 15:45 UTC; supersedes steps 1 to 5 below)
+
+The approval (cap USD 3.50) is recorded in `CLAUDE.md` and covers the rest; the cap counts everything spent so far.
+The user chose (2026-12-07) that only one session runs RF-65's paid calls.
+1. On `feat/178-rf65-reask-one-at-a-time` (`git pull` first). `ListAgents`: if a peer session is open in this repo,
+   ask the user which one resumes RF-65 (the runner has no lock).
+2. Check it is **off-peak** with `date -u` (weekdays 04:00 to 06:00 and 10:00 to 01:00 UTC; Singapore time 12:00 to
+   14:00 and 18:00 to 09:00; weekends all day). The runner has no peak-hours guard.
+3. Check the balance (expected about USD 9.0; USD 10.99 before the run less about USD 1.96).
+4. From `llm_negotiation/`: `python run_experiment.py configs/resolution/rf65_round1_head_on_stagger.yaml --client
+   deepseek --confirm` (the same command; it resumes: the 265 recorded sessions are read back, not paid again). It
+   ends with `completed: N session(s) run, 265 already done; actual cost USD ...`. If it prints `partial` or stops,
+   rerun it.
+5. Then the old handoff's step 6 (below): the balance into `CLAUDE.md`'s Budget, `python -m
+   negsim.human_targets.stagger`, `analysis.start_walls`, RF-63's dance check, `comparison_report.md`, README row,
+   `.gitignore`, the PR out of draft (not merged), a comment on #55.
+
 ## Handoff: what the next session does (written 2026-12-07 06:34 UTC)
 
 **State.** Everything is committed and pushed. Stacked PRs, to be merged bottom-up and only when the user asks:
