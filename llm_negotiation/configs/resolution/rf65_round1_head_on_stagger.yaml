@@ -5,16 +5,15 @@
 #   python run_experiment.py configs/resolution/rf65_round1_head_on_stagger.yaml --plan
 #   python run_experiment.py configs/resolution/rf65_round1_head_on_stagger.yaml --out runs_mock/rf65   # mock rehearsal
 #
-# PAID RUN: not approved yet (CLAUDE.md, pending item 1). The user chose all 272 sessions after a top-up
-# (2026-12-07); the balance is USD 0.99. No paid call until the top-up is made and the approval and cap are
-# recorded.
+# PAID RUN: approved for issue #178 only, 2026-12-07 (CLAUDE.md, pending sign-offs, item 1): all 272
+# sessions, cap USD 3.50 on this experiment's own calls, off-peak, a pilot (--limit 20) first.
 #
 # RF-62's config (configs/resolution/rf62_round1_head_on_thinking.yaml) with only these changes (the user's
 # choices of 2026-12-07):
 # - the experiment name and the description;
 # - protocol.reask_one_at_a_time: true, protocol.reask_delay_s: 1.0 (D5's least gap); re-asks only, so the
 #   first decision point is RF-62's; who goes first is drawn per session (experiment.reask_first);
-# - budget.cap_usd: 0 until the approval.
+# - budget.cap_usd: the user's approved cap for #178, USD 3.50.
 # Everything else is RF-62's: the 272 sessions, thinking on (max_tokens 16000, timeout_s 240), llm_view_v2,
 # resolve_v12, resolve_factors_v3, resolve_debrief_v2, the turn-taking exchange, keep_line_replan, 6 decision
 # points, deepseek-flash. Every session pairs with RF-62's silent session of the same id.
@@ -143,6 +142,6 @@ llm:
   timeout_s: 240          # issues #144 and #171: thinking replies are long (the client's default: 60)
 
 budget:
-  cap_usd: 0.0            # no paid call until the user's approval and cap for #178 are recorded in CLAUDE.md
+  cap_usd: 3.50           # the user's approval of 2026-12-07 for #178 only (CLAUDE.md, pending item 1)
   ledger: spend_ledger.jsonl
   over_cap: stop_at_cap

@@ -64,6 +64,16 @@ nothing was committed there)
   is the section below.
 - `tests/test_repo_hygiene.py` on this branch, with `stagger.py`: 7 passed (06:35 to 07:08 UTC). No need to rerun it.
 
+### 2026-12-07 08:04 UTC — the top-up, the approval (handoff steps 1 to 3)
+- `ListAgents` (06:37 UTC): two peer sessions open in this repo (`crowdsimulation-e3`, `crowdsimulation-85`), both
+  idle. The user chose "This session runs it (Recommended)": RF-65's paid calls are made only here.
+- Balance (DeepSeek's endpoint, 06:4x UTC): **USD 10.99** (10.99 topped up, 0.00 granted): the user topped up USD 10,
+  not the USD 5 the handoff expected.
+- The user approved "Approve, cap USD 3.50 (Recommended)". Recorded in `CLAUDE.md` (pending item 1, #178's entry,
+  and the Budget line for the top-up); `budget.cap_usd: 3.50` and the header's "PAID RUN" lines in the config.
+- `tests/test_rf65_stagger.py` and `tests/test_repo_hygiene.py`: 17 passed (the cap agrees with `CLAUDE.md`).
+- It is Monday 08:04 UTC, peak hours; the off-peak test rerun and the pilot wait for 10:00 UTC.
+
 ## Handoff: what the next session does (written 2026-12-07 06:34 UTC)
 
 **State.** Everything is committed and pushed. Stacked PRs, to be merged bottom-up and only when the user asks:
