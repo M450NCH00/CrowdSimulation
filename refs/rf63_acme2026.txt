@@ -1,0 +1,1620 @@
+                                        ACME: A Multi-Cultural,                                               Journal Title
+                                        Multi-Embodiment Social-Navigation                                    XX(X):1­24
+                                        Dataset                                                               ©The Author(s) 2026
+                                                                                                              Reprints and permission:
+                                                                                                              sagepub.co.uk/journalsPermissions.nav
+                                                                                                              DOI: 10.1177/ToBeAssigned
+                                                                                                              www.sagepub.com/
+
+                                                                                                                SAGE
+
+                                        Shashank Rao Marpally 1*, Allan Wang 2*, Atharva Ghotavadekar 1, Renato Alexandre
+                                        Ribeiro 2, Nhat Le 3, Pilar Bachiller-Burgos 4, Pranav Goyal 5, Subham Agrawal 6, Yasuhiro
+                                        Nitta 7, Howard Ziyu Han 8, Daeun Song 3, 10, Masaki Kuribayashi 2, Kohei Uehara 2, Xiyue
+                                        Wang 2, Yangzhe Kong 3, Duc M. Nguyen 3, Amirreza Payandeh 3, Gerardo Pe´ rez-Gonza´ lez 4,
+                                        Alejandro Torrejo´ n-Harto 4, Jeeho Ahn 5, Tisha Jain 5, Andrew Stratton 5, Elvin Yang 5, Jorge
+                                        de Heuvel 6, Nico Ostermann-Myrau 6, Sai Anudeep Sajja 6, Mithilya Raj 8, Daisuke Sato 8,
+                                        Gaston Rouquette 7, Nikolas Martelaro 8, Maki Sugimoto 7, Hironobu Takagi 2, Chieko
+                                        Asakawa 2, Maren Bennewitz 6, Aaron Steinfeld 8, Xuesu Xiao 3, Christoforos Mavrogiannis
+                                        5, Harold Soh 1,9
+
+arXiv:2607.21964v1 [cs.RO] 24 Jul 2026  Abstract
+                                        Understanding how robots and humans move in shared spaces is essential for designing effective social robot
+                                        navigation policies and predicting human behavior. However, existing datasets often lack the diversity needed to
+                                        capture differences in culture, geography, and human-robot interaction-factors that strongly shape appropriate social
+                                        behavior. To address this gap, we introduce ACME: A Cross-cultural, Multi-Embodiment dataset for social navigation.
+                                        A large-scale data collection effort across 8 sites in 5 countries, using 7 robot embodiments, ACME is a large and
+                                        diverse multi-modal dataset aimed at advancing social navigation research, providing 29.35 hours of onboard robot
+                                        data and 43.5 hours of overhead pedestrian tracking data. Unlike prior datasets, it focuses on capturing goal-driven
+                                        social navigation behavior in complex social scenarios with explicit robot-crowd interaction through robot speech. To
+                                        facilitate learning navigation policies and predicting pedestrian trajectories, ACME provides 3D and 2D scene features,
+                                        odometry, interaction information, and human-annotated pedestrian trajectory labels. We make ACME easy to use by
+                                        providing both human-readable data for each sensor modality as well as raw binary data. Our qualitative and quantitative
+                                        analyses show that our dataset captures more challenging scenarios and a broader distribution of pedestrian behavior
+                                        than previous datasets.
+
+                                        Keywords
+                                        Social Navigation, Robot Safety, Human-Robot Interaction, Pedestrian Trajectory Prediction
+
+                                        Preprint notice. This arXiv preprint is an exact copy of the          such scaffolding, and must reason about and comply with informal,
+                                        manuscript currently under review at The International Journal of     context-sensitive, and often implicit guidelines (Mavrogiannis et al.
+                                        Robotics Research (IJRR). This version will not be updated during     2023). These include cultural and societal conventions such as how
+                                        the review process.                                                   close is "too close" when passing someone, which side of a corridor
+                                                                                                              to stay on, or how to yield in tight spaces. These rules often vary
+                                        Introduction                                                          across cultures and scenarios and are rarely explicitly documented.
+
+                                        Social robot navigation addresses the challenge of enabling              Considerable prior work has sought to formalize the norms
+                                        autonomous agents to move efficiently and naturally within            governing various aspects of human social navigation, addressing
+                                        dynamic human environments. Unlike conventional navigation,           proxemics (Kirby 2010), social signals (Takayama and Pantofaru
+                                        which primarily focuses on reaching goals without collisions,         2009; Mead and Mataric 2012), intent communication & legibility
+                                        social navigation emphasizes compliance with cultural and             (Taylor et al. 2022) along with social group dynamics (Wang
+                                        context-dependent norms that humans implicitly follow in shared       et al. 2022a). Alongside modeling efforts, complementary work
+                                        spaces (Singamaneni et al. 2024). This capability is increasingly
+                                        critical as robots transition from controlled industrial settings to  1 School of Computing, National University of Singapore, 2Miraikan - The
+                                        everyday human-centric applications such as domestic service, food    National Museum of Emerging Science and Innovation, 3George Mason
+                                        delivery, and security robots.                                        University, 4Universidad de Extremadura, 5University of Michigan,
+                                                                                                              6University of Bonn, 7Keio University, 8Carnegie Mellon University, 9NUS
+                                           Navigating in the presence of humans is also a challenge faced in  Smart Systems Institute, 10Ewha Womans University
+                                        the autonomous vehicles (AV) domain, and many recent works have       *These authors contributed equally to this work.
+                                        focused on achieving safe autonomous navigation (Muhammad
+                                        et al. 2020). However, the AV setting benefits from widely adopted    Corresponding author:
+                                        and well-defined driving rules, driver behavior expectations, and     Shashank Rao Marpally, School of Computing, National Univer-
+                                        structure in the environment, such as lane markings, traffic lights,  sity of Singapore, 13 Computing Dr, Singapore 117417, Email:
+                                        and right-of-way laws. Mobile service robots, in contrast, enjoy no   smarpall@comp.nus.edu.sg
+
+                                        Prepared using sagej.cls [Version: 2017/01/17 v1.20]
+2                                                                      Journal Title XX(X)
+
+Figure 1. ACME comprises of data collected by 8 teams across 5 countries on 7 embodiments across diverse crowd scenarios.
+
+has proposed an evaluation infrastructure for socially compliant       narrow distributions that do not generalize well across culturally
+navigation, ranging from canonical scenario protocols (Pirk et al.     or geographically diverse environments, as demonstrated in our
+2022) to comprehensive guidelines spanning metrics, benchmarks,        benchmark evaluation. To address these gaps, we propose the
+and datasets (Francis et al. 2025).                                    ACME dataset with the following contributions:
+
+   Yet, as critically surveyed by (Mavrogiannis et al. 2023),               · To the best of our knowledge, we release the largest (w.r.t
+fundamental challenges persist across motion planning, behavior                duration) and most diverse (w.r.t geographical location and
+design, and evaluation. A core reason is that social norms often               robot embodiment) human-demonstrated social navigation
+vary with culture, robot embodiment, and situational context, and              and pedestrian trajectory prediction dataset from 8 locations
+multiple norms may apply simultaneously--leading to conflicting                across 5 countries and 7 robot embodiments (Fig 1).
+constraints that are challenging to identify, model, and reconcile
+owing to their context dependence. This difficulty in identifying           · We release the largest human-labeled Bird's-Eye View
+and quantifying these principles and norms of "correct" social                 pedestrian trajectory prediction dataset, including camera
+behavior has inspired a perspective shift towards data-driven                  calibration information to transform these trajectories into
+methods. Specifically, recent works have focused on imitation                  the metric space.
+learning (Karnan et al. 2022a; Hirose et al. 2023; Han et al. 2025),
+preference learning (Keselman et al. 2023; Wang et al. 2023;                · We analyze and compare ACME to prior social navigation
+De Heuvel et al. 2023), reinforcement Learning (Liu et al. 2023;               and pedestrian trajectory prediction datasets with respect to
+Xie and Dames 2023; Zhu et al. 2026), and lifelong learning                    scenario complexity and pedestrian trajectory characteris-
+(Narasimhan et al. 2024) approaches for learning social behaviors              tics.
+from expert robot and pedestrian data. Such methods rely on
+large, diverse, multi-modal datasets of real-world human­robot              · Based on ACME, we benchmark and compare the
+navigation for model training, and existing datasets fall short along          performance of SOTA vision navigation and pedestrian
+the axes that matter the most for generalization: diversity in robot           trajectory prediction models.
+embodiments, cultural and geographical contexts, human­robot
+interaction scenarios, and challenging edge cases (Raj et al. 2024).        · For ease of use, we release human-readable synchronized
+                                                                               multi-sensor data, raw ROS2 bags, bird's eye view video,
+   Closely tied to the challenge of socially compliant navigation is           and human-verified pedestrian trajectories.
+the task of understanding and predicting human motion (Rudenko
+et al. 2020b). Social navigation and human motion prediction           Related Work
+share the same core problem of understanding human motion.
+Recently, social navigation models have increasingly integrated        Data-Driven Social Navigation The landscape of social
+trajectory prediction as an important component in their framework     navigation research is characterized by an extensive variety of
+(Wang et al. 2022a; Liu et al. 2023; Samavi et al. 2025). Many         approaches (Singamaneni et al. 2024). Early approaches centered
+datasets have been collected for training and benchmarking human       around treating humans as non-reactive obstacles. Social-Force
+motion prediction models (Table 1). However, while it is well          Model (Helbing and Molnar 1995) based approaches like Svenstrup
+understood that people from different cultures and environmental       et al. (2010) use proxemics to guide potential-field based planners,
+contexts exhibit distinct movement patterns and social behaviors,      thus focusing on spatial social norms. Concurrently, other methods
+such variance is rarely captured in a single, large-scale dataset.     treated the social navigation problem as one of dynamic obstacle
+As a result, most predictive models are trained and evaluated on       avoidance (Van Den Berg et al. 2011) with constant-velocity models
+                                                                       for pedestrians. Reinforcement learning-based approaches utilized
+                                                                       such simplified human models to learn navigation in crowds Chen
+                                                                       et al. (2017, 2019); Xie and Dames (2023). More recently, the
+                                                                       advent of Vision-Language Models (VLMs) (Song et al. 2024;
+
+Prepared using sagej.cls
+                                                                        3
+
+Xiao et al. 2026; Kong et al. 2025; Payandeh et al. 2025) and           that support trajectory prediction. Table 5 further provides dataset
+foundational models for navigation (Shah et al. 2023; Cheng et al.      size comparisons with prior datasets that satisfy all three key
+2024) has marked a paradigm shift, towards model-free data-driven       characteristics.
+navigation policy learning. However, the generalization of these
+modern approaches is fundamentally constrained by the limitations       Motivation for ACME
+of existing datasets (Karnan et al. 2022a; Nguyen et al. 2023;
+Rudenko et al. 2020a) which do not yet capture diverse in-the-wild      ACME is motivated primarily by the observation that contextual
+social-navigation scenes across cultures, geographical locations,       factors heavily influence what constitutes acceptable social
+and different robot embodiments in a unified fashion.                   navigation behavior for robots. Francis et al. (2025) frames eight
+                                                                        principles for evaluating social compliance, including "contextual
+Human Motion Prediction Beginning with SocialLSTM (Alahi                appropriateness" ­ socially-appropriate robot behavior must
+et al. 2016a), which standardized trajectory prediction benchmark-      consider the various facets of context like culture, environment,
+ing, interest in human motion prediction has surged. Beyond early       task, and interpersonal context. For example, training robots to
+pooling-based (Alahi et al. 2016b; Gupta et al. 2018) and graph-        stay a fixed minimum distance away from all pedestrians might
+centric approaches (Mohamed et al. 2020), recent methods increas-       generate favorable behavior in simpler, sparse scenarios while likely
+ingly leverage transformers and diffusion. For instance, transformer    resulting in the "freezing robot" problem (Trautman and Krause
+architectures unify interaction reasoning and multimodality within      2010; Trautman et al. 2015) in overly crowded or geometrically
+a single encoder­decoder pipeline (Shi et al. 2023), while diffusion    constrained scenarios. Similarly, robots trained to always move
+models incorporate social physics or bidirectional consistency to       to one side of a hallway may appear socially compliant in
+better capture multi-modal futures (Chen et al. 2024; Li et al. 2023;   some countries and noncompliant in others. Additionally, within
+Panigrahi et al. 2023). Most recently, a flow-matching-based distil-    the same geographical location, different geometrical layouts of
+lation model has emerged as the new state-of-the-art method (Fu         navigation environments, crowd densities, and robot embodiments
+et al. 2025). Despite rapid state-of-the-art progress, many studies     necessitate adaptive navigation strategies­what is perceived as
+still benchmark mainly on the ETH/UCY (Pellegrini et al. 2009a;         safe and appropriate in a spacious corridor with sparse pedestrian
+Lerner et al. 2007) datasets, which are comparatively small-scale       traffic for a vacuum cleaning robot may be interpreted as
+and predominantly outdoor, raising robustness and generalization        inefficient or even obstructive in a narrow, densely populated
+concerns.                                                               walkway for a robot dog. These nuances highlight the need for
+                                                                        datasets that capture multi-cultural and multi-embodiment data
+   Human motion understanding and prediction have also been             in diverse environments, enabling the development of context-
+increasingly relevant to social navigation. It is typically integrated  and embodiment-aware navigation policies. This motivation also
+into social navigation models in a two-stage fashion: prediction        informs our data-collection strategy: rather than treating diversity
+models first predict pedestrians' future trajectories, and planning     as an incidental property of the dataset, we explicitly align
+modules drive the robot by modeling the predicted trajectories into     ACME with prior recommendations for social-navigation dataset
+costs, rewards, or counterfactual information (Stratton et al. 2026b;   curation (Francis et al. 2025), including broad but resource-aware
+Wang et al. 2022a; Liu et al. 2023; Hirose et al. 2023). A few          coverage, well-sampled scenarios, real robot behavior, diverse
+works have recently emerged that directly leverage human motion         robot platforms, and systematic annotations. We now highlight the
+prediction models to directly sample trajectories for robots (Samavi    motivations behind the unique features of ACME.
+et al. 2025), effectively training social navigation in a supervised
+fashion, yet these models' effectiveness is limited in the real world   Capturing Cross-Cultural Social Norms
+due to the limited sizes of suitable existing datasets.
+                                                                        Cultural differences, personal preferences, and environmental
+Social Navigation and Human Motion Datasets Capturing                   factors heavily influence pedestrian motion characteristics. For
+nuanced variations in pedestrian social behavior, such as those         example, a large-scale study (Sorokowska et al. (2017)) found
+associated with cultural context or the embodiment of nearby            significant variance in the preferred social, personal, and intimate
+navigating agents, requires datasets that span a broad range            distance for interaction across country, age, and gender. It is also
+of interaction settings, agent appearances, and environmental           well known that the direction of traffic flow varies across countries.
+configurations. Table 7 provides an overview of the distinguishing      For example, in the United States, Spain, and Germany, people
+features between ACME and prior datasets. Core challenges               prefer to walk on the right side of a walkway, while in Singapore,
+towards learning social navigation behaviors are addressing the         Japan, and India, the left side is preferred. Intending to train robots
+intractability of "coupled" approaches, the difficulty of designing     and human motion prediction models to account for such socio-
+context-aware social navigation policies, as well as the lack of        cultural contexts, we curate data collected across 5 countries in 3
+robust pedestrian behavior prediction models (Mavrogiannis et al.       continents (8 different data collection teams; 7 of the 8 locations
+2023). Central to addressing these challenges is curating large and     are university campuses, while Miraikan is a science museum).
+diverse datasets to provide a foundation for training models that       This distributed data collection strategy helps capture differences
+are predictive, context-aware, and capable of robust generalization     in navigation and communication styles of both pedestrians and the
+to unseen social norms and physical configurations encountered in       robot, thus facilitating learning of culturally appropriate behaviors.
+the real world. Alongside these characteristics, a notable gap is the
+absence of datasets that incorporate diverse robot embodiments and      Diversity in Robot Morphology
+explicit crowd interaction, a natural and effective tool that humans
+use to interactively and cooperatively navigate crowded spaces.         Social robotics studies have extensively documented the effect
+                                                                        of robot morphology on the perception, likability, and nature
+   Trajectory prediction has emerged as an important research           of interaction of the robot with a user (Bradwell et al. 2021;
+direction. However, its focus has traditionally been computer vision    Haring et al. 2016). For example, the form­function attribution
+related (Huang et al. 2025). To support robust generalization, it is    bias (FFAB) describes how users may infer a robot's capabilities,
+important to curate data collected in diverse contexts and social       intelligence, or social competence from its physical appearance
+norms. To support integration into downstream social navigation         rather than from its actual functional abilities (Haring et al. 2018).
+models, the dataset should be collected in the real world, its          This suggests that robot embodiment can shape human expectations
+trajectory annotations should be verified instead of relying solely on  even before any interaction occurs. Different robot morphologies
+(potentially error-prone) automated tracking, and most importantly,     also differ in navigational affordances and offer an opportunity
+its pedestrian trajectory coordinates should be grounded in metric      to capture the variance in the behaviors of pedestrians towards
+coordinates instead of pixel coordinates in the image space. Table
+1 provides an overview of the characteristics of prior datasets
+
+Prepared using sagej.cls
+4                                                                                                                                                Journal Title XX(X)
+
+Table 1. Characteristics of all pedestrian datasets that contain pedestrian trajectory annotation
+
+                          ETH                     UCY                          Edinburgh              VIRAT                     Town Centre      Grand Central
+                                                                             Majecka (2009)        Oh et al. (2011)            Benfold and Reid  Zhou et al. (2012)
+                          Pellegrini et al. (2009a) Lerner et al. (2007)
+                                                                                                                                     (2011)
+
+Location                  Outdoor                     Outdoor                Outdoor               Outdoor                     Outdoor                 Indoor
+# Countries                   1                           1                       1                    1                           1                      1
+Real-World Data                                                                                                                                          
+Verified Trajectories                                                                                                             
+Metric Coordinates                                                                                                                                      ATC
+                                                                              L-CAS                                                              Brscic´ et al. (2013)
+                                 CFF                    SDD               Yan et al. (2017)        WildTrack                  JRDB
+                          Alahi et al. (2014)  Robicquet et al. (2016)                       Chavdarova et al. (2018)   Martin-Martin et al.
+
+                                                                                                                                (2021)
+
+Location                       Indoor          Outdoor                            Indoor           Outdoor                     Both              Indoor
+# Countries                       1                1                                 1                 1                         1                  1
+Real-World Data                                                                                                                                    
+Verified Trajectories                                                                                                           
+Metric Coordinates                                                                                                                                 
+                             THO¨ R                                                                                                               ACME
+                          Rudenko et al.                                                                                             Bi3           (Ours)
+                              (2020a)                                                                                           Stratton et al.
+
+                                               Crowd-Bot                  TBD                SiT           THO¨ R-MAGNI             (2026a)
+
+                                               Paez-Granados et al. Wang et al. (2024a) Bae et al. (2023)    Schreiter et al.
+                                                      (2022a)                                                    (2025)
+
+Location                  Indoor               Outdoor                    Indoor             Both            Indoor            Indoor            Both
+
+# Countries               1                    1                          1                  1                       1         2                 5
+
+Real-World Data                                                                                                                                  
+
+Verified Trajectories                                                                                                                            
+
+Metric Coordinates                                                                                                                               
+
+different robots operating in the wild. Our dataset utilized 5 visually             was spoken by the robot. This places additional constraints on
+distinct robots with different navigation styles and sensor setups                  the teleoperator and robot platform, thus only a subset of ACME
+to gather data (Table 2): namely, 2 quadrupeds (NUS, UBonn), 2                      includes robot speech data, namely, the NUS, UEx, Miraikan, and
+suitcase-style differential drive robots physically guided by human                 Keio subsets. Paired with scene information obtained from LiDAR
+operators (CMU, Miraikan, Keio), 1 rover-style differential drive                   and FPV RGB, utterance data opens avenues for teaching robots
+robot (GMU), and 2 mobile service robots (UMich, UEx). Despite                      to communicate effectively to proactively influence the crowd
+this variance in setups, we maintain consistency across these subsets               behavior.
+of our data by maintaining a minimum set of sensor data modalities
+and common teleoperation and data-recording guidelines.                             Understanding Context Conditioned Human
+                                                                                    Behavior
+Curating Local Social Behaviors
+                                                                                    Besides the data from robots manually operated by humans, social
+We distinguish ACME from other valuable datasets (Karnan et al.                     navigation has increasingly integrated trajectory prediction models
+2022a; Nguyen et al. 2023) by focusing on the quality of data, and                  as part of the broader navigation framework. Some works predict
+targeting our data collection effort towards capturing challenging                  trajectories first, and then plan robot controls by assigning costs to
+social navigation scenarios in-the-wild. Particularly, we ensure that               the predicted trajectories (Wang et al. 2022a; Poddar et al. 2023).
+in each trajectory the robot encounters at least one human, while                   Other works integrate trajectory prediction outputs as additional
+preferring scenarios with varying levels of crowds and challenging                  rewards or context (Liu et al. 2023; Hirose et al. 2023). Explicitly,
+location configurations like blind corners, intersections, and narrow               more accurate trajectory prediction may lead to better downstream
+corridors. Our data collection teams sought out locations based on                  navigation performance. Implicitly, studying how humans move in
+the guidelines of Francis et al. (2025) and timings that coincided                  the same environment also offers valuable insights into how robots
+to provide maximum crowd encounters with the robot. In order to                     should move. Although robot data are of higher quality and realism,
+curate useful interactions and scenarios, we additionally augment                   containing goal annotations, and are not anthropomorphic (Epley
+the teleoperation procedure with guidelines and tools to facilitate                 et al. 2007), human behavior data are much richer and greater in
+the collection of goal-oriented, high-quality robot trajectory data.                quantity.
+
+Social Navigation with Robot Speech                                                    In the ACME dataset, we label human trajectories from the
+                                                                                    overhead Bird's-Eye View (BEV) cameras and transform the
+Pedestrians often use verbal and non-verbal cues when asking                        pixel coordinates into metric coordinates via calibrated sensor
+for directions, alerting other social actors of their presence,                     information. By doing so, we obtain data on how humans navigate
+or apologizing when causing disruptions to other pedestrians.                       given their current surrounding context. Because multiple humans
+Learning such communication behavior is desirable for robots to                     are often present in our dataset sessions, and their combined
+adapt to various levels of crowds and navigate in a trustworthy and                 trajectories cover wider areas in the dataset environments, human
+safe manner (Che et al. 2020; Kannan et al. 2021; Hart et al. 2020).                trajectory data captures ground truth human navigation behavior
+However, there is a lack of real-world datasets focused on learning                 more comprehensively, given their greater quantity and diversity.
+such communication policies from expert behavior. We thus include                   Recent works have emerged, such as SICNav-Diffusion (Samavi
+a set of phrases that the robot can utter and record when and what                  et al. 2025), that directly leverage trajectory prediction as a
+                                                                                    trajectory sampler. Although their effectiveness in the real world
+
+Prepared using sagej.cls
+                                                                                                                                                    5
+
+                                                                                        Duration per trajectory (s)
+
+       PLEASE, GIVE WAY            EXCUSE ME                              800
+
+ATTENTION, ROBOT HERE                          SYNC                       600
+
+       BEGIN              DISCARD                    END                  400
+
+Figure 2. Teleoperation interface used to collect data in NUS             200
+where the teleoperator can relay robot speech commands and
+mark start and end of trajectory segments during data                     0
+collection.
+                                                                                MuSoHu  SCAND                             Ours
+
+       Trajectory 1              Trajectory 2        Trajectory 3               (a) Distribution of individual trajectory durations.
+        Accepted                 Discarded            Accepted
+                                                                                 Distance Traversed per Trajectory (m)
+
+                                                                          1000
+
+BEGIN                END  BEGIN  DISCARD BEGIN            END
+
+                                                                          800
+
+Figure 3. Data filtering with Event Markings                              600
+
+is capped by the limited size and variety of existing datasets, they      400
+revealed that a comprehensive human motion dataset may enable
+additional supervised research approaches to social navigation.           200
+
+The ACME Dataset                                                          0
+
+In this section, we describe the methodology and nature of the data             MuSoHu  SCAND                             Ours
+captured in ACME*. An overview of the data duration, hardware,
+sensors, and locations for each data collection team is summarized              (b) Distribution of distance traversed in individual trajectories.
+in Table 2.
+                                                                          Figure 4. Compared to prior Social Navigation Datasets that
+Hardware and Software Setup                                               collect unconstrained long trajectories, ACME trajectories are
+                                                                          more localized and goal-oriented.
+To facilitate consistency and quality across the dataset while
+accommodating differences in robot platforms and sensing                  teleoperator guidelines for maximizing the utility of the dataset and
+modalities, we adopt a set of common guidelines for data collection       capturing natural human-robot-interactions in the wild:
+and curation. We ensure that all trajectories comprise of locally
+accurate robot poses (via Odometry), Egocentric RGB Camera                     · Stay as far away from the robot as safely possible:
+feeds (for semantic scene understanding), 3D LiDAR point clouds                   To emulate "Wizard of Oz" conditions, teleoperators are
+(for spatial reasoning), extrinsic and intrinsic sensor calibration (for          advised to stay away from the robot and provide pedestrians
+sensor-fusion). A subset of the dataset also includes Robot Speech                the illusion that the robot is navigating autonomously. (Note:
+(timing and utterance) for crowd interaction. Onboard sensor data                 this does not apply to the human-operated CMU, Miraikan,
+was collected in ROS2 (Macenski et al. 2022) bag format, then                     and Keio suitcase robots)
+post-processed for anonymization and downsampled to provide
+human-readable data. Table 2 describes the hardware for data                   · Use speech when logical: We use a restricted set of speech
+collection in each location. Additionally, several data-collection                commands relayed through a speaker mounted on the robot,
+teams also collected additional sensor information, for example,                  which can be triggered through the teleoperation interface
+accurate robot localization with pre-built maps (Miraikan, CMU,                   (or via the teleoperator verbally in case of the suitcase
+and Keio University teams), and egocentric 360 RGB images (GMU                    robots) to standardize behaviors across the dataset. The set of
+and UEx teams). Each subset of data is also accompanied by sensor                 verbal commands is Excuse Me", "Attention, Robot Here",
+calibration for robot-onboard sensors performed with off-the-shelf                "Please Give Way". An example of the interface (used by the
+techniques, allowing for multi-modal scene understanding.                         NUS team) is shown in Fig 2.
+
+   In addition to robot data, NUS, Miraikan, CMU, Keio, U-Mich,                · Fix a navigation goal apriori to starting data collection
+GMU, and UBonn subsets have overhead BEV cameras set up                           and record "Begin", "Discard", "End" signals for
+overlooking the data collection areas. The BEV cameras collected                  marking trajectory segments: To ensure each trajectory
+human trajectory data from a less constrained perspective. Since                  describes a logically appropriate path that we expect a robot
+humans in the scene are at least partially observable from the                    to follow to reach a predefined navigation goal, teleoperators
+overhead cameras, automated tracking methods were used to assist                  are asked to fix (implicitly or explicitly via a marking in
+human trajectory annotations (Wang et al. 2024a).                                 the environment) a location target for navigation before
+
+Teleoperation Guidelines Recognizing the limitations of prior
+data collection methodologies, we established the following All software developed in this section will be open-sourced.
+
+Prepared using sagej.cls
+6                                                                                                     Journal Title XX(X)
+
+Table 2. Overview of data characteristics and hardware setup for each subset of ACME.
+
+   Information   National      Museum of     Carnegie      Keio Univer-   University   University of  George        University
+   Subset        University    Emerging      Mellon        sity (Keio)    of Michigan  Extremadura    Mason         of Bonn
+                 of Singapore  Science and   University                   (UMich)      (UEx)          University    (UBonn)
+   Robot         (NUS)         Innovation    (CMU)         Suitcase                                   (GMU)
+   Platform                    (Miraikan)                  robot          Stretch 2    Shadow                       Unitree
+   Sensors       Unitree       Suitcase      Suitcase      Realsense      Realsense    Robot§         Scout Mini¶   GO1||
+                 GO2*          robot         robot         D435i,         D435i,       Zed 2i, Ricoh  Zed 2, Velo-  GoPro, Velo-
+   Pose          Realsense     Realsense     Zed 2, Velo-  Velodyne       Velodyne     Theta z1,      dyne VLP-16   dyne VLP-16
+   Estimate      D435i, Hesai  D435i,        dyne VLP-16   VLP-16         VLP-16       Robosense
+                 XT-16         Velodyne                    LiDAR          Wheel        BPearl &       Wheel         LiDAR-
+   BEV Camera                  VLP-16        LiDAR         Localization   Odometry     Helios         Odometry      Odometry
+                 LiDAR-                      Localization                              Visual-
+   Map-based     Odometry      LiDAR                       GoPro Hero     GoPro Hero   Inertial       Logitech      GoPro Hero
+   Localization                Localization  GoPro Hero    12             13           Odometry,      C920          12
+   Data          GoPro Hero                  10            Yes            No           LiDAR          No            No
+   Duration      9             GoPro Hero    No            1.35           3.2          localization   3.45          2.43
+   (hrs)         No            12            1.56                                      -
+   BEV Data                    Yes                         3.84           5.10                        2.30          7.27
+   Duration      6.54                        2.65                                      No
+   (hrs)                       7.53                        5095           3728                        3186          4892
+   BEV # Tra-    10.01                       1987                                      3.29
+   jectories                   12.39
+                 31848                                                                 -
+                               21322
+                                                                                       -
+
+        collecting a trajectory. Each teleoperator also marks events      Figure 5. Position Synchronization with April Tags. The tag is
+        on the respective teleoperation interface that correspond         visible to both the robot (suitcase) and the BEV camera.
+        to the start and end of a trajectory, as well as situations
+        where the trajectory must be discarded (for example, if the
+        teleoperator is approached by a pedestrian for conversation
+        or the robot behaves erratically due to hardware issues, etc.).
+        The final dataset is obtained by filtering the raw data with the
+        scheme shown in Fig 3.
+
+The difference in data-collection strategy between ACME and prior
+social navigation datasets like SCAND (Karnan et al. 2022a) and
+MuSoHu (Nguyen et al. 2023) is immediately apparent from the
+distribution of individual trajectory duration and traversal distance
+(Fig 4): while SCAND and MuSoHu are largely in-the-wild datasets
+where the data-collection agents wander through locations for long
+durations and distances, ACME focuses on capturing short goal-
+directed scenarios.
+
+Transformation from BEV Image Plane to Ground Plane                       errors. Instead, we first obtained the robot's pose with respect to
+In order to obtain ground plane metric coordinates after the human        the ground plane-based world frame at the time when it sees the
+trajectories were annotated in the BEV camera frames, 2D to 2D            upright tag. We then estimated the BEV cameras' poses in the world
+homography transformations were estimated. For Miraikan, Keio,            frame via tag detection at the synchronized time from both the robot
+GMU, and UBonn, this is done via a poster-sized AprilTag (Olson           and the BEV cameras. Homographies were then extracted from the
+2011) placed on the ground plane briefly during data collection           cameras' world frame poses.
+(Fig. 5). Given that the tags were laid flat on the ground
+plane, homographies can be easily obtained via tag detection and          Unitree GO2 EDU - https://www.unitree.com/go2
+pose estimation. While we acknowledge the inherent inaccuracies           Cabot robot - Kuribayashi et al. (2025) https://www.miraikan.
+of tag-based homography estimation, these methods represent a             jst.go.jp/en/lab/AIsuitcase/
+pragmatic compromise between the complexity of full SLAM-                 Shadow robot Torrejo´n et al. (2024) - https://robolab.unex.es/
+based map building in dynamic environments and having no                  en/robots/shadow/
+spatial calibration at all. For CMU and U-Mich, ground truth              §Stretch - https://hello-robot.com/stretch-2-product
+stationary keypoints (e.g., tile intersections) were selected and         ¶AgileX Scout mini - https://global.agilex.ai/products/
+measured at each location. The keypoints' corresponding pixel             scout-mini
+locations were obtained in the BEV images, and the resulting point        Unitree GO1 - https://www.unitree.com/go1
+correspondences were used to estimate homographies. For NUS, the
+poster-sized AprilTags were held upright and can be seen by both
+the robot camera and the BEV cameras. However, simply assuming
+the tags to be perfectly vertical resulted in homography estimation
+
+Prepared using sagej.cls
+                                                                                                                                    7
+
+Post Processing                                                         Table 3. Tags used to characterize each trajectory in ACME
+
+Data Anonymization Due to our data collection teams being               Scenario Tag Tag Description               # Tags
+spread out around the globe, each team's data had to abide by the
+respective Institutional Review Board's privacy guidelines for open-    Narrow           Corridors that are 1-2    864
+sourcing data collected by onboard and BEV sensors. Notably, there      Corridors        pedestrian wide           1468
+were different levels of anonymization required for the humans          Wide             Corridors that are 4-5    713
+captured in RGB data across different institutions. These include       Corridors        pedestrian wide           2234
+(in increasing order of information loss) as shown in Fig 6:            Intersections    Intersection of multiple  1196
+                                                                                         corridors/walkways        1854
+     · No anonymization (GMU, CMU)                                      Against Traffic  Against oncoming
+     · Face blurring (NUS, UMich, Keio)                                                  pedestrian traffic        536
+     · Full body segmentation (UEx, Miraikan, UBonn)                    With Traffic     Alongside pedestrian      1781
+                                                                                         traffic                   352
+   Although anonymization is essential to preserve privacy, it leads    Passing          Past a group of 2 or
+to a loss of identifying features, making it difficult to use the data  Conversational   more people that are      306
+with off-the-shelf vision models. To compensate for this informa-       Groups           talking amongst           328
+tion loss, we release bounding box, segmentation mask, and pose                          themselves
+estimation (keypoint) detections for the anonymized pedestrians         Blind corner     Past a corner which the   251
+using Yolov8 (Jocher et al. (2023)) and ByteTrack (Zhang et al.                          robot cannot see past
+2022).                                                                  Open Area        Areas with minimal
+                                                                                         spatial constraints
+Pedestrian Trajectory Tracking and Correction in BEV -                  Navigating       Through large
+Prior work on trajectory datasets widely employs semi-automatic         through large    unstructured crowds
+annotations, particularly on pedestrian datasets--many of these         crowds
+datasets are relatively small in scale (Pellegrini et al. 2009b;        Entry/Exit       Through
+Chavdarova et al. 2018; Mart´in-Mart´in et al. 2023) or lack                             doorways/Elevators
+annotations of the pedestrian surroundings (Karnan et al. 2022b;        Line             Across people waiting
+Paez-Granados et al. 2022b)--however, recent efforts have begun         Formation        in a line
+addressing these gaps (Wang et al. 2024a).                              (like queues)
+                                                                        Overtaking       Overtaking a person or
+   Similar to Wang et al. (2024a), we first performed automated         Pedestrian(s)    groups of people
+tracking of pedestrians from the BEV cameras using ByteTrack.
+To ensure the annotation quality of our large-scale dataset, human      using the same labels as the location tags in the robot data scenario
+verification of the tracked trajectories was performed at 10Hz.         tagging (i.e., `narrow corridors', `wide corridors', `intersections',
+Based on the features of existing tools Wang et al. (2024a) that        `blind corners', `open spaces', and `entries/exits'). These semantic
+streamline the human verification process, we designed our own          annotations can be used to analyze pedestrian trajectories within
+annotation tool to simplify frame-by-frame human annotation.            and across different scene contexts and may be used as auxiliary
+                                                                        information when training models that incorporate human motion
+   Our human verification tool (Fig 7) includes a media player          behavior.
+that allows users to view videos with automatically generated
+trajectories by ByteTrack. If an error is detected by the human         Using the ACME Dataset
+annotator users, users can correct it using the available editing
+options:                                                                Onboard Robot Data
+
+     · Relabel: Used to redraw a trajectory from a specific frame       The ACME dataset's onboard robot data is provided in two
+        when ByteTrack assigns incorrect or imprecise paths.            complementary formats to support a wide range of research
+                                                                        applications: raw ROS2 bag files for full-fidelity playback and
+     · Missing: Used to manually add a trajectory when ByteTrack        processing, and pre-processed, uniformly sampled data in human-
+        fails to detect a pedestrian.                                   readable format at 4 Hz. The preprocessed dataset is organized
+                                                                        hierarchically: each of the contributing teams has a dedicated folder
+     · Break: Used when ByteTrack incorrectly assigns the same          containing all trajectories collected by that team. Within each
+        trajectory to two different pedestrians.                        team's directory, data is separated into folders, each corresponding
+                                                                        to a single recorded trajectory. These are obtained by segmenting a
+     · Join: Used to merge two trajectories into a single continuous    continuous recording session with "Begin", "End", and "Discard"
+        path.                                                           signals as shown in the Fig 3. The folder names encode metadata
+                                                                        such as location and recording date. Each trajectory folder contains
+     · Delete: Used to remove a trajectory from the current frame       a set of subfolders, one for each sensor modality. Data across
+        onward.                                                         these subfolders is time-synchronized and obtained by sampling
+                                                                        the ROS2 bag files at a 4Hz rate. Files are named according to the
+     · Disentangle: Used to swap back two overlapping trajectories      index of their timestamp in the sequence of sampled timestamps
+        after a specific frame to correct misassigned identities.
+                                                                        ByteTrack Github - https://github.com/FoundationVision/
+     · Undo: Reverts the most recent trajectory modification,           ByteTrack
+        working backwards through the session's history.
+
+Scenario Tagging of Robot Data To enable filtering the dataset
+for specific scenarios, we additionally developed another annotation
+tool (a modification of VIA (Dutta and Zisserman 2019)) that allows
+annotators to manually tag robot trajectories for scenarios that
+occur within them. We identify scenarios based on previous works
+(Francis et al. (2025); Karnan et al. (2022b); Nguyen et al. (2023))
+and include both location-based and pedestrian-based scenario tags.
+Fig. 8 shows the distribution of scenarios in ACME, and the
+description of each tag is provided in Table 3.
+
+Semantic Tagging of BEV Scenes BEV data offers an
+overhead view of the data collection site, and similar to the
+SiT dataset (Bae et al. 2023), we perform semantic tagging to
+characterize the various location types within a single scene. As
+shown in Fig. 9, data collection areas are segmented and categorized
+
+Prepared using sagej.cls
+8                                                                      Journal Title XX(X)
+
+   (a) No Anonymization (GMU)  (b) Face Blurring (NUS)                 (c) Full Body Segmentation (UEx)
+
+Figure 6. Different types of Data Anonymization across ACME specified by the IRB requirements for each institution. In order to
+retain the lost information, pedestrian tracking information used to anonymize the data (bounding box, segmentation mask, and
+keypoints) is provided.
+
+Figure 7. Application interface for human verification process.        coordinates. They are saved as toml and txt files, respectively.
+It contains a media player and multiple options to correct             Similar to the TBD dataset (Wang et al. 2024a), the human
+tracking errors manually.                                              trajectories were verified by the author group, and focused
+                                                                       mainly on the moving pedestrians. Each trajectory contains
+(at 4Hz) in index.extension format to ease accessing cross-modality    an ID, a starting frame number, and a series of trajectory
+data with time synchronization. For each trajectory, the following     coordinates. The semantic scene tags are additionally provided
+data streams are available, provided in separate files/folders:        in mask image formats as shown in Fig. 9. These tags can be
+                                                                       adjusted by using our open-source tagging tool. Lastly, BEV RGB
+     · Odometry: Provided in the form of CSV files containing          videos are provided, adhering to each institution's anonymization
+        10 headers corresponding to the timestamp, X-Y position        requirements. Metadata is also included and contains information
+        with respect to the odom frame, yaw, and the velocities along  such as the BEV camera's calibrated intrinsics and distortion
+        these dimensions.                                              coefficients.
+
+     · Egocentric RGB images: From the robot's onboard                    We also provide the transformed trajectories in metric
+        cameras, stored as JPEG files. Additionally, we also provide   coordinates on the ground plane as toml files. They are
+        pedestrian bounding box detections corresponding to the        downsampled to 2.5Hz and organized into txt files following
+        RGB image frames in JSON format.                               ETH (Pellegrini et al. 2009a) and UCY (Lerner et al. 2007) dataset
+                                                                       formats, so that trajectory prediction models can directly load the
+     · LiDAR point clouds: Point Clouds from onboard LiDARs            BEV trajectory data. To ensure the metric trajectories are clean, the
+        are provided in PCD format for easy processing and             transformed trajectories were further processed as follows:
+        visualization.
+                                                                           1. Discard trajectories shorter than 3.2s.
+     · Robot Speech: Instances where robot speech was used                 2. In rare occasions, if there is a sudden jump in trajectories due
+        are enumerated with a 3-column CSV file for each data
+        subset containing the timestamp, trajectory name, and string           to tracking noise (instantaneous velocity > 5m/s), perform
+        corresponding to the utterance from the robot's speaker.               a linear interpolation-based fix to connect to coordinates at
+                                                                               later timestamps. If no coordinates are found, this segment is
+Along with this, we provide the full ROS2 bag files containing all             discarded.
+recorded topics in their original message formats. Each bag file           3. Smooth the trajectories using a smoothing window size of 5.
+corresponds to a single trajectory and is provided in a separate           4. Label the trajectory segments that are stationary (average
+folder with a similar folder structure as the processed data.                  speed over a window of 8 time steps is < 0.5m/s).
+                                                                           5. Limit the trajectories of the pedestrians to be within
+   We also provide a CSV file containing the trajectory name                   (±25m, ±25m) of the poster-sized tag. This mainly
+and the corresponding scenario tags as well as static transforms,              affected UBonn and NUS because some of the data
+extrinsics, and intrinsics information. Researchers can filter                 collection areas were large, and the cameras were pointed
+trajectories with these scenario tags to benchmark performance or              at a narrower angle, so it was difficult to obtain accurate
+train policies for specific social navigation scenarios (e.g., high-           positions for pedestrians who were far away.
+density crowds, intersections, or passing conversational groups).
+                                                                       The BEV trajectory data analyzed in the evaluation sections were
+BEV Camera Data                                                        processed using these procedures.
+
+The ACME dataset's BEV data mainly consists of annotated human         Dataset Analysis: Social navigation scenes
+trajectories in 10Hz pixel coordinates and the homography matrices     from onboard-robot data
+that transform the pixel coordinates into ground plane metric
+                                                                       In this section, we analyze on-board robot data collected in ACME
+                                                                       and compare it to prior datasets focused on social navigation,
+                                                                       specifically SCAND (Karnan et al. 2022b) and MuSoHu (Nguyen
+                                                                       et al. 2023). We envision ACME to be useful for learning social
+                                                                       navigation robot policies as well as pedestrian trajectory prediction
+                                                                       models, and therefore aim to capture scenarios that prove to be
+                                                                       challenging for current off-the-shelf navigation models. Our metrics
+                                                                       for comparison focus on the complexity and diversity of data
+                                                                       captured in each dataset. "Scenario complexity" is hard to quantify
+                                                                       and highly subjective. Although there have been recent efforts to
+                                                                       characterize scenario complexity (Stratton et al. 2025), analyzing
+                                                                       large datasets with the relevant factors that constitute such metrics
+                                                                       in an automated manner remains challenging. Thus, we design
+                                                                       metrics that can be scalably computed on any dataset. Our
+
+Prepared using sagej.cls
+                                                                                          9
+
+Figure 8. Distribution of Scenarios captured by ACME. Scenarios dependent on the type of location where the robot and
+pedestrians navigate are Location-specific scenario tags while those characterized by the type of relative motion between the
+pedestrians and the robot are Pedestrian-centric Scenario Tags
+
+                                                                                     to the scenario on the right owing to a larger number of pedestrians
+                                                                                     close to the robot. Fig 10(b) shows that ACME captures far fewer
+                                                                                     scenes with no humans and remains competitive with SCAND
+                                                                                     (roughly 1/4th the size of our dataset by duration) in terms of the
+                                                                                     number of pedestrians captured per scene. Notably, while SCAND
+                                                                                     captures a larger number of scenes with a high pedestrian count
+                                                                                     (Fig. 10(a)), ACME captures a larger proportion of scenes with
+                                                                                     pedestrians closer to the robot (Fig.10(c)).
+
+                                                                          Traversability
+
+Figure 9. Example BEV tags overlaid on top of pedestrian                  The area available for the robot to safely traverse the environment
+trajectories. Each color represents a different semantic tag. The         in the presence of humans can indicate the complexity of
+yellow areas are open spaces, the blue areas are wide                     scenarios captured. Larger traversable regions generally provide
+corridors, the red areas are narrow corridors, the green areas            more feasible paths around pedestrians, while constrained regions
+are intersection areas, and the orange areas are blind corner             increase the likelihood of close-proximity interactions and
+areas. The colored lines show the annotated trajectories in the           navigation decisions that require social awareness. To quantify this
+corresponding recording session.                                          aspect, we process the SCAND, MuSoHu, and ACME datasets
+                                                                          using a finetuned SAM2 model (Wang et al. (2024b)) to predict
+characterization of scenario complexity comprises 3 factors that          a traversability mask on the egocentric RGB images. Fig. 10(c,d)
+address the inherent multidimensional nature of social navigation         compares the proportion of image area classified as traversable
+scenarios:                                                                across ACME, SCAND, and MuSoHu. SCAND exhibits the largest
+                                                                          traversable regions on average, suggesting that many of its scenes
+    1. Pedestrian Density: How crowded is the scene that the robot        provide relatively open planning spaces. In contrast, MuSoHu is
+        finds itself in?                                                  shifted toward lower traversability values, indicating more spatially
+                                                                          constrained scenes. ACME lies between these two datasets: its
+    2. Traversability: How constrained is the robot's motion due to       scenes contain less free navigation space than SCAND, but more
+        pedestrians/other spatial constraints?                            than MuSoHu. This suggests that ACME captures a broad range of
+                                                                          moderately constrained navigation settings, where the robot often
+    3. Degree of Social Compliance (Raj et al. (2024)): How would         has feasible alternatives but still encounters reduced planning space
+        an off-the-shelf geometric planner behave in the situation the    that can require socially aware decision-making. Furthermore, we
+        robot finds itself in? How different is this trajectory from the  analyze the relationship between pedestrian coverage (the pixel-
+        expert "socially compliant" trajectory?                           wise proportion of egocentric images occupied by pedestrians) and
+                                                                          traversability. While raw pedestrian counts can be misleading in
+Pedestrian Density                                                        open spaces, pedestrian coverage serves as a more reliable proxy for
+                                                                          agent proximity and the resulting obstruction of the robot's path.
+We use the same off-the-shelf Multi-Object Tracking model used
+for anonymizing our data to generate pedestrian detections on                As illustrated in Fig.10 (f), we observe a clear inverse correlation:
+egocentric images for SCAND (Karnan et al. 2022b) and MuSoHu              as pedestrians occupy more of the visual field (indicating closer
+(Nguyen et al. 2023). We characterize pedestrian density with two         proximity or higher local density), the available traversable area
+metrics: 1) Number of pedestrians detected in the image, and 2)           decreases. Notably, ACME captures a significantly higher density
+Proportion of the image covered by pedestrians. The latter is an          of `socially constrained' scenarios compared to SCAND and
+important statistic to identify how close people are to the robot (as     MuSoHu (lower-right regions in Fig 10 (f)). While MuSoHu
+a proxy when depth information and intrinsic camera parameters            contains many low-traversability scenes, these are primarily narrow,
+are unavailable), which is indicative of the crowd density the robot      empty environments with few pedestrians. In contrast, ACME
+is navigating through. For example, in Fig 11, although both the          focuses on the long-tail of social navigation--scenes where
+images have 8 (detected) pedestrians in total, the scenario on the        the robot must negotiate constrained spaces, specifically while
+left offers a much greater challenge to navigate safely as opposed        navigating through or around human crowds
+
+Prepared using sagej.cls
+10                                                                                                                                                                                                                             Journal Title XX(X)
+
+                       Number of Pedestrian Detections in (FPV) Image                                      Proportion of Frames with at least 1 Pedestrian                                                           Proportion o(faItm-leaagset c1odveetreecdtiboyn)Pedestrians
+
+                      40                                                                                                              94.9%                                                                       100
+                      35                                                                                                                                 83.2%
+                      30                                                                                                                                                                                         10 1
+                      25                                                                                 80
+                      20                                                                                                                                                                                         10 2
+                      15                                                                                 60
+                                                                                                                   50.0%
+
+                                                                                                         40
+Number of Detections                                                                                     Proportion of Frames
+                                                                                                                                                                           Proportion of Image Area (log-scale)
+                      10                                                                                                                                                                                         10 3
+
+                                                                                        20
+                      5
+
+                      0                                                                                  0                                                                                                       10 4
+
+                                      MuSoHu                      SCAND   ACME                              MuSoHu      SCAND                                                                      ACME                MuSoHu  SCAND                             ACME
+                                                                                                                       (b)
+                                                                  (a)                                                                                                                                                                              (c)
+
+                                                             Proportion of Image Area classified as Traversable                                                                                            AveracglaesPsrifoiepdoratisoTnraovf eImrsaagbeleArea
+
+                                                             1.0  MuSoHu                                                                                                                           50
+                                                                  SCAND
+                                                                  ACME
+
+                                                             0.8                                                                                             Percentage of Image area traversable  40
+
+                                      Proportion of Dataset  0.6                                                                                                                                   30
+
+                                                             0.4                                                                                                                                   20
+
+                                                             0.2                                                                                                                                   10
+
+                                                             0.0                                                                                                                                   0     MuSoHu        SCAND          ACME
+                                                                  0.0 0.2 0.4 0.6 0.8 1.0
+
+                                                                                           (d)                                                                                                                                   (e)
+
+                                                                  Traversability vs. Pedestrian Coverage                                                                                               Traversability vs. Pedestrian Coverage
+
+Proportion of Image Area Traversible  0.5                                 HiMghantryahvuemrsaabnisl,ity     SCAND      Proportion of Image Area Traversible  0.6                                                                                                 NUS
+                                                                                                            MuSoHu                                                                                                                                               Miraikan
+                                                                                                            ACME                                                                                                                                                 Keio
+                                                                                                                                                             0.5                                                                                                 GMU
+                                      0.4                                                                                                                                                                                                                        UBonn
+
+                                      0.3                                                                                                                    0.4                                                                                                 UEx
+                                                                                                                                                                                                                                                                 UMich
+                                                                                                                                                                                                                                                                 CMU
+                                                                                                                                                             0.3
+
+                                      0.2                                                                                                                    0.2
+
+                                      0.1                                                                                                                    0.1
+                                                                                  LoMwantryavheurmsaabnisli,ty
+                                                                                                                                                                                                   0.0 Proporti0o.n1of Image 0A.r2ea Covered0.b3y Pedestri0a.n4s
+                                          0.00 Pro0p.o0r5tion o0f.I1m0age A0r.1ea5 Cove0r.2e0d by P0e.d2e5strian0s.30
+                                                                                                                                                                                                                                    (g)
+                                                                              (f)
+
+Figure 10. Pedestrian density and traversability analysis of scenes captured from egocentric view across ACME and 2 recent
+Social navigation datasets: SCAND (Karnan et al. 2022a) and MuSoHu (Nguyen et al. 2023).
+
+Robot Speech                                                                                                           Tele-operated robots Recall that the NUS and UEx robots were
+                                                                                                                       configured with onboard speakers and could actively play one of 3
+Trajectories collected in NUS, UEx, Miraikan, and Keio also                                                            utterances: `Excuse Me', `Attention! Robot Here' and `Please Give
+contain annotations of robot speech usage, indicating when and                                                         Way'. In the NUS and UEx subsets, we found `Excuse Me' and
+where robot speech was used during crowd navigation. We                                                                `Please Give Way' were used under similar interaction conditions,
+discovered that the robot operation method impacts robot speech                                                        and thus we combined them into a single category. Post-collection
+behavior during data collection and thus makes a distinction                                                           feedback from teleoperators suggests that the utterances correspond
+between the teleoperated NUS and UEx robots and the human-                                                             to two broad interaction functions:
+operated Miraikan and Keio suitcase robots.
+
+Prepared using sagej.cls
+                                                                     11
+
+Figure 11. Navigation scenarios from ACME with the same                      typically occurred in crowded scenes, where the robot
+number of detected pedestrians but presenting vast differences               needed to request passage to avoid collision.
+in the navigation challenge faced.                                        · "Attention Robot Here",: When pedestrians needed to be
+                                                                             alerted of the robot's presence, especially in situations of
+             (a) Scenes with Robot speech utterances in NUS data             low visibility (e.g., doorways/blind corners) or the robot
+                                                                             overtakes/passes by a distracted pedestrian (e.g., looking at a
+             (b) Scenes with Robot speech utterances in UEx data             phone) and there was a possibility of collision. In these cases,
+                                                                             speech served primarily as an awareness cue rather than an
+          (c) Scenes with speech utterances in Miraikan & Keio data          explicit request for passage.
+Figure 12. Robot speech usage in the NUS, UEx, Miraikan,
+and Keio subsets. Each marker corresponds to a frame in which        These usage patterns are also reflected in the FPV scenes
+a robot speech utterance was issued, plotted by pedestrian           corresponding to utterance timestamps. Fig 12 compares the
+density and traversability at that timestamp. Gray contour lines     proportion of image area inferred as traversable against the
+show the overall distribution of pedestrian density and              proportion of image area occupied by pedestrians at speech
+traversability within the corresponding data subset.                 timestamps. In both NUS and UEx, `Attention Robot Here' is used
+                                                                     at relatively lower pedestrian densities, whereas `Excuse Me/Please
+     · "Excuse Me/Please Give Way": When the robot's path            give way' is used in more crowded scenes for space negotiation.
+        was hindered by pedestrians or the robot moved in close      The plots also reveal an embodiment-dependent difference between
+        proximity to/overtook a person or group of people. This      the NUS and UEx robots. In the NUS subset, `Attention Robot
+                                                                     Here' is distributed over a wider range of pedestrian densities and
+                                                                     traversability values. This is consistent with the NUS platform
+                                                                     being a small quadruped at a maximum height of 40 cm from the
+                                                                     ground, making it less visually salient in crowds than the 1.33 m
+                                                                     tall UEx shadow robot.
+
+                                                                     Human Operated Robots For the suitcase-robot trajectories
+                                                                     in Miraikan and Keio, the human operators pressed a button on
+                                                                     the suitcase handle interface whenever they verbally said `Excuse
+                                                                     Me' during a trajectory recording. Because the human operators
+                                                                     were physically connected to the robots and were adept at crowd
+                                                                     navigation, pedestrians respond primarily to the accompanying
+                                                                     human rather than the inconspicuous suitcase as an autonomous
+                                                                     social actor. As a result, `Excuse Me' occurred only in the context
+                                                                     of causing disturbance to other pedestrians from the judgment of the
+                                                                     human operator. In contrast, when the robots were teleoperated in
+                                                                     NUS and UEx, the teleoperators were less in control and executed
+                                                                     speech more often. As a result, even though the combined duration
+                                                                     of the Miraikan and Keio data is comparable to that of the combined
+                                                                     NUS and UEx subsets, speech usage is substantially lower in the
+                                                                     suitcase-robot data as shown in Fig 12c.
+
+                                                                        In Miraikan and Keio, when the accompanying human operators
+                                                                     caused disturbance to other pedestrians and uttered `Excuse Me',
+                                                                     the robots often were not in the immediate vicinity of any other
+                                                                     pedestrian. This is because disturbances in Miraikan and Keio
+                                                                     often took the form of causing other pedestrians to change course
+                                                                     before getting close to them, or cutting through empty space where
+                                                                     pedestrians were interacting with each other or with objects in
+                                                                     the environment (the reasonable way to drive the robot in high-
+                                                                     density situations based on the operators' judgment). During these
+                                                                     disturbance events, the robot may not be physically close to other
+                                                                     pedestrians. This may be the underlying reason that the data in Fig
+                                                                     12c on Miraikan and Keio concentrates towards higher traversable
+                                                                     area proportions and lower pedestrian image area proportions.
+
+                                                                        Finally, we emphasize that the quantities in Fig 12 are computed
+                                                                     in FPV image space with trained models for detecting pedestrians
+                                                                     and traversability. They should not be interpreted as direct
+                                                                     metric measurements of crowd density or navigable free space.
+                                                                     These quantities are affected by camera intrinsics, extrinsics, and
+                                                                     segmentation quality. With respect to speech usage patterns, the
+                                                                     most reliable interpretation is not that a universal visual threshold
+                                                                     determines when speech is used, but rather that robot-speech is
+                                                                     a situated, embodiment-dependent navigation action whose use
+                                                                     correlates with visually constrained and socially interactive scenes.
+
+                                                                     Comparison to a Geometric Planner
+
+                                                                     Raj et al. (2024) defined "social-compliance" of motion planners
+                                                                     using the Hausdorff distance between the global plan generated
+                                                                     by the planner and the expert trajectory. We hypothesize that our
+                                                                     dataset, with its focus on capturing challenging scenarios, would
+                                                                     reveal more situations where such context-and-norm-unaware
+
+Prepared using sagej.cls
+12                                                                                                       Journal Title XX(X)
+
+                         Hausdorff Distances              TEB Planner Failures per 5 meters       TEB Plan Failures per minute
+
+              14                                    2.0                                      4.0
+
+              12                                                                             3.5
+
+              10                                    1.5                                      3.0
+
+Distance (m)  8                                                                              2.5
+
+              6                                     1.0                                      2.0
+
+              4                                                                              1.5
+
+              2                                     0.5                                      1.0
+
+              0                                                                              0.5
+
+                  SCAND   MuSoHu              ACME  0.0 SCAND         MuSoHu  ACME           0.0  SCAND  MuSoHu  ACME
+
+Figure 13. Although the distribution of Hausdorff distances between the expert trajectory and TEB remains similar across
+datasets, the higher planner failure rates showcase that off-the-shelf planners have more difficulty navigating in the scenes
+captured in ACME compared to other datasets.
+
+planners would be deemed socially noncompliant. We perform an         Dataset Analysis: Pedestrian Trajectory
+analysis identical to that of Raj et al. (2024), by sampling future   Analysis from BEV data
+odometry goals (5m ahead of the robot's current position at a
+1Hz rate) and measure the Hausdorff distance between the plan         For comparisons among trajectory prediction datasets, we first
+generated by move base (in contrast to Raj et al. (2024), we use      analyze basic statistics, i.e., duration, speed, and density. We
+the TEB local planner (Ro¨smann et al. 2017) to emulate real-         then benchmark state-of-the-art trajectory prediction models to
+world testing conditions) and the expert trajectory. Our experiments  compare with the combined ETH (Pellegrini et al. 2009a) and
+revealed an interesting phenomenon: as shown in Fig 13.a, the         UCY (Lerner et al. 2007) dataset. Lastly, to examine whether our
+undirected Hausdorff distance between the TEB planner and the         dataset captures diverse human behavior, we compare ACME's sub-
+expert trajectory remains similar across all datasets. However,       datasets from different countries and semantic environment tags,
+analysis of the failure rate of the planners reveals a clear trend    using context-dependent metrics. We revealed several differences
+(Fig. 13 b): scenes in the ACME dataset are far more challenging to   in human navigation behavior from different cultures. Table 5
+navigate than SCAND and MuSoHu, resulting in 2x more failures         shows the quantity of our ACME dataset compared to prior datasets
+per minute and 4x per 5 meters of data compared to the dataset        that contain human-verified pedestrian trajectory annotations in
+with the second highest failure rate (SCAND). We verify that the      the metric space. Compared to the second largest dataset, the
+primary mode of planner failure across the dataset is the presence    TBD dataset (Wang et al. 2024a), ACME is almost 4 times larger
+of pedestrians at the sampled goal position for the planner, thus     by duration, and contains 7 times more pedestrian trajectories.
+directly correlating with the crowd density that the robot must       Additionally, the TBD dataset only contains data at one location.
+navigate through.
+                                                                         We additionally compare the statistics of our dataset and
+Benchmarking Vision Navigation models                                 representative datasets, extending the evaluation by Rudenko et al.
+                                                                      (2020a). In particular, we use the following metrics: (1) Tracking
+We showcase the utility of ACME for training and testing general-     Duration (s): average time duration of the trajectories. (2) Motion
+purpose navigation agents by benchmarking two SoTA navigation         Speed (m/s): average speed of the trajectories. (3) Minimum
+models. Specifically, we focus on models designed for real-world      Distance Between People (m): minimum Euclidean distance
+vision navigation with zero-shot or few-shot transfer to novel        between any two people, averaged over frames, which partially
+environments and embodiments, namely ViNT (Shah et al. 2023)          reflects overall dataset density. The perception noise metric from
+and NoMAD (Sridhar et al. 2024). We evaluate model performance        Rudenko et al. (2020a) is not included in this analysis, as it is
+based on alignment to the expert trajectories with Final Destination  revealed in practice that this metric is heavily influenced by the
+Error (FDE), Average MSE on waypoints, and MAOE as proposed           implementation of our post-processing pipeline. For example, a
+in Liu et al. (2025), as well as Total AOE (aggregate orientation     longer trajectory smoothing window will lower perception noise
+error across predicted waypoints). For reference values, we also      significantly, but at the cost of distorting the trajectories. And for
+list performance on the SCAND and MuSoHu datasets. Table 4            reasons similar to Wang et al. (2024a), trajectory curvature is not
+shows the results of the benchmark. As expected, both models          measured.
+perform well on the SCAND (since ViNT and NoMAD are
+trained on SCAND data as well) and relatively poorly on the           Tracking Duration As shown in Figure 15a, our dataset's mean
+MuSoHu and ACME dataset. While NoMAD's performance on                 tracking duration is not the highest, but with a large standard
+the MuSoHu and ACME dataset is very similar, ViNT performs            deviation (±45.1). The large variation is typically caused by
+better on MuSoHu than on ACME. The ease of using our dataset          wandering pedestrians and static pedestrians stopping for various
+for such benchmarks, paired with the location and embodiment          activities, such as ordering food or having a conversation with
+diversity, could bolster future work to investigate scenarios of      others. These pedestrian trajectories' durations are often long and
+failure and improve foundational navigation models to traverse        varied. Other datasets with a large presence of wandering and static
+human-inhabited spaces.                                               pedestrians also have large variances, such as the ATC (±64.7) and
+                                                                      TBD (±57.1) datasets. Among the sub-datasets, NUS, Miraikan,
+                                                                      UMich, and UBonn contain a moderate mix of high-duration
+                                                                      trajectories, while CMU and Keio contain a high number of high-
+                                                                      duration trajectories.
+
+                                                                      Average Speed As shown in Figure 15b, overall, the average
+                                                                      speed in our dataset is the lowest, caused by large numbers of static
+
+Prepared using sagej.cls
+                                                                                                                                   13
+
+Figure 14. Qualitative Results: Trajectories generated by SoTA foundational navigation models compared with the ground truth
+trajectories.
+
+Table 4. Performance Benchmark of SoTA foundational navigation models
+
+ViNT   ACME                     FDE (m)         MSE    Cosine Similarity      MAOE ()        Mean AOE ()               Total AOE ()
+NoMaD  SCAND
+       MuSoHu                0.85 ± 0.60  0.24 ± 0.30   0.95 ± 0.23       12.58 ± 26.51      8.24 ± 19.93             41.22 ± 99.64
+                             0.46 ± 0.52  0.11 ± 0.23   0.98 ± 0.13        5.48 ± 15.47      3.68 ± 11.31             18.41 ± 56.53
+       ACME                  0.83 ± 0.49  0.21 ± 0.34   0.96 ± 0.18                         10.16 ± 16.26             50.80 ± 81.30
+       SCAND                                                              14.39 ± 21.25
+       MuSoHu                1.44 ± 1.00  0.63 ± 0.77   0.93 ± 0.22                         11.74 ± 19.75             93.88 ± 158.00
+                             0.79 ± 0.92  0.30 ± 0.59   0.98 ± 0.12       20.68 ± 31.35      4.11 ± 10.73             32.89 ± 85.83
+                             1.53 ± 0.88  0.63 ± 0.77   0.94 ± 0.19        6.86 ± 16.39                               94.42 ± 138.16
+                                                                                            11.80 ± 17.27
+                                                                          18.83 ± 26.10
+
+Table 5. Dataset statistics comparison, for datasets with              Table 6. Performance Benchmark of SoTA trajectory prediction
+human-verified trajectories grounded in metric space.                  models. The data in each cell is ADE/FDE in meters (m).
+
+     Datasets                Duration     # Trajectories Freq (Hz)        Models            ETH/UCY       ACME        ACME *
+                              25 min                                                        0.34 / 0.71  0.40 / 0.80  0.75 / 1.50
+        ETH                  16.5 min     650          15               SocialGAN           0.23 / 0.47  0.30 / 0.58  0.54 / 1.05
+                               5 min                                                        0.22 / 0.48  0.39 / 0.74  0.71 / 1.39
+ Pellegrini et al. (2009a)    200 sec     786          2.5             Gupta et al. (2018)  0.22 / 0.44  0.31 / 0.59  0.56 / 1.09
+                              62 min                                                        0.21 / 0.41  0.31 / 0.59  0.54 / 1.06
+        UCY                  60+ min      157          2.5             AgentFormer
+                             626 min
+    Lerner et al. (2007)       9 min      313              2            Yuan et al. (2021)
+                             1416 min
+   Town Centre               630 min      3.5K         7.5                 SGNet
+                             2613 min
+Benfold and Reid (2011)                                                Wang et al. (2022b)
+
+    WildTrack                                                              TUTR
+
+ Chavdarova et al. (2018)                                                Shi et al. (2023)
+
+       JRDB                                                               MoFlow
+
+Martin-Martin et al. (2021)                                              Fu et al. (2025)
+
+       THO¨ R                             600+         100             * indicates the benchmark results on input trajectories with average
+                                                                       speed greater than 0.5m/s.
+  Rudenko et al. (2020a)                  10.3K        10
+
+        TBD                               1861         10
+
+    Wang et al. (2024a)                   10K          100             is lower. Moreover, NUS (±3.29), UMich (±5.69), and UBonn
+                                                                       (±9.10) have particularly great variation in crowd density.
+         SiT                              11K          120
+                                                                       Benchmarking SoTA Human Trajectory
+     Bae et al. (2023)                    72.1K        10              Prediction Models
+
+ THO¨ R-MAGNI                                                          An essential use case of the annotated BEV human trajectories is
+                                                                       to train trajectory prediction models. To demonstrate this use case,
+  Schreiter et al. (2025)                                              we benchmarked 6 models that represent state-of-the-art trajectory
+                                                                       predictors from different eras: SocialGAN (Gupta et al. 2018),
+         Bi3                                                           AgentFormer (Yuan et al. 2021), SGNet (Wang et al. 2022b), TUTR
+                                                                       (Shi et al. 2023), and MoFlow (Fu et al. 2025). Consistent with
+  Stratton et al. (2026a)                                              prior benchmarks, the trajectory annotations were downsampled
+                                                                       to 2.5Hz. Then, the models were provided 8 timestamps of the
+      ACME                                                             trajectory histories (3.2s) and generated predictions for the future
+                                                                       12 timestamps (4.8s). The models were evaluated stochastically
+            (Ours)                                                     by sampling 20 trajectory predictions, and we took the minimum
+                                                                       average displacement errors (ADE) and final displacement errors
+pedestrians. However, our dataset has the highest standard deviation   (FDE) among the sampled trajectories as the results. We trained
+(±0.75), while the second highest is Edinburgh (±0.64) and the         the models in a cross-validation fashion on the five sub-datasets
+third highest is TBD (±0.52). This shows that our dataset contains     of the ETH and UCY datasets. Finally, we evaluated the models
+great variation in pedestrian motions. Among the sub-datasets, in      both on the combined ETH and UCY datasets and on our
+CMU and Keio, pedestrians have a low average speed due to a large      entire ACME dataset. The results from the cross-validations are
+presence of static pedestrians. In Miraikan, pedestrians' average      aggregated together by averaging over the minimum 20 ADEs and
+speed is also low, because the pedestrians' overall walking speed      the minimum 20 FDEs.
+tends to be slow to enjoy the museum, and there is also a moderate
+amount of static pedestrians (e.g., stopping to examine exhibitions).     The benchmarking results are shown in Table 6. The state-of-
+NUS (±0.90) and UBonn (±0.87) have a high variation in average         the-art models perform progressively better on the ETH and UCY
+speed.
+
+Minimum Distance Between People As shown in Figure 15c,
+our dataset is smaller than Edinburgh but larger than others.
+However, our dataset has the largest standard deviation (±4.76),
+while the second largest is Edinburgh (±3.5) and the third largest
+is THO¨ R (±1.6). This shows that our dataset has great variation in
+crowd density. Among the sub-datasets, in high population density
+locations such as NUS, Miraikan, and Keio, the average crowd
+density is high, while in the USA and Germany, crowd density
+
+Prepared using sagej.cls
+14                                                                                                    Journal Title XX(X)
+
+                                                                      Comparison across Datasets
+
+                                                                      A core contribution of our dataset is that it was collected at
+
+                                                                      diverse locations from 7 different institutions around the world,
+
+                                                                      allowing it to reflect differences in human behavior under different
+
+                                                                      environmental layouts and cultures. In this section, we dive deeper
+
+                                                                      into the annotated human trajectory data on the metric ground plane
+
+                                                                      to identify behavior differences and whether they are related to the
+
+                                                                      varying contexts. Based on the semantic tags assigned to the BEV
+
+                                                                      data and following Francis et al. (2025), we focus on three common
+
+                                                                      environmental layouts: open areas, wide corridors, and narrow
+
+                          (a)                                         corridors. We next identify which sub-datasets provide substantial
+
+                                                                      trajectory coverage for each environmental layout: UBonn, Keio,
+
+                                                                      NUS, Miraikan, and UMich for open areas; CMU, GMU, NUS,
+
+                                                                      Miraikan, and UMich for wide corridors; and CMU, NUS, and
+
+                                                                      Miraikan for narrow corridors.
+
+                                              (b)                     Instantaneous Speed Profiles We analyze walking speed at a
+                                                                      finer temporal resolution than before. Instead of summarizing each
+                                              (c)                     trajectory by its average speed, we use all instantaneous speeds
+                                                                      along all the trajectories and group the results by semantic scene tag.
+Figure 15. Trajectory statistics of our data compared to prior        To focus on walking behavior, we include only moving pedestrians,
+datasets with ± standard deviation. The statistics on the right       defined as trajectories with an average speed greater than 0.5 m/s
+side of the dashed lines are data for each of our sub-datasets.       (some instantaneous speeds may still fall below 0.5 m/s). Figure 16
+(a) duration in seconds. (b) average motion speed in meters per       shows the resulting speed distributions.
+second. (c) minimum distance between any two pedestrians
+over time in meters.                                                     We observe that speed distributions remain similar across
+                                                                      different environment layouts. NUS and Miraikan contain data
+combined dataset, consistent with the findings from their respective  across open areas, wide corridors, and narrow corridors, but
+papers. The newer models also generally perform better on our         the locations' speed distributions are similar. UMich's pedestrian
+ACME dataset, except for SGNet, which only performs slightly          speed distributions are also similar between open areas and wide
+better than SocialGAN, and AgentFormer, whose performance is on       corridors. CMU's pedestrian speed distributions are also similar
+par with the most recent Moflow. All models perform worse on our      between wide corridors and narrow corridors. This shows that
+dataset when compared to the results achieved on ETH and UCY,         culture and general location attributes dictate walking speed more
+with ADE and FDE performances dropping by 0.1m and 0.15m on           than environmental layout contexts.
+average.
+                                                                         Pedestrians in UBonn and NUS exhibit higher walking speeds,
+   Our dataset contains a mixture of static and dynamic pedestrians,  which may be partly explained by the prevalence of outdoor
+while most pedestrians in ETH and UCY are only dynamic. Similar       settings--all UBonn locations are outdoors, and NUS also includes
+to the evaluation protocol in the TBD dataset (Wang et al. 2024a),    many outdoor scenes. In contrast, pedestrians in higher-density
+we additionally benchmarked the models on dynamic pedestrians         locations such as Miraikan and Keio tend to walk more slowly,
+only. Because the ADE and FDE of the static pedestrians are           likely due to the limited space available for navigation. Besides,
+near zero, we evaluated the models on the dynamic pedestrian          Miraikan is a museum environment, so visitors often slow down or
+trajectories of our dataset only (average speed > 0.5m/s), and        stop completely to view exhibits.
+found that the models perform worse. As shown in Table 6, the
+ADE and FDE performances drop by 0.38m and 0.72m on average,          Passing Side Next, we analyze pedestrian behavior in terms
+respectively. These performance drops suggest that our ACME           of passing side preference. We first identify all pairs of dynamic
+dataset presents a challenging evaluation setting and captures        trajectories that at any point are within 4 m of each other and
+aspects of human motion that are not sufficiently represented in the  record the point of closest approach for each pair, which we call an
+small-scale ETH and UCY datasets. This indicates that our dataset     interaction point. At each interaction point, we measure the relative
+can serve as a benchmark for assessing model generalization and       direction of one pedestrian with respect to the other's heading.
+robustness beyond existing datasets.                                  These directions characterize how pedestrians position themselves
+                                                                      during passing, overtaking, and following interactions. Figure 17
+                                                                      summarizes the results using radial bar charts.
+
+                                                                         Our analysis suggests that pedestrians' preferred passing side
+                                                                      tends to align with the local driving side. UBonn and UMich's
+                                                                      open space data show a strong tendency for other interacting
+                                                                      pedestrians to approach closest on the left side, meaning people
+                                                                      overwhelmingly pass on the right in Germany and in the US.
+                                                                      CMU, GMU, and UMich's wide corridor data, as well as CMU's
+                                                                      narrow corridor data, all demonstrate the conformity of passing on
+                                                                      the right in the US. However, in high-density Asian locations in
+                                                                      Japan and Singapore, passing side tendencies become less obvious.
+                                                                      While according to Miraikan and NUS's open space and wide
+                                                                      corridor data, people tend to pass on the left, this observation is less
+                                                                      pronounced in the narrow corridor data from Miraikan and NUS.
+
+                                                                         In other observations, in high-density locations such as Keio,
+                                                                      Miraikan, and NUS, significantly more interaction points occur at
+                                                                      the front and back of pedestrians. In crowded areas, pedestrians tend
+                                                                      to follow other pedestrians closely, forming lanes to navigate traffic.
+                                                                      Close following can result in more close encounters at the front and
+                                                                      the rear.
+
+Prepared using sagej.cls
+                                                                                                                                                          15
+
+Figure 16. Mean, median, and speed distribution of all trajectory segments capped at 5m/s. Only trajectories with average speed
+> 0.5m/s are included. The top yellow cluster data are from sub-datasets with significant open area data. The middle blue cluster
+data are from sub-datasets that contain significant wide corridor data. The bottom red cluster data are from sub-datasets that
+contain significant narrow corridor data.
+
+Prepared using sagej.cls
+16  Journal Title XX(X)
+
+Figure 17. Relative direction of pedestrians when interacting with each other. Interaction is defined when two pedestrians get to
+the closest point to each other, and their distance is < 4m. The top yellow cluster data are from sub-datasets with significant open
+area data. The middle blue cluster data are from sub-datasets that contain significant wide corridor data. The bottom red cluster
+data are from sub-datasets that contain significant narrow corridor data.
+
+Prepared using sagej.cls
+                                                                                                                                                          17
+
+Figure 18. Personal space, or average minimum distance of pedestrians when interacting with each other. Interaction is defined
+when two pedestrians get to the closest point to each other and their distance is < 4m. The top yellow cluster data are from
+sub-datasets with significant open area data. The middle blue cluster data are from sub-datasets that contain significant wide
+corridor data. The bottom red cluster data are from sub-datasets that contain significant narrow corridor data.
+
+Prepared using sagej.cls
+18                                                                                                        Journal Title XX(X)
+
+Personal Space Finally, we analyze human behavior in terms                  Ethical Approval
+of personal space. To perform this analysis, we used the same
+interaction points as the passing side analysis. Rather than counting       The collection of the ACME dataset involved human observational
+the number of interactions in each direction, we compute the                data across multiple international sites. Ethical approval or
+average closest-approach distance as a function of relative direction.      exemption was obtained by each participating institution's
+For each direction, we collect all interaction points where one             respective review board prior to data collection:
+pedestrian is located in that direction relative to another pedestrian's
+heading and average their Euclidean distances. Repeating this over               · Approved via Full/Expedited Review: Data collection
+all directions (±180) gives an estimate of direction-dependent                      procedures were reviewed and approved by the Insti-
+personal space. The resulting aggregated personal spaces by sub-                    tutional Review Boards at Carnegie Mellon University
+datasets and BEV semantic tags are shown in Figure 18.                              (STUDY2021 00000199), the University of Extremadura
+                                                                                    (89//2025 and 214//2025), Keio University, Faculty of Sci-
+   Comparisons between open spaces and corridors in the NUS,                        ence and Technology (2026-039), and Miraikan's ethical
+Miraikan, and UMich data suggest that lateral personal space                        approval was obtained under Keio University and Miraikan's
+becomes narrower in corridor environments. This indicates that                      own legal team.
+environmental layout affects personal space, as pedestrians appear
+to tolerate smaller side clearances in constrained spaces. However,              · Exempt Status: The review boards at the National Uni-
+these lateral differences should not be attributed too strongly to                  versity of Singapore (NUS-IRB-2024-476), the University
+culture, since corridor widths may vary even within the same tagged                 of Michigan (HUM00268385), George Mason University
+semantic category (wide or narrow).                                                 (STUDY00000382), and the University of Bonn determined
+                                                                                    that the observational data collection in public spaces did
+   In open spaces, frontal personal space appears similar across                    not constitute human subjects research requiring full review,
+various locations, with Germany's slightly lower and the US's                       granting an exempt status.
+slightly larger. In wide and narrow corridors, CMU, GMU, UMich,
+and NUS's data show that personal space tends to be larger at the           Funding
+front in the US and Singapore, closer to 2.5m.
+                                                                            This research project is supported by A*STAR under its National
+Conclusion and Discussion                                                   Robotics Programme (NRP) (award M23NBK0053); the JST
+                                                                            ASPIRE Program (JPMJAP2501); NSF 2531320 Public Space
+In this work, we presented ACME, the first dataset to systematically        Robotics: Community-Driven Models for Social Navigation and
+capture social navigation and pedestrian trajectories across multiple       Communication; the National Science Foundation (grants 2350352
+cultural contexts and robot embodiments. ACME combines                      and 2531320); the Spanish Government under grant PID2022-
+contributions from 8 data collection teams from culturally                  137344OB-C31 (MCIN/AEI/10.13039/501100011033/FEDER,
+and geographically unique locations, thus providing a unique                UE); and the German Federal Ministry of Research, Technology
+opportunity to study how navigation behaviors and social norms              and Space (BMFTR) under the Robotics Institute Germany (RIG),
+vary across geography, environment, and robot morphology.                   grant No. 16ME0999.
+
+   To the best of our knowledge, ACME is the largest multi-                 Data Accessibility Statement
+modal social navigation dataset featuring human demonstrations.
+It provides 29.35 hours of onboard robot data (approximately                The ACME dataset and associated research materials will be
+1.4 times the size of MuSoHu) and 43.5 hours of pedestrian
+trajectory data (roughly 7 times the volume of comparable datasets          hosted at Hugging Face rather than uploaded directly as research
+like TBD and TH"OR-MAGNI). Additionally, ACME introduces
+unique features, including 5 distinct robot embodiments and explicit        data files. Currently, because of privacy concerns, we are sharing
+robot-crowd interactions through robot speech. To maximize the
+utility of the dataset, data with no pedestrians is filtered out, tracking  the dataset with the reviewers privately via a password-protected
+information of anonymized pedestrians is included, the dynamic
+trajectories from top-down BEV videos are human-verified and                Box in the following link:    . The repository will
+tagged semantically, and each robot trajectory is tagged with
+relevant scenarios to ease data lookup.                                     provide access to multi-modal data, including egocentric RGB, 3D
+
+   Analysis of the dataset showed that ACME captures more                   LiDAR, odometry, calibration information, interaction annotations,
+complex scenarios and pedestrian trajectories than prior datasets
+while also offering interesting insights into pedestrian behaviors          scenario tags, and context semantic segmentation and human-
+across cultures and contexts and embodiment-dependent interaction
+behaviors.                                                                  verified pedestrian trajectory annotations from overhead views.
+
+   In the future, we aim to collect data in more open settings with         For the public release, data collected at each location will
+full maps for better localization, possibly leveraging pedestrian
+trajectory annotations to enhance localization robustness to                comply with the privacy, anonymization, and institutional review
+dynamic pedestrians. Robust localization in dynamic environments
+is needed to achieve the projection of pedestrian trajectory                requirements of the participating data-collection sites. Accordingly,
+annotations onto the robot's egocentric perspective, which unlocks
+additional utility such as first-person view trajectory prediction (Liu     some visual RGB data have been anonymized through face blurring
+et al. 2026). Currently, only robots used in Miraikan and Keio
+sub-datasets have accurate localization that is robust to dynamic           or full-body masking. However, we plan to release the dataset
+pedestrians. We additionally aim to expand to multiple robots in
+the same location to further investigate differences in pedestrian          publicly on Hugging Face via a CC BY license. Accompanying
+behaviors localized to specific cultures, and train culture and
+embodiment-aware social navigation policies.                                the dataset, all annotations tools and processing scripts will also
+
+                                                                            be made publicly available under Apache License 2.0.
+
+                                                                            References
+
+                                                                            Agrawal S, Ostermann-Myrau N, Dengler N and Bennewitz
+                                                                                 M (2026) Peroi: A pedestrian-robot interaction dataset for
+                                                                                 learning avoidance, neutrality, and attraction behaviors in
+                                                                                 social navigation. In: Proc. of IEEE International Conference
+                                                                                 on Robotics and Automation (ICRA).
+
+                                                                            Alahi A, Goel K, Ramanathan V, Robicquet A, Fei-Fei L and
+                                                                                 Savarese S (2016a) Social lstm: Human trajectory prediction
+                                                                                 in crowded spaces. In: Proceedings of the IEEE conference on
+                                                                                 computer vision and pattern recognition. pp. 961­971.
+
+                                                                            Alahi A, Goel K, Ramanathan V, Robicquet A, Fei-Fei L and
+                                                                                 Savarese S (2016b) Social lstm: Human trajectory prediction in
+
+Prepared using sagej.cls
+                                                                                                                             19
+
+     crowded spaces. In: Proc. IEEE Comput. Soc. Conf. Comput.        Francis A, Pe´rez-D'Arpino C, Li C, Xia F, Alahi A, Alami R,
+     Vis. Pattern Recognit. pp. 961­971.
+Alahi A, Ramanathan V and Fei-Fei L (2014) Socially-aware large-      Bera A, Biswas A, Biswas J, Chandra R, Chiang HTL, Everett
+     scale crowd forecasting. In: Proc. IEEE Conf. on Comput. Vis.
+     and Pattern Recognit. pp. 2203­2210.                             M, Ha S, Hart J, How JP, Karnan H, Lee TWE, Manso
+Bae JW, Kim J, Yun J, Kang C, Choi J, Kim C, Lee J, Choi J
+     and Choi JW (2023) Sit dataset: socially interactive pedestrian  LJ, Mirsky R, Pirk S, Singamaneni PT, Stone P, Taylor AV,
+     trajectory dataset for social navigation robots. Advances in
+     neural information processing systems 36: 24552­24563.           Trautman P, Tsoi N, Va´zquez M, Xiao X, Xu P, Yokoyama
+Benfold B and Reid I (2011) Stable multi-target tracking in real-
+     time surveillance video. In: CVPR 2011. IEEE, pp. 3457­3464.     N, Toshev A and Mart´in-Mart´in R (2025) Principles and
+Bradwell HL, Winnington R, Thill S and Jones RB (2021)
+     Morphology of socially assistive robots for health and           guidelines for evaluating social robot navigation algorithms.
+     social care: A reflection on 24 months of research with
+     anthropomorphic, zoomorphic and mechanomorphic devices.          ACM Transactions on Human-Robot Interaction 14(2).
+     In: 2021 30th IEEE International Conference on Robot &
+     Human Interactive Communication (RO-MAN). IEEE, pp.              Fu Y, Yan Q, Wang L, Li K and Liao R (2025) Moflow:
+     376­383.
+Brscic´ D, Kanda T, Ikeda T and Miyashita T (2013) Person tracking    One-step flow matching for human trajectory forecasting via
+     in large public spaces using 3-d range sensors. IEEE Trans. on
+     Human-Machine Syst. 43(6): 522­534.                              implicit maximum likelihood estimation based distillation. In:
+Chavdarova T, Baque´ P, Bouquet S, Maksai A, Jose C, Bagautdinov
+     T, Lettry L, Fua P, Van Gool L and Fleuret F (2018) Wildtrack:   Proceedings of the Computer Vision and Pattern Recognition
+     A multi-camera hd dataset for dense unscripted pedestrian
+     detection. In: Proceedings of the IEEE Conference on             Conference. pp. 17282­17293.
+     Computer Vision and Pattern Recognition (CVPR).
+Che Y, Okamura AM and Sadigh D (2020) Efficient and                   Gupta A, Johnson J, Fei-Fei L, Savarese S and Alahi A (2018)
+     trustworthy social navigation via explicit and implicit robot­
+     human communication. IEEE Transactions on Robotics 36(3):        Social gan: Socially acceptable trajectories with generative
+     692­707.
+Chen C, Liu Y, Kreiss S and Alahi A (2019) Crowd-robot                adversarial networks. In: Proc. IEEE Comput. Soc. Conf.
+     interaction: Crowd-aware robot navigation with attention-
+     based deep reinforcement learning. In: 2019 international        Comput. Vis. Pattern Recognit. pp. 2255­2264.
+     conference on robotics and automation (ICRA). IEEE, pp.
+     6015­6022.                                                       Han JR, Vanniasinghe M, Sahak H, Rhinehart N and Bar-
+Chen H, Ding J, Li Y, Wang Y and Zhang XP (2024) Social
+     physics informed diffusion model for crowd simulation. In:       foot TD (2025) Ratatouille: Imitation learning ingredients
+     Proceedings of the AAAI Conference on Artificial Intelligence,
+     volume 38. pp. 474­482.                                          for real-world social robot navigation. arXiv preprint
+Chen YF, Liu M, Everett M and How JP (2017) Decentralized
+     non-communicating multiagent collision avoidance with deep       arXiv:2509.17204 .
+     reinforcement learning. In: 2017 IEEE international
+     conference on robotics and automation (ICRA). IEEE, pp. 285­     Haring KS, Silvera-Tawil D, Takahashi T, Watanabe K and Velonaki
+     292.
+Cheng AC, Ji Y, Yang Z, Gongye Z, Zou X, Kautz J, Biyik               M (2016) How people perceive different robot types: A direct
+     E, Yin H, Liu S and Wang X (2024) Navila: Legged robot
+     vision-language-action model for navigation. arXiv preprint      comparison of an android, humanoid, and non-biomimetic
+     arXiv:2412.04453 .
+De Heuvel J, Corral N, Kreis B, Conradi J, Driemel A and              robot. In: 2016 8th international conference on knowledge and
+     Bennewitz M (2023) Learning depth vision-based personalized
+     robot navigation from dynamic demonstrations in virtual          smart technology (kst). IEEE, pp. 265­270.
+     reality. In: 2023 IEEE/RSJ International Conference on
+     Intelligent Robots and Systems (IROS). IEEE, pp. 6757­6764.      Haring KS, Watanabe K, Velonaki M, Tossell CC and Finomore
+Dutta A and Zisserman A (2019) The via annotation software for
+     images, audio and video. In: Proceedings of the 27th ACM         V (2018) Ffab--the form function attribution bias in human­
+     international conference on multimedia. pp. 2276­2279.
+Epley N, Waytz A and Cacioppo JT (2007) On seeing human:              robot interaction. IEEE Transactions on Cognitive and
+     a three-factor theory of anthropomorphism. Psychological
+     review 114(4): 864.                                              Developmental Systems 10(4): 843­851.
+
+                                                                      Hart J, Mirsky R, Xiao X, Tejeda S, Mahajan B, Goo J, Baldauf
+
+                                                                      K, Owen S and Stone P (2020) Using human-inspired signals
+
+                                                                      to disambiguate navigational intentions. In: International
+
+                                                                      Conference on Social Robotics. Springer, pp. 320­331.
+
+                                                                      Helbing D and Molnar P (1995) Social force model for pedestrian
+
+                                                                      dynamics. Physical review E 51(5): 4282.
+
+                                                                      Hirose N, Sadeghian A, Va´zquez M, Goebel P and Savarese S
+
+                                                                      (2018) Gonet: A semi-supervised deep learning approach for
+
+                                                                      traversability estimation. In: 2018 IEEE/RSJ international
+
+                                                                      conference on intelligent robots and systems (IROS). IEEE, pp.
+
+                                                                      3044­3051.
+
+                                                                      Hirose N, Shah D, Sridhar A and Levine S (2023) Sacson: Scalable
+
+                                                                      autonomous control for social navigation. IEEE Robotics and
+
+                                                                      Automation Letters 9(1): 49­56.
+
+                                                                      Huang R, Xue H, Pagnucco M, Salim FD and Song Y (2025)
+
+                                                                      Vision-based multi-future trajectory prediction: A survey.
+
+                                                                      IEEE Transactions on Neural Networks and Learning Systems
+
+                                                                      .
+
+                                                                      Jocher G, Qiu J and Chaurasia A (2023) Ultralytics YOLO.
+
+                                                                      URL             https://github.com/ultralytics/
+
+                                                                      ultralytics.
+
+                                                                      Kannan SS, Lee A and Min BC (2021) External human-machine
+
+                                                                      interface on delivery robots: Expression of navigation intent
+
+                                                                      of the robot. In: 2021 30th IEEE international conference on
+
+                                                                      robot & human interactive communication (RO-MAN). IEEE,
+
+                                                                      pp. 1305­1312.
+
+                                                                      Karnan H, Nair A, Xiao X, Warnell G, Pirk S, Toshev A, Hart J,
+
+                                                                      Biswas J and Stone P (2022a) Socially compliant navigation
+
+                                                                      dataset (scand): A large-scale dataset of demonstrations for
+
+                                                                      social navigation. IEEE Robotics and Automation Letters 7(4):
+
+Prepared using sagej.cls
+20                                                                    Journal Title XX(X)
+
+     11807­11814.                                                          TPAMI.2021.3070543.
+Karnan H, Nair A, Xiao X, Warnell G, Pirk S, Toshev A, Hart J,        Mavrogiannis C, Baldini F, Wang A, Zhao D, Trautman P, Steinfeld
+
+     Biswas J and Stone P (2022b) Socially compliant navigation            A and Oh J (2023) Core challenges of social robot navigation:
+     dataset (scand): A large-scale dataset of demonstrations for          A survey. ACM Transactions on Human-Robot Interaction
+     social navigation. IEEE Robotics and Automation Letters 7(4):         12(3): 1­39.
+     11807­11814.                                                     Mead R and Mataric MJ (2012) A probabilistic framework
+Keselman L, Shih K, Hebert M and Steinfeld A (2023) Optimizing             for autonomous proxemic control in situated and mobile
+     algorithms from pairwise user preferences. In: 2023 IEEE/RSJ          human-robot interaction. In: Proceedings of the seventh
+     International Conference on Intelligent Robots and Systems            annual ACM/IEEE international conference on Human-Robot
+     (IROS). IEEE, pp. 4161­4167.                                          Interaction. pp. 193­194.
+Kirby R (2010) Social robot navigation. Carnegie Mellon               Mohamed A, Qian K, Elhoseiny M and Claudel C (2020) Social-
+     University.                                                           stgcnn: A social spatio-temporal graph convolutional neural
+Kong Y, Song D, Liang J, Manocha D, Yao Z and Xiao X                       network for human trajectory prediction. In: Proc. IEEE/CVF
+     (2025) Autospatial: Visual-language reasoning for social robot        Conf. on Comput. Vis. and Pattern Recognit. (CVPR).
+     navigation through efficient spatial reasoning learning. In:     Muhammad K, Ullah A, Lloret J, Del Ser J and De Albuquerque
+     2025 IEEE/RSJ International Conference on Intelligent Robots          VHC (2020) Deep learning for safe autonomous driving:
+     and Systems (IROS). IEEE, pp. 11298­11304.                            Current challenges and future directions. IEEE Transactions
+Kuribayashi M, Uehara K, Wang A, Morishima S and Asakawa                   on Intelligent Transportation Systems 22(7): 4316­4336.
+     C (2025) Wanderguide: Indoor map-less robotic guide for          Narasimhan S, Tan AH, Choi D and Nejat G (2024) Olivia-nav:
+     exploration by blind people. In: Proceedings of the 2025 CHI          An online lifelong vision language approach for mobile robot
+     Conference on Human Factors in Computing Systems, CHI '25.            social navigation. arXiv preprint arXiv:2409.13675 .
+     New York, NY, USA: Association for Computing Machinery.          Nguyen DM, Nazeri M, Payandeh A, Datar A and Xiao X
+     ISBN 9798400713941. DOI:10.1145/3706598.3713788. URL                  (2023) Toward human-like social robot navigation: A large-
+     https://doi.org/10.1145/3706598.3713788.                              scale, multi-modal, social human navigation dataset. In: 2023
+Lerner A, Chrysanthou Y and Lischinski D (2007) Crowds by                  IEEE/RSJ International Conference on Intelligent Robots and
+     example. Comput. Graph. Forum 26(3): 655­664.                         Systems (IROS). IEEE, pp. 7442­7447.
+Li R, Li C, Ren D, Chen G, Yuan Y and Wang G (2023) Bcdiff:           Oh S, Hoogs A, Perera A, Cuntoor N, Chen CC, Lee JT, Mukherjee
+     Bidirectional consistent diffusion for instantaneous trajectory       S, Aggarwal J, Lee H, Davis L et al. (2011) A large-scale
+     prediction. Advances in Neural Information Processing                 benchmark dataset for event recognit. in surveillance video. In:
+     Systems 36: 14400­14413.                                              CVPR 2011. IEEE, pp. 3153­3160.
+Liu J, Zhou J, Ye K, Lin KY, Wang A and Liang J (2026) Egotraj-       Olson E (2011) Apriltag: A robust and flexible visual fiducial
+     bench: Towards robust trajectory prediction under ego-view            system. In: 2011 IEEE international conference on robotics
+     noisy observations. In: 2026 IEEE International Conference            and automation. IEEE, pp. 3400­3407.
+     on Robotics and Automation (ICRA). IEEE.                         Paez-Granados D, He Y, Gonon D, Jia D, Leibe B, Suzuki K and
+Liu S, Chang P, Huang Z, Chakraborty N, Hong K, Liang                      Billard A (2022a) Pedestrian-robot interactions on autonomous
+     W, McPherson DL, Geng J and Driggs-Campbell K (2023)                  crowd navigation: Reactive control methods and evaluation
+     Intention aware robot crowd navigation with attention-based           metrics. In: 2022 IEEE/RSJ International Conference on
+     interaction graph. In: 2023 IEEE International Conference on          Intelligent Robots and Systems (IROS). pp. 149­156. DOI:
+     Robotics and Automation (ICRA). IEEE, pp. 12015­12021.                10.1109/IROS47612.2022.9981705.
+Liu X, Li J, Jiang Y, Sujay N, Yang Z, Zhang J, Abanes J,             Paez-Granados D, He Y, Gonon D, Jia D, Leibe B, Suzuki K and
+     Zhang J and Feng C (2025) Citywalker: Learning embodied               Billard A (2022b) Pedestrian-robot interactions on autonomous
+     urban navigation from web-scale videos. In: Proceedings of            crowd navigation: Reactive control methods and evaluation
+     the Computer Vision and Pattern Recognition Conference. pp.           metrics. In: 2022 IEEE/RSJ International Conference on
+     6875­6885.                                                            Intelligent Robots and Systems (IROS). pp. 149­156. DOI:
+Macenski S, Foote T, Gerkey B, Lalancette C and Woodall W                  10.1109/IROS47612.2022.9981705.
+     (2022) Robot operating system 2: Design, architecture, and       Panigrahi B, Raj AH, Nazeri M and Xiao X (2023) A study on
+     uses in the wild. Science robotics 7(66): eabm6074.                   learning social robot navigation with multimodal perception.
+Majecka B (2009) Statistical models of pedestrian behaviour in the         arXiv preprint arXiv:2309.12568 .
+     forum. Master's thesis, School of Informatics, University of     Payandeh A, Song D, Nazeri M, Liang J, Mukherjee P, Raj
+     Edinburgh .                                                           AH, Kong Y, Manocha D and Xiao X (2025) Social-llava:
+Martin-Martin R, Patel M, Rezatofighi H, Shenoi A, Gwak J,                 Enhancing social robot navigation through human-language
+     Frankel E, Sadeghian A and Savarese S (2021) Jrdb: A dataset          reasoning. In: 2025 IEEE/RSJ International Conference on
+     and benchmark of egocentric robot visual perception of humans         Intelligent Robots and Systems (IROS). IEEE, pp. 17192­
+     in built environments. IEEE Trans. Pattern Anal. Mach. Intell.        17198.
+     .                                                                Pellegrini S, Ess A, Schindler K and van Gool L (2009a) You'll
+Mart´in-Mart´in R, Patel M, Rezatofighi H, Shenoi A, Gwak J,               never walk alone: Modeling social behavior for multi-target
+     Frankel E, Sadeghian A and Savarese S (2023) Jrdb: A dataset          tracking. In: Proc. IEEE Int. Conf. Comput. Vis. pp. 261­268.
+     and benchmark of egocentric robot visual perception of humans    Pellegrini S, Ess A, Schindler K and van Gool L (2009b) You'll
+     in built environments. IEEE Transactions on Pattern Analysis          never walk alone: Modeling social behavior for multi-target
+     and Machine Intelligence 45(6): 6748­6765. DOI:10.1109/               tracking. In: 2009 IEEE 12th International Conference on
+
+Prepared using sagej.cls
+                                                                      21
+
+     Computer Vision. pp. 261­268. DOI:10.1109/ICCV.2009.                  577­592.
+     5459260.                                                         Sridhar A, Shah D, Glossop C and Levine S (2024) Nomad:
+Pirk S, Lee E, Xiao X, Takayama L, Francis A and Toshev A (2022)
+     A protocol for validating social navigation policies. arXiv           Goal masked diffusion policies for navigation and exploration.
+     preprint arXiv:2204.05443 .                                           In: 2024 IEEE International Conference on Robotics and
+Poddar S, Mavrogiannis C and Srinivasa SS (2023) From crowd                Automation (ICRA). IEEE, pp. 63­70.
+     motion prediction to robot navigation in crowds. In:             Stratton A, Hauser K and Mavrogiannis C (2025) Characterizing the
+     Proceedings of the IEEE/RSJ International Conference on               complexity of social robot navigation scenarios. IEEE Robotics
+     Intelligent Robots and Systems (IROS). pp. 6765­6772.                 and Automation Letters 10(1): 184­191.
+Raj AH, Hu Z, Karnan H, Chandra R, Payandeh A, Mao L,                 Stratton A, Singamaneni PT, Goyal P, Alami R and Mavrogiannis
+     Stone P, Biswas J and Xiao X (2024) Rethinking social robot           C (2026a) Bi3: A biplatform, bicultural, biperson dataset
+     navigation: Leveraging the best of two worlds. In: 2024 IEEE          for social robot navigation. In: Proceedings of the IEEE
+     International Conference on Robotics and Automation (ICRA).           International Conference on Robotics and Automation (ICRA).
+     IEEE, pp. 16330­16337.                                           Stratton A, Singamaneni PT, Goyal P, Alami R and Mavrogiannis
+Robicquet A, Sadeghian A, Alahi A and Savarese S (2016) Learning           C (2026b) How human motion prediction quality shapes
+     social etiquette: Human trajectory understanding in crowded           social robot navigation performance in constrained spaces.
+     scenes. In: Leibe B, Matas J, Sebe N and Welling M (eds.)             Proceedings of the ACM/IEEE International Conference on
+     Comput. Vis. ­ ECCV 2016. ISBN 978-3-319-46484-8, pp.                 Human Robot Interaction (HRI) .
+     549­565.                                                         Svenstrup M, Bak T and Andersen HJ (2010) Trajectory planning
+Ro¨smann C, Hoffmann F and Bertram T (2017) Integrated online              for robots in dynamic human environments. In: 2010 IEEE/RSJ
+     trajectory planning and optimization in distinctive topologies.       International Conference on Intelligent Robots and Systems.
+     Robotics and Autonomous Systems 88: 142­153.                          IEEE, pp. 4293­4298.
+Rudenko A, Kucner TP, Swaminathan CS, Chadalavada RT, Arras           Takayama L and Pantofaru C (2009) Influences on proxemic
+     KO and Lilienthal AJ (2020a) Tho¨r: Human-robot navigation            behaviors in human-robot interaction. In: 2009 IEEE/RSJ
+     data collection and accurate motion trajectories dataset. IEEE        international conference on intelligent robots and systems.
+     Trans. Robot. Autom. 5(2): 676­682.                                   IEEE, pp. 5495­5502.
+Rudenko A, Palmieri L, Herman M, Kitani KM, Gavrila DM and            Taylor AV, Mamantov E and Admoni H (2022) Observer-
+     Arras KO (2020b) Human motion trajectory prediction: A                aware legibility for social navigation. In: 2022 31st IEEE
+     survey. The International Journal of Robotics Research 39(8):         International Conference on Robot and Human Interactive
+     895­935.                                                              Communication (RO-MAN). IEEE, pp. 1115­1122.
+Samavi S, Lem A, Sato F, Chen S, Gu Q, Yano K, Schoellig AP and       Torrejo´n A, Zapata N, Bonilla L, Bustos P and Nu´n~ez P (2024)
+     Shkurti F (2025) Sicnav-diffusion: Safe and interactive crowd         Design and development of shadow: A cost-effective mobile
+     navigation with diffusion trajectory predictions. IEEE Robotics       social robot for human-following applications. Electronics
+     and Automation Letters .                                              (Switzerland) 13(17).
+Schreiter T, Rodrigues de Almeida T, Zhu Y, Gutierrez Maestro         Trautman P and Krause A (2010) Unfreezing the robot: Navigation
+     E, Morillo-Mendez L, Rudenko A, Palmieri L, Kucner TP,                in dense, interacting crowds. In: 2010 IEEE/RSJ International
+     Magnusson M and Lilienthal AJ (2025) Tho¨r-magni: A large-            Conference on Intelligent Robots and Systems. IEEE, pp. 797­
+     scale indoor motion capture recording of human movement               803.
+     and robot interaction. The International Journal of Robotics     Trautman P, Ma J, Murray RM and Krause A (2015) Robot
+     Research 44(4): 568­591.                                              navigation in dense human crowds: Statistical models and
+Shah D, Sridhar A, Dashora N, Stachowicz K, Black K, Hirose                experimental studies of human­robot cooperation. The
+     N and Levine S (2023) Vint: A foundation model for visual             International Journal of Robotics Research 34(3): 335­356.
+     navigation. arXiv preprint arXiv:2306.14846 .                    Van Den Berg J, Snape J, Guy SJ and Manocha D (2011)
+Shi L, Wang L, Zhou S and Hua G (2023) Trajectory                          Reciprocal collision avoidance with acceleration-velocity
+     unified transformer for pedestrian trajectory prediction. In:         obstacles. In: 2011 IEEE International Conference on Robotics
+     Proceedings of the IEEE/CVF International Conference on               and Automation. IEEE, pp. 3475­3482.
+     Computer Vision. pp. 9675­9684.                                  Wang A, Mavrogiannis C and Steinfeld A (2022a) Group-based
+Singamaneni PT, Bachiller-Burgos P, Manso LJ, Garrell A, Sanfeliu          motion prediction for navigation in crowded environments. In:
+     A, Spalanzani A and Alami R (2024) A survey on socially               Conference on Robot Learning. PMLR, pp. 871­882.
+     aware robot navigation: Taxonomy and future challenges. The      Wang A, Sato D, Corzo Y, Simkin S, Biswas A and Steinfeld A
+     International Journal of Robotics Research 43(10): 1533­              (2024a) Tbd pedestrian data collection: Towards rich, portable,
+     1572.                                                                 and large-scale natural pedestrian data. In: 2024 IEEE
+Song D, Liang J, Payandeh A, Raj AH, Xiao X and Manocha                    International Conference on Robotics and Automation (ICRA).
+     D (2024) Vlm-social-nav: Socially aware robot navigation              pp. 637­644. DOI:10.1109/ICRA57147.2024.10610335.
+     through scoring using vision-language models. IEEE Robotics      Wang C, Wang Y, Xu M and Crandall DJ (2022b) Stepwise goal-
+     and Automation Letters .                                              driven networks for trajectory prediction. IEEE Robotics and
+Sorokowska A, Sorokowski P, Hilpert P, Cantarero K, Frackowiak             Automation Letters 7(2): 2716­2723.
+     T, Ahmadi K, Alghraibeh AM, Aryeetey R, Bertoni A,               Wang J, Liu D, Chen J, Da J, Qian N, Man TM and Soh H
+     Bettache K et al. (2017) Preferred interpersonal distances: A         (2024b) Genie: A generalizable navigation system for in-the-
+     global comparison. Journal of cross-cultural psychology 48(4):        wild environments. arXiv preprint arXiv:2506.17960 .
+
+Prepared using sagej.cls
+22                                                                   Journal Title XX(X)
+
+Wang W, Wang R, Mao L and Min BC (2023) Navistar: Socially
+     aware robot navigation with hybrid spatio-temporal graph
+     transformer and preference learning. In: 2023 IEEE/RSJ
+     International Conference on Intelligent Robots and Systems
+     (IROS). IEEE, pp. 11348­11355.
+
+Xiao L, Song D, Xiao X and Yamasaki T (2026) E-socialnav:
+     Efficient socially compliant navigation with language models.
+     In: ICASSP 2026-2026 IEEE International Conference on
+     Acoustics, Speech and Signal Processing (ICASSP). IEEE, pp.
+     20077­20081.
+
+Xie Z and Dames P (2023) Drl-vo: Learning to navigate through
+     crowded dynamic scenes using velocity obstacles. IEEE
+     Transactions on Robotics 39(4): 2700­2719.
+
+Xu W and Zhang F (2021) Fast-lio: A fast, robust lidar-inertial
+     odometry package by tightly-coupled iterated kalman filter.
+     IEEE Robotics and Automation Letters 6(2): 3317­3324.
+
+Yan Z, Duckett T and Bellotto N (2017) Online learning for human
+     classification in 3d lidar-based tracking. In: 2017 IEEE/RSJ
+     International Conf. on Intell. Robots and Syst. (IROS). IEEE,
+     pp. 864­871.
+
+Yan Z, Schreiberhuber S, Halmetschlager G, Duckett T, Vincze M
+     and Bellotto N (2020) Robot perception of static and dynamic
+     objects with an autonomous floor scrubber. Intelligent Service
+     Robotics 13(3): 403­417.
+
+Yuan Y, Weng X, Ou Y and Kitani KM (2021) Agentformer: Agent-
+     aware transformers for socio-temporal multi-agent forecasting.
+     In: Proceedings of the IEEE/CVF International Conference on
+     Computer Vision. pp. 9813­9823.
+
+Zhang Y, Sun P, Jiang Y, Yu D, Weng F, Yuan Z, Luo P, Liu
+     W and Wang X (2022) Bytetrack: Multi-object tracking by
+     associating every detection box. In: Avidan S, Brostow G,
+     Cisse´ M, Farinella GM and Hassner T (eds.) Computer Vision
+     ­ ECCV 2022. Cham: Springer Nature Switzerland. ISBN 978-
+     3-031-20047-2, pp. 1­21.
+
+Zhou B, Wang X and Tang X (2012) Understanding collective
+     crowd behaviors: Learning a mixture model of dynamic
+     pedestrian-agents. In: 2012 IEEE Conf. on Comput. Vis. and
+     Pattern Recognit. IEEE, pp. 2871­2878.
+
+Zhu Y, Yang SM, Magnusson M and Wang A (2026)
+     Hicrowd: Hierarchical crowd flow alignment for dense human
+     environments. In: 2026 IEEE International Conference on
+     Robotics and Automation (ICRA). IEEE.
+
+Prepared using sagej.cls
+                                                                                                                                                                                                                                                          23Table 7. Comparison with other Social Navigation Datasets
+
+Prepared using sagej.clsDataset# Tra-Trajectory            Sensors                                                                                                                                                                                          Nav Method      #    Location
+                       jectories  Duration                                                                                                                                                                                                                               Robots  (in/out)
+                                                                                                                                                                                                                                                               Human             Indoors
+                                    (min)                                                                                                                                                                                                                     operated      1
+                                                                                                                                                                                                                                                               Teleop       2      Both
+TBD (Wang et al.       20         264                      3D LiDAR, RGB-D Camera, 360 camera, IMU                                                                                                                                                                          0      Both
+                                                                                                                                                                                                                                                               Human        1    Indoors
+2024a)                                                                                                                                                                                                                                                        walking       1    Indoors
+                                                                                                                                                                                                                                                            Autonomous      1    Indoors
+SCAND (Karnan          138        522                      3D LiDAR, RGB-D Camera, Wheel Odometry, Visual Odometry                                                                                                                                                          1    Indoors
+                                                                                                                                                                                                                                                               Teleop       1      Both
+et al. 2022a)
+                                                                                                                                                                                                                                                            Autonomous      1      Both
+MuSoHu (Nguyen         285        1138        3D LiDAR, RGB-D Camera, IMU, Visual Odometry, 360 Camera, Microphone                                                                                                                                                          1    Outdoor
+                                                                                                                                                                                                                                                            Autonomous
+et al. 2023)                                                                                                                                                                                                                                                                1      Both
+                                                                                                                                                                                                                                                               Teleop       1    Outdoor
+HuRON (Hirose          541        4500                     2D LiDAR, 360 camera, Fisheye camera, Wheel Odometry                                                                                                                                                             3    Outdoor
+                                                                                                                                                                                                                                                               Teleop       2     Indoor
+et al. 2023)                                                                                                                                                                                                                                                                7
+                                                                                                                                                                                                                                                               Human               Both
+L-CAS (Yan et al.      3          49                       3D LiDAR                                                                                                                                                                                           operated,
+                                                                                                                                                                                                                                                            Autonomous
+2017)                                                                                                                                                                                                                                                          Teleop
+                                                                                                                                                                                                                                                               Teleop
+FLO-BOT (Yan et al.    6          27.5                     3D LiDAR, RGB-D camera, Stereo Camera, 2D LiDAR, OEM incremental
+                                                                                                                                                                                                                                                               Teleop
+2020)                                                      measuring wheel encoder, IMU
+                                                                                                                                                                                                                                                            Autonomous
+THOR (Rudenko          600        60                       3D LiDAR, Motion capture system, Eye-tracking Glasses
+                                                                                                                                                                                                                                                               Human
+et al. 2020a)                                                                                                                                                                                                                                                 operated,
+                                                                                                                                                                                                                                                               Teleop
+JRDB                   54         64                       3D LiDAR, 2D LiDAR, Omnidirectional Stereo Suite, RGB camera, RGB-D
+
+(Martin-Martin et al.                                      stereo camera, 6D IMU
+
+2021)
+
+Go Stanford 2          N/A        1002                     RGB-D Camera, Fisheye camera, Wheel encoders,
+
+(Hirose et al. 2018)
+
+Crowdbot               110        200+                     3D LiDAR, RGB-D Camera, Odometry, contact(Force/Torque sensor)
+
+(Paez-Granados
+
+et al. 2022a)
+
+SIT (Bae et al. 2023) N/A         20+                      3D LiDAR, 5x RGB Cameras, IMU, GPS-RTK
+
+CityWalker (Liu        N/A        900                      3D LiDAR, RGB Cameras, GPS
+
+et al. 2025)
+
+PeRoI (Agrawal         18699      67.2                               2D trajectory from bird's eye camera
+                                                           Motion Capture System, RGB Camera, Depth Camera
+et al. 2026)
+
+Bi3 (Stratton et al.   185        630
+
+2026a)
+
+ACME                   3013       1761                     3D-LiDAR, RGB(D) Camera, Overhead BEV Cameras, Odometry
+24                                                                        Journal Title XX(X)
+
+Appendix
+
+Miscellaneous Details                                                     Figure 19. Time Synchronization with timestamp embedded
+                                                                          QR Codes
+Data Curation Due to the distributed, multi-site, and multi-
+embodiment nature of ACME, the raw data streams differ slightly              Time-Synchronization between BEV and onboard data
+across subsets in terms of sensor availability, calibration quality, and  In order to time-synchronize the BEV camera feed with the
+recovery procedures. While all subsets follow the common data-            on-board robot data, we used a QR-code-based method, which
+collection protocols described in the main paper, some recordings         allowed post-hoc temporal syncing of the two data streams.
+experienced hardware or software issues that affected specific            This accommodated the use of commercial BEV cameras with
+modalities. We document these subset-specific notes here to support       limited SDKs (where direct integration with our ROS-based setup
+reproducibility and to help users select the appropriate subset and       was infeasible). To achieve temporal synchronization across these
+modalities for downstream tasks.                                          disconnected systems, the NUS, CMU, U-Mich, GMU, and UBonn
+                                                                          teams displayed a dynamic QR code that encoded the current local
+     · NUS: To account for sensor misalignment as an effect of            timestamp to each image sensor at the beginning of a recording
+        robot transport to different locations, we provide session-       session (Fig. 19). This permitted alignment of the data streams
+        wise manually corrected calibration values, as corrections on     during post-processing, which facilitated temporal consistency
+        top of the default calibration parameters.                        across all image-based sensor streams that were not directly
+                                                                          integrated into the ROS network. For Miraikan and Keio, time
+     · Miraikan and Keio: 2.2 hours of additional data do not             synchronization was achieved with manual frame selection based
+        contain image streams (due to an image-sensor connection          on recognizable events (e.g., the frame where someone is about
+        failure). These recordings (which still contain LiDAR and         to pick up the tag on the floor). Once a frame with an event/tag
+        Odometry data) are not included in the total dataset duration     was found in both data streams, the rest of the data can be time-
+        reported in the main paper.                                       synchronized by leveraging ROS bag timestamps for egocentric
+                                                                          data and BEV data's stable frame rate to obtain timestamps for any
+     · CMU: Robot odometry was lost due to a hardware                     given frame.
+        failure. Robot pose was recovered post-hoc using LiDAR-
+        inertial odometry (Xu and Zhang 2021). However, velocity
+        information is not available in the released processed data
+        and would require additional post-processing to recover.
+
+     · UEx: Velocity information was lost due to an issue with
+        the ZED 2i ROS 2 driver. We recovered velocity estimates
+        during post-processing using ICP over dense LiDAR scans.
+
+     · UBonn: A small number of trajectories contain camera
+        motion caused by a mounting issue, which can invalidate
+        the corresponding camera calibration. Another fraction
+        of trajectories contains `engagement' type interaction ­
+        the robot intentionally interacts with pedestrians to elicit
+        reactions (similar to Hirose et al. (2023)). These trajectories
+        have been tagged appropriately in the released metadata.
+
+   Sensor calibration. We additionally provide calibration
+information for the available onboard sensors in each subset.
+Calibration procedures varied across platforms depending on the
+robot hardware, sensor mounting, and information available from
+the robot or sensor manufacturers. We summarize the subset-
+specific calibration procedures below.
+
+     · NUS: We use the default calibration provided by the robot
+        manufacturer for the body-to-LiDAR and body-to-camera
+        transforms. Camera intrinsics were estimated using the
+        standard OpenCV camera calibration pipeline.
+
+     · Miraikan, Keio, CMU: Camera intrinsics were obtained
+        from the sensor manufacturer. Static extrinsic transforms
+        between the robot body and onboard sensors were set
+        based on physical measurements of the sensor mounting
+        configuration.
+
+     · GMU: Sensor extrinsics were manually calibrated using the
+        known dimensions of the 3D-printed mounting components.
+
+     · UMich: The Stretch platform provides a default camera
+        transform through its robot model. For the LiDAR, we used
+        motion capture to register the center of the LiDAR and
+        then computed the transform between the Stretch coordinate
+        frame and the LiDAR coordinate frame in the motion-
+        capture system.
+
+     · UEx: Sensor extrinsics were obtained from the SolidWorks
+        design of the robot platform. Camera intrinsics were
+        estimated using OpenCV calibration utilities: the standard
+        pinhole camera calibration pipeline for the ZED camera and
+        the fisheye calibration pipeline for the 360-degree camera.
+
+     · UBonn: Calibration information is provided for the available
+        onboard sensors. As noted above, trajectories in which the
+        camera moved due to the mounting issue have been tagged,
+        since the corresponding camera extrinsics may be invalid for
+        those sequences.
+
+Prepared using sagej.cls
+

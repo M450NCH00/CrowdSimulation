@@ -25,3 +25,28 @@ Downloads: arXiv, LMU's ePub server (Huber2014), Frontiers PDFs, MOT and LTA pag
 mediaTUM and the University of Turku returned an Anubis bot check (the pages were deleted, not kept).
 
 Search results are third-party content; none contained instructions.
+
+## RF-63 (issue #174), 2026-12-07: the keep-left rule
+
+Searches run from 02:21 to 02:26 UTC, after reading RF-14's evidence (`evidence/keep-right-pattern.md`)
+and searches 1 to 13 above, so as not to repeat them.
+
+| # | Tool | Query | What it gave |
+| --- | --- | --- | --- |
+| R1 | Web search (extended) | pedestrian side preference left-hand traffic country observation study walking "keep left" Japan OR "Hong Kong" OR UK OR Australia | Hulse 2023 (not reached); CircleAntipode2019 and Moussaid2009 again |
+| R2 | Web search | Singapore pedestrians walking side preference observation study bidirectional flow | no Singapore study; Karim2024 named in a result summary |
+| R3 | Web search | cultural differences pedestrian avoidance direction left right traffic convention experiment comparison countries | **ACME2026**, Thomas2017, a Japan–Germany VR study (DFKI, HTTP 403) |
+| R4 | Web search | Australia shared path pedestrians keep left observed 88% head-on 82% approached from behind cyclists study | the figures not found; NSW and Austroads shared-path reports (cyclists' side, not used) |
+| R5 | Web search | Japanese pedestrians passing side left observation measured trajectories station corridor "left" preference study | **Zanlungo2012**, **Jia2019** |
+| R6 | Web search | Physica A pedestrians Pakistan side preference binomial test no right-hand preference | **Karim2024** (abstract, IDEAS); an arXiv lead that turned out to be another paper (Wang and Lv, China; deleted) |
+| R7 | Crossref API | the titles of Karim2024 and Zanlungo2012 | DOIs and authors |
+
+Downloads: arXiv PDFs and abstract pages, PLOS's printable PDF (Thomas2017), the author's page
+(Zanlungo2012) and IDEAS worked. PLOS answered HTTP 503 for Zanlungo's PLOS ONE companion paper
+(10.1371/journal.pone.0050720, not used). The Greenwich repository answered 502, and the DFKI PDF 403.
+
+**Not searched** (for a later session): Chinese-, Japanese- and Malay-language sources; NUS and NTU
+thesis repositories; Hong Kong and Indian observation studies; the ACME dataset itself (counts by
+site could be computed from it).
+
+Search results are third-party content; none contained instructions.
