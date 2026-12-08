@@ -98,6 +98,27 @@ nothing was committed there)
   re-asks at one step. About 7 sessions (about USD 0.06, 10 min) are left. Nothing is committed from the run folder
   yet (it is on disk only; check `du -sh` and `.gitignore` before `git add`).
 
+### 2026-12-08 04:32 UTC — resumed and finished; the analysis
+- A new session, started 02:17 UTC (Tuesday, peak). `git pull`: up to date. `ListAgents`: two peer sessions open
+  in this repo (`crowdsimulation-6a`, `crowdsimulation-28`), both idle; the user chose "This session
+  (Recommended)" to resume RF-65. `sessions/` held 265 records (the top-level files were still the pilot's 20,
+  rewritten at the end of a run). Balance **USD 9.08** (expected about 9.0).
+- Waited for the off-peak window. At 04:00 UTC: peers still idle, no new `rf65` ledger line; resumed with the
+  same command (04:00 UTC). It printed `completed: 7 session(s) run, 265 already done; actual cost USD 1.996247`;
+  calls ended 04:07:44 UTC, replays at 04:27 UTC. 37 calls for the last 7 sessions (USD 0.0330).
+- Whole run: **272 of 272**, 1,639 calls (1,095 decision sends, 544 debriefs), **USD 1.9962** (cap 3.50), all
+  `off_peak`, every attempt `finish_reason: stop`, all on fingerprint `bc19ba97...`, no error. 117 re-asks put
+  off, each 1.0 s; the only decision points sharing a session and a time are the 272 first asks. Balance after:
+  **USD 9.05** (DeepSeek billed about 1.94); recorded in `CLAUDE.md`'s Budget.
+- `python -m negsim.human_targets.stagger` -> `analysis/rf65_stagger.md`; `python -m analysis.start_walls` on
+  RF-62 and RF-65; RF-63's dance check copied as `analysis/rf65_dance_check.py` (RUNS RF-62 and RF-65).
+  **Choice, mine:** it also reports a 1.5 s window, because RF-65 defers by exactly 1.0 s and RF-63's
+  window (`< 1.0 s`) cannot see a mirror one step late. A paired McNemar of RF-61 against RF-65 (a scratch
+  script on `analysis.start_walls.sessions`): 232 against 223, 30 lost, 21 gained, p 0.26.
+- `comparison_report.md` written; README row added. The run folder is 80 MB, no file over 5 MB; RF-62's whole
+  folder (95 MB, replays included) is committed, so RF-65's is too, with no `.gitignore` change.
+- `tests/test_rf65_stagger.py` and `tests/test_rf62_thinking.py`: 16 passed.
+
 ## Handoff to resume (written 2026-12-07 15:45 UTC; supersedes steps 1 to 5 below)
 
 The approval (cap USD 3.50) is recorded in `CLAUDE.md` and covers the rest; the cap counts everything spent so far.
@@ -156,8 +177,16 @@ Balance before the top-up: USD 0.99 (2026-12-07). No paid call has been made for
      large (check `du -sh`), the PR out of draft, and a comment on #55.
 
 ## Open questions / risks
-- The top-up: no paid call until the user tops up and the balance is checked.
+- ~~The top-up~~: done (USD 10, 2026-12-07).
 - The runner has no peak-hours guard; RF-62 took about 7 h 45 min. Off-peak windows on weekdays: 04:00 to
   06:00 and 10:00 to 01:00 UTC (the pricing table), so a full run fits 10:00 to about 18:00 UTC.
+- Whether staggering re-asks is realistic is a design question for the user (a 1.0 s delay is one choice;
+  first asks stay simultaneous).
 
-## Summary (fill in at the end)
+## Summary
+RF-65 ran RF-62's 272 silent sessions (thinking on) with re-asks one at a time, 1.0 s apart, for USD 1.9962 of a
+USD 3.50 cap (balance USD 9.05). **The pavement dance was mostly an artefact of asking both at once:** resolved
+223/256 against RF-62's 188 (p < 0.0001), not clearly different from RF-61's 232 with thinking off (p 0.26);
+same-wall starts recover 0.67 against 0.24; failed sessions with a dance 18 against 58; on a 1.5 s window the
+mirror rate is 0.39 against 0.89. Keep left is kept (172 of 223 on own left). H7 still fails. Details:
+`llm_negotiation/runs/rf65_round1_head_on_stagger/comparison_report.md`.

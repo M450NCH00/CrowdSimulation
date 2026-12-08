@@ -177,6 +177,8 @@ Budget:
   checked 2026-12-07 (1.00 just before it).
   Topped up by the user before issue #178's run (USD 10): **USD 10.99**, checked 2026-12-07
   (10.99 topped up, 0.00 granted).
+  After issue #178's run with its pilot (USD 1.9962 in the ledger, cap 3.50, paused at 265 of 272 sessions on
+  2026-12-07 and finished on 2026-12-08): **USD 9.05**, checked 2026-12-08 (9.08 just before the last 7 sessions).
 
 ### Phase 1 (on hold): the behaviour dataset
 The task from the first supervisor meeting, on hold since the second meeting.
