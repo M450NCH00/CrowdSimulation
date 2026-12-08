@@ -89,8 +89,9 @@ supported or partly supported (RF-14), and has no applicable target outside or o
 - **No target misses any more.** C1 now has keep left's own runs and agrees. So RF-66's open question, whether C1
   counts as "not tested" or "opposite", no longer decides the cell.
 - **The harm rests on one scenario of my design** `[design]`: the 1.75 m flow with 10 + 10 starting in single file.
-  Whether that scenario counts toward the verdict of record, and so whether this harm stands, is the user's decision.
-  With it, both versions of keep left harm. Without it, both are a trade-off and do not harm. Then the variant would be
+  Whether that scenario counts toward the verdict of record, and so whether this harm stands, was the user's decision.
+  *Decided by the user on 2026-12-08:* it counts, for now ("We will treat it as if it counts for now"). So the harm
+  stands and both versions of keep left are a finding, not promoted. With it, both versions of keep left harm. Without it, both are a trade-off and do not harm. Then the variant would be
   the first rule to help in every head-on pair while meeting every applicable target. But it is hand-made, not
   extracted.
 - **Grading the variant by RF-63's grade is my reading** `[design]`. RF-63 graded the behaviour, keeping left in

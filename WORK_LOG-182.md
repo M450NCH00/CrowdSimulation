@@ -49,9 +49,13 @@ this issue builds on its study code)
   `pair_interactions.jsonl`: keep left's extra ones in 10 + 10 are all opposite-direction near misses.
 - `runs/rf67_human_targets/findings.md`, README row. Tests: 16 passed. Committed outputs 38 MB; per-run logs ignored.
 
+### 2026-12-08 11:19 UTC — the user's decision on the 10 + 10 scenario
+- After I described the scenario, the user decided: "We will treat it as if it counts for now". The harm stands;
+  findings and README updated. Nothing promoted.
+
 ## Open questions / risks
-- **For the user:** keep left's harm rests on one scenario of my design (the 1.75 m flow, 10 + 10, single-file
-  starts). Whether it counts toward the verdict of record decides whether keep left harms.
+- **Decided by the user, 2026-12-08:** keep left's harm rests on one scenario of my design (the 1.75 m flow, 10 + 10,
+  single-file starts). It counts toward the verdict of record, for now, so keep left harms.
 - Why 10 + 10 is worse than plain ORCA while 20 + 20 is far better is not established (needs trajectories).
 - Grading the variant by RF-63's grade is my reading `[design]`.
 
