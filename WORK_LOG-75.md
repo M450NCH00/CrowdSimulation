@@ -71,6 +71,58 @@ round 2 keeps free steps in the continuous simulator.
   debriefs), 128 sessions cost about USD 0.13 to 0.30; the preview's worst case is USD 19.84 (every send at the
   reply cap, every retry). A 10-session pilot first will give the real count.
 
+### 2026-12-08 12:48 UTC — Approval, pricing check, pilot started
+- The user approved paid runs for #75 only, choosing "USD 0.50 (Recommended)". Recorded in `CLAUDE.md` (pending
+  item 1); `budget.cap_usd: 0.50` and the header's "PAID RUN" lines in the config.
+- Balance (DeepSeek's endpoint, 12:47 UTC): **USD 9.05** (9.05 topped up, 0.00 granted), as recorded.
+- Pricing page re-read (12:50 UTC, a fetch tool): every price, both model versions and the peak hours as in the table;
+  `date_checked` 2026-12-08, the row in `docs/pricing-check.md`, `tests/test_llm.py`'s pinned date (45 passed). The
+  runs from #138 to #178 did not record a check in that file.
+- **Correction:** I told the user the run would wait for off-peak "from 16:30 UTC". DeepSeek's peak hours are 01:00 to
+  04:00 and 06:00 to 10:00 UTC on weekdays, so Tuesday 12:48 UTC is off-peak already.
+- Pilot (`--client deepseek --confirm --limit 10`) started detached at 12:48:49 UTC (cmd PID 16668), log in the
+  session scratchpad.
+
+### 2026-12-08 13:08 UTC — Pilot: 0 of 10; the user's choice; the rest started
+- Pilot finished 12:52 UTC: 10 sessions, **USD 0.006510** (about USD 0.00065 a session, so about USD 0.08 for 128),
+  4 to 5 calls a session (1 decision each, and the debriefs). **Every session a collision, at 0.2 to 0.3 s.**
+- First plans (`decisions.jsonl`): 14 of 20 walk on (edge past, or "approach to a comfortable distance" while 0.8 m
+  apart), 4 creep, 2 wait, none back up; in every session at least one walks on. With 0.3 m between bodies, any
+  forward step collides before a re-ask (D5's 1 s gap), so a session resolves only if both first plans hold still.
+  Not an executor fault: "until 1.2 m" read at 0.8 m ends the step at once (`execute.py`, `_within`); the agents
+  walk forward in their own next steps. Some first replies were refused by the parser and re-asked as designed
+  (`until_at_distance_beyond_current`, `sidestep_standing_still`, `unknown_start`).
+- I asked the user; they chose **"Run 128, then add (Recommended)"**: finish the approved run on this layout, then
+  add a fairer layout (meeting from the stretch's two ends, a few metres apart) as a follow-up with its own cases
+  and approval.
+- The rest (118 sessions) started detached at 13:08:31 UTC (cmd PID 30604); the runner resumes after the pilot.
+
+### 2026-12-08 13:51 UTC — Run finished; analysis and report
+- The rest finished at 13:46 UTC: 128 of 128 sessions, **USD 0.085927** in 563 calls (the ledger agrees), every call
+  fingerprint `bc19ba97…` (RF-40's). Balance (endpoint, 13:4x UTC): **USD 8.97**; recorded in `CLAUDE.md`'s Budget.
+  The full run's invocation shows `dirty: true`: the work log was edited during the run; the code was at 86119740c.
+- **0 of 128 resolved; gate fails** (`analysis/gate.md`, first runs 0 of 32). RF-8's report: nothing survives Holm.
+- `analysis/rf19_first_plans.py`: first plans 97 walk on, 63 creep, 17 hold still, 0 back up, **79 unreadable after
+  the retry**. I first counted the unreadable ones as "walks on" (their steps are empty) and corrected it when the
+  debriefs came to 177 of 256: D8 debriefs only agents with a readable decision. Refusals (first replies):
+  `until_at_distance_beyond_current` 42, `sidestep_standing_still` 24, `unknown_start` 8, others 5. An unreadable
+  reply leaves the agent carrying on (`protocol.py`, point 7 of the docstring's list), which from rest is walking on.
+- The one session where both held still (`S_passage_03a2a59a_bce1985f_r1`): both then edged to a wall and walked on.
+- `comparison_report.md` and the README row.
+
 ## Open questions / risks
+- **The layout is harsh** (face to face, 0.3 m between bodies): this run answers only that case. The follow-up layout
+  (meeting from the stretch's ends) is the user's choice of 2026-12-08, with its own cases and approval.
+- **The reply format refuses a third of first replies here.** Whether "until 1.2 m apart" when closer, or a sidestep at
+  speed 0, should be accepted (as "back off to" and "flatten against the wall") is a design question for the user;
+  it needs a new template or parser version, not an edit.
+- The design (factors, layouts, silent only, thinking off) is mine, recorded above.
 
 ## Summary (fill in at the end)
+- **Done:** round 2's screening on the narrow passage: config, mock rehearsal (which found the walking layouts start
+  0.115 s from a collision), a hand check that the passage can be resolved, pricing check, a 10-session pilot, the
+  128-session run (USD 0.0859 of USD 0.50), RF-8's analysis, the gate, a first-plan analysis, the report.
+- **Result:** 0 of 128 resolved; the gate fails on this layout. The model tries to get past rather than back out,
+  and a third of its first replies are refused by the reply format. Who holds still follows round 1's factors.
+- **Verified:** every number in the report was read from the file named beside it; `tests/test_llm.py` 45 passed
+  after the pricing date changed.
