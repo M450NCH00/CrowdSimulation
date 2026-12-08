@@ -2,6 +2,7 @@
 
     python -m negsim.human_targets.report               # writes runs/rf37_human_targets/{summary.json,report.md}
     python -m negsim.human_targets.report --study rf38  # writes runs/rf38_human_targets/ (issue #124)
+    python -m negsim.human_targets.report --study rf66  # writes runs/rf66_human_targets/ (issue #180, keep left)
 
 Reads finished runs only; no simulation is run and no model is called. The subjects:
 
@@ -83,6 +84,20 @@ STUDIES = {
                        RUNS / "rf60_cane_human_targets", ("rf60_head_on", "head_on_cane"), one_with=("mobility_aid", "cane"),
                        arms=RF60_ARMS, step1=RF60_STEP1),
 }
+
+#: Issue #180 (RF-66): RF-64's keep left beside RF-59's right-hand sidestep (configs/rule_set_evaluation/rf66_*.yaml),
+#: with RF-62's silent agents (thinking on, keep left's source) and RF-65's (re-asked one at a time) as Step 1.
+RF66_ARMS = ("plain", "keep_left", "sidestep_right", "reference_default")
+RF66_STEP1 = (("step1_rf62_thinking", "rf62_round1_head_on_thinking", "silent"),
+              ("step1_rf65_one_at_a_time", "rf65_round1_head_on_stagger", "silent"))
+STUDIES["rf66"] = Study("rf66", "RF-64's keep left against the human targets (issue #180, RF-66)", RUNS / "rf66_human_targets",
+                        ("rf66_head_on", "head_on"),
+                        (("rf66_head_on", "head_on_slow"), ("rf66_head_on", "head_on_normal"), ("rf66_head_on", "head_on_fast")),
+                        (("rf66_flow_density", "flow_15"), ("rf66_round1_realistic", "flow_realistic"), ("rf66_flow_density", "flow_75")),
+                        arms=RF66_ARMS, step1=RF66_STEP1)
+STUDIES["rf66_cane"] = Study("rf66_cane", "RF-64's keep left in head-on pairs with one cane user, against the human targets (issue #180, RF-66)",
+                             RUNS / "rf66_cane_human_targets", ("rf66_head_on", "head_on_cane"), one_with=("mobility_aid", "cane"),
+                             arms=RF66_ARMS, step1=RF66_STEP1)
 
 
 @dataclass
