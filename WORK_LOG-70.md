@@ -133,3 +133,19 @@ planned work; the summary will need a third version if round 2 finishes before J
 6. Total cost from the ledger; check every number; README row, #55 and #70 comments, PR.
 
 ## Progress log (second version)
+
+### 2026-12-08 11:40 UTC — RF-8's analysis rerun on RF-61's sessions (the mapping, task 1)
+- What I did: `python -m analysis` on RF-61's 272 silent sessions, RF-10's settings; output
+  `llm_negotiation/runs/rf15_rf61_factor_analysis/` with a `NOTE.md`, and a compact mapping on the five person
+  factors with a Holm-significant effect (rule chosen before looking, as in the first version).
+- Why: the first version's mapping is from RF-10's screen under `resolve_v6`. Since then the prompts changed
+  (`resolve_v9` to `v12`, `resolve_factors_v3`, `llm_view_v2`) and the condition became silent; RF-61 is the
+  thinking-off set-up with the highest resolved share (232/256). RF-39 and RF-40 already have this analysis in
+  their own folders; RF-54 onward do not.
+- Result: **still nothing predicts whether the meeting resolves or who passes first** after Holm (held-out tree
+  0.825 against 0.835 for the commoner outcome). Slowing is now driven by the situation: the other has a cane
+  (OR 4.8) or a load (OR 4.0), knowing the other (OR 3.6), being older (OR 4.4); urgency slows less (OR 0.22).
+  Assertiveness no longer has a Holm effect and is named in 0.5% of reasons (RF-57's trait words). Noise floor:
+  identical prompts change behaviour in 0.62 of repeat pairs; 37 of 64 repeat cells are coin flips. Intent
+  against plan mismatches 0.34. Full mapping 262 combinations, 252 seen in 2 rows; compact 14.
+- Next: the update document.
