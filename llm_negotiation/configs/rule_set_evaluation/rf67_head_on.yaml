@@ -1,0 +1,104 @@
+# Issue #182 (RF-67): the human targets (RF-37's method) for keep left without its speed. RF-66's
+# configs/rule_set_evaluation/rf66_head_on.yaml (RF-37's head-on pairs at four speeds and RF-38's cane pairs) with
+# one rule and one arm added: the hand-made variant of keep left with its speed (1.15 m/s) removed.
+# No model is called, so it costs nothing. The rules and arms are the same in the two RF-67 configs
+# (rf67_head_on, rf67_realistic).
+#
+#   python run_experiment.py configs/rule_set_evaluation/rf67_head_on.yaml
+#   python -m negsim.human_targets.report --study rf67        (with rf67_realistic)
+schema_version: 1
+layer: rule_set_evaluation
+experiment_name: rf67_head_on
+description: >
+  RF-64's keep left (issue #176), the same without its speed (hand-made, issue #182), RF-59's right-hand sidestep for comparison, rule_db's hand-written
+  default set as a reference, and plain ORCA, in head-on meetings of two people in Moussaid et al. 2009's
+  corridor (1.75 m): at 1.3 m/s and at Huber et al. 2014's three speeds (RF-37), and at 1.3 m/s with
+  exactly one of the two walking with a cane (RF-38). Measured against the human targets of issue #122.
+
+rules:                       # RF-64's keep left (issue #176), format 4, version 2 (with its screening); RF-59's sidestep to compare
+  ext_head_on_4fbf705e5f:    # passage up to 1.8 m wide: both prefer the left and sidestep 0.4 m left from 9.8 m, at 1.15 m/s
+    from: runs/rf64_round1_head_on_thinking/rule_db_staging/extracted
+    version: 2
+  ext_head_on_47a47cc01b:    # RF-59's: both step 0.45 m to their own right in every head-on until the other passes
+    from: runs/rf59_round1_head_on/rule_db_staging/extracted
+    version: 2
+  hand_head_on_keep_left_no_speed:  # [issue #182] hand-made: keep left above with speed_mps removed, nothing else changed
+    from: runs/rf67_keep_left_variant/rule_db_staging
+    version: 1
+
+left_out:
+  - rule: ext_head_on_ae7801a1cf (RF-64, slow for someone with a cane, a suitcase or a phone)
+    reason: not a candidate; its cue was lost in translation (everyone slows) and it gridlocked the crowd in RF-64's screen
+  - rule: ext_head_on_b0351cd81f (RF-64, nobody stops)
+    reason: not a candidate; the translator added a left sidestep when either has a suitcase or cane (5 to 7 times the baseline's crowd collisions)
+  - rule: ext_head_on_01d05eb8ef (RF-59, the fragile-person rule)
+    reason: tested in RF-60 (it harms in the realistic flow); not this issue's
+
+arms:                        # [design, issue #180] keep left, RF-59's sidestep on the same seeds, and the reference set
+  - name: keep_left
+    rules: [ext_head_on_4fbf705e5f]
+    description: In a passage up to 1.8 m wide, both prefer the left and sidestep 0.4 m left from 9.8 m (RF-64).
+  - name: keep_left_no_speed
+    rules: [hand_head_on_keep_left_no_speed]
+    description: Keep left (RF-64) with its 1.15 m/s removed, so walkers keep their own speed (hand-made, issue #182).
+  - name: sidestep_right
+    rules: [ext_head_on_47a47cc01b]
+    description: Both step 0.45 m to their own right in every head-on (RF-59, as RF-60's arm).
+  - name: reference_default
+    database: rule_db
+    ruleset: default
+    judged: false
+    description: rule_db's hand-written seed rules of issue #28 (keep left head-on and three more), numbers only.
+
+scenarios:                   # [design] all in configs/scenarios/wide_corridor_head_on.yaml, Moussaid2009's corridor
+  - name: head_on                # H1, H2, H4 to H8 and the side: Moussaid2009's walking speed (1.3 m/s, the file's own)
+    seeds: 30
+    scenario: configs/scenarios/wide_corridor_head_on.yaml
+    population: configs/populations/singapore_street_v1.yaml
+    purpose: realistic
+    pool: 100                    # the pair is the first two of a crowd of 100 at exact shares, a new pair on every seed
+    note: Two people head-on in a 1.75 m corridor, at 1.3 m/s, drawn from a realistic crowd.
+  - name: head_on_slow           # H3: Huber2014's three walking speeds (Results 1), for both walkers
+    seeds: 30
+    scenario: configs/scenarios/wide_corridor_head_on.yaml
+    scenario_overrides: {agent_types: {pedestrian: {preferred_speed: 1.15}}}
+    population: configs/populations/singapore_street_v1.yaml
+    purpose: realistic
+    pool: 100
+    note: As head_on, both at Huber2014's slow speed, 1.15 m/s.
+  - name: head_on_normal
+    seeds: 30
+    scenario: configs/scenarios/wide_corridor_head_on.yaml
+    scenario_overrides: {agent_types: {pedestrian: {preferred_speed: 1.42}}}
+    population: configs/populations/singapore_street_v1.yaml
+    purpose: realistic
+    pool: 100
+    note: As head_on, both at Huber2014's normal speed, 1.42 m/s.
+  - name: head_on_fast
+    seeds: 30
+    scenario: configs/scenarios/wide_corridor_head_on.yaml
+    scenario_overrides: {agent_types: {pedestrian: {preferred_speed: 1.78}}}
+    population: configs/populations/singapore_street_v1.yaml
+    purpose: realistic
+    pool: 100
+    note: As head_on, both at Huber2014's fast speed, 1.78 m/s (below the scenario's max_speed of 2.0).
+  - name: head_on_cane           # H2, H4 to H8 and the side, at Moussaid2009's walking speed (1.3 m/s, the file's own)
+    seeds: 30
+    scenario: configs/scenarios/wide_corridor_head_on.yaml
+    population: configs/populations/singapore_street_v1.yaml
+    purpose: realistic
+    pool: 1000                   # [design] a crowd of 1,000 has 35 canes at the profile's ages (3 under 65, 12 aged 80+);
+                                 # one of 100 has 3, all aged 65 to 79 by rounding
+    one_with: {mobility_aid: cane}   # the user's decision of 2026-10-31: exactly one of the two, from the crowd's cane holders
+    note: >
+      Two people head-on in a 1.75 m corridor, at 1.3 m/s; exactly one walks with a cane (agent seed % 2), drawn from
+      the cane holders of a realistic crowd of 1,000, the other from its people without a cane.
+
+baseline: orca_perturbed_v1  # the primary baseline, as round 1
+seed: 30900                  # round 1's base seed
+seeds: 30
+alpha: 0.05
+verdict_rule: 2
+
+logging:
+  trajectory_stride: 1       # the pair measures need every step (0.1 s)

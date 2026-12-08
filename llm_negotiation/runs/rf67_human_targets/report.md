@@ -1,0 +1,147 @@
+# Keep left, and keep left without its speed, against the human targets (issue #182, RF-67)
+
+Targets: `configs/human_targets/head_on_v1.yaml` (sha256 `7b732845fd93`). Method: `docs/human-targets.md`. No model call, USD 0.
+
+**Tolerances** (the user's decision of 2026-10-30, fixed before any rule was measured): a value target is met
+within one reported SD of the study's mean; a target with no reported spread is judged on its direction, by the
+exact two-sided sign test at 0.05; two studies that disagree are shown with no verdict.
+
+**Every comparison marked `[setting differs]` is in a setting unlike the study's** (each target's `differs` in the
+targets file says how). The verdicts are about the simulation against the study's numbers, not proof about people.
+
+## Subjects
+
+| Subject | Head-on pairs | Pairs at three speeds | Crowd runs | Note |
+| --- | --- | --- | --- | --- |
+| plain | 30 | 90 | 60 |  |
+| keep_left | 30 | 90 | 60 |  |
+| keep_left_no_speed | 30 | 90 | 60 |  |
+| sidestep_right | 30 | 90 | 60 |  |
+| reference_default | 30 | 90 | 60 |  |
+| step1_rf62_thinking | 204 | 0 | 0 | 204 of 272 sessions resolved by the plans alone |
+| step1_rf65_one_at_a_time | 239 | 0 | 0 | 239 of 272 sessions resolved by the plans alone |
+
+## Verdicts
+
+| Target | plain | keep_left | keep_left_no_speed | sidestep_right | reference_default | step1_rf62_thinking | step1_rf65_one_at_a_time |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| H1 [setting differs] | outside: 0.5096 (n 1) | within: 0.8013 (n 1) | within: 0.8096 (n 1) | within: 0.9084 (n 1) | outside: 0.5041 (n 1) | within: 0.8899 (n 113) | within: 0.8882 (n 128) |
+| H2 [setting differs] | outside: 0.51 (n 9) | within: 0.8013 (n 9) | within: 0.8095 (n 9) | within: 0.9085 (n 9) | outside: 0.5058 (n 9) | within: 0.9118 (n 91) | within: 0.8611 (n 111) |
+| H3 [setting differs] | agrees: 30 to 0; m: 2.9801, 3.7168, 4.8504 | agrees: 30 to 0; m: 4.9521, 4.8152, 5.4943 | agrees: 30 to 0; m: 4.9521, 4.8559, 5.5751 | opposite: 0 to 30; m: 6.3139, 6.1148, 6.2649 | agrees: 30 to 0; m: 3.2347, 4.0412, 5.1245 | not comparable | not comparable |
+| H4 [setting differs] | 0.2491 m/s; 1.0 slow | 0.1624 m/s; 1.0 slow | 0.1698 m/s; 1.0 slow | 0.0244 m/s; 0.0 slow | 0.1529 m/s; 0.2833 slow | 0.4991 m/s; 0.9338 slow | 0.4638 m/s; 0.9079 slow |
+| H5 | 0.2491 m/s; 1.0 slow | 0.1624 m/s; 1.0 slow | 0.1698 m/s; 1.0 slow | 0.0244 m/s; 0.0 slow | 0.1529 m/s; 0.2833 slow | 0.4991 m/s; 0.9338 slow | 0.4638 m/s; 0.9079 slow |
+| H6 [setting differs] | not comparable | not comparable | not comparable | not comparable | not comparable | agrees: 44 to 17, p 0.00073 | agrees: 63 to 15, p 0 |
+| H7 [setting differs] | not comparable | not comparable | not comparable | not comparable | not comparable | opposite (assertiveness, older) | opposite (assertiveness, older) |
+| H8 [setting differs] | not shown: 3 to 0, p 0.25 | not shown: 2 to 0, p 0.5 | not shown: 2 to 0, p 0.5 | not shown: 2 to 1, p 1 | not shown: 3 to 0, p 0.25 | agrees: 62 to 28, p 0.000438 | agrees: 77 to 34, p 5.5e-05 |
+| C1 [setting differs] | agrees: 60 of 60 runs; own right 0.5371 | agrees: 60 of 60 runs; own right 0.0 | agrees: 60 of 60 runs; own right 0.0 | agrees: 60 of 60 runs; own right 1.0 | agrees: 59 of 60 runs; own right 0.0733 | not comparable | not comparable |
+| C3 [setting differs] | agrees: 58 to 2, p 0 | agrees: 60 to 0, p 0 | agrees: 60 to 0, p 0 | agrees: 60 to 0, p 0 | agrees: 50 to 10, p 0 | not comparable | not comparable |
+
+How to read a cell: a value target gives the subject's mean and the pairs it applies to; a direction target
+gives how many seeds, pairs or runs went the study's way against the other (H3 also its mean start of turning
+at 1.15, 1.42 and 1.78 m/s; C1 how many runs separated, and the mean share on their own right); H4 and H5 give
+the mean speed change and the share of walkers slowing by more than 0.1 m/s, with no verdict.
+**A significant direction can be a small effect**: these runs are nearly deterministic, so a consistent
+difference of centimetres is significant. Read H3 with its numbers.
+
+**Pass distance over all pairs, any ages** (no round 1 rule reads age, so in the rule arms and plain ORCA the
+distance does not depend on who the two are; the realistic crowd gives few pairs of two young adults):
+
+| Subject | Pairs | Mean centre distance (m) | Smallest | Largest |
+| --- | --- | --- | --- | --- |
+| plain | 30 | 0.5098 | 0.500728 | 0.515961 |
+| keep_left | 30 | 0.8013 | 0.801252 | 0.801396 |
+| keep_left_no_speed | 30 | 0.8095 | 0.809481 | 0.809623 |
+| sidestep_right | 30 | 0.9085 | 0.90838 | 0.908535 |
+| reference_default | 30 | 0.5057 | 0.500123 | 0.514699 |
+| step1_rf62_thinking | 204 | 0.8997 | 0.602077 | 1.177653 |
+| step1_rf65_one_at_a_time | 239 | 0.8756 | 0.602262 | 1.151206 |
+
+**Speed against density** (C3; Zhang2012 reports a free speed of 1.55 ± 0.18 m/s, no difference from one-way
+flow below 1.0 person/m², and a flow per metre of width that levels off from about 1.0 and peaks at 1.5 /(m·s) at
+2.0 person/m²). Mean speed (m/s) and flow per metre (/(m·s)) by density bin, over every sample:
+
+- plain: 0.25-0.5: 1.3, 0.3714 (24); 0.5-0.75: 1.2804, 0.7317 (97); 0.75-1.0: 1.2616, 1.0813 (13); 1.0-1.25: 1.2779, 1.4604 (590); 1.25-1.5: 1.2726, 1.8181 (43); 1.5-1.75: 1.2769, 2.189 (11)
+- keep_left: 0.25-0.5: 1.3, 0.3714 (11); 0.5-0.75: 1.2977, 0.7415 (105); 0.75-1.0: 1.2582, 1.0785 (39); 1.0-1.25: 1.2107, 1.3836 (504); 1.25-1.5: 1.1543, 1.6489 (90); 1.5-1.75: 1.13, 1.9372 (51)
+- keep_left_no_speed: 0.5-0.75: 1.2999, 0.7428 (134); 0.75-1.0: 1.2744, 1.0923 (47); 1.0-1.25: 1.2555, 1.4348 (502); 1.25-1.5: 1.2459, 1.7798 (81); 1.5-1.75: 1.2377, 2.1217 (15)
+- sidestep_right: 0.5-0.75: 1.2998, 0.7428 (90); 0.75-1.0: 1.2744, 1.0924 (10); 1.0-1.25: 1.2251, 1.4002 (576); 1.25-1.5: 1.1952, 1.7075 (61); 1.5-1.75: 1.1521, 1.975 (39)
+- reference_default: 0.25-0.5: 1.288, 0.368 (45); 0.5-0.75: 1.2477, 0.713 (85); 0.75-1.0: 1.2054, 1.0332 (40); 1.0-1.25: 1.273, 1.4549 (557); 1.25-1.5: 1.2591, 1.7987 (55); 1.5-1.75: 1.2269, 2.1032 (17)
+
+## The targets
+
+**H1.** Two young adults on a collision course pass with their centres this far apart at the closest point. *Rapos V, Cinelli ME, Grunberg R, Bourgaize S, Cretual A, Olivier A-H (2021)*, Results (abstract) (abstract).
+Setting: Laboratory, Canada, a 12.6 m pathway, 17 young and 17 older adults, comfortable speed.
+Target: 0.93 ± 0.17 m (met from 0.76 to 1.1).
+- Differs: crossing paths at several angles in the study; head-on in the simulation
+- Differs: [inferred] the distance is between body centres (Meerhoff2018's method in the same line of work); Rapos2021's own methods were not read
+
+**H2.** When an older adult is on a collision course, the two pass closer than two young adults do. *Rapos V, Cinelli ME, Grunberg R, Bourgaize S, Cretual A, Olivier A-H (2021)*, Results (abstract) (abstract).
+Setting: As H1.
+Target: 0.79 ± 0.18 m (met from 0.61 to 0.97).
+- Differs: the abstract does not say whether the other walker was older or young
+- Differs: crossing paths at several angles in the study; head-on in the simulation
+- Differs: [inferred] the distance is between body centres, as H1
+
+**H3.** A walker starts to turn further before the point of minimal distance the faster it walks. *Huber M, Su Y-H, Krueger M, Faschian K, Glasauer S, Hermsdoerfer J (2014)*, Table 1 (start of turning, 180 degrees); Results 2.2; Methods 4.4 (definitions) (full text).
+Setting: Laboratory, Germany, instructed speeds; the other walker (the interferer) went straight and did not avoid.
+Reported: {"fast": 2.7, "normal": 2.4, "slow": 2.1, "speeds_mps": {"fast": 1.78, "normal": 1.42, "slow": 1.15}}.
+- Differs: in the study only one walker avoided; in the simulation both may, unless the scenario makes one go straight
+- Differs: the authors note that some starts coincided with the first tracked point, so the true values may be larger
+
+**H4.** In a head-on meeting walkers change their path and not their speed. *Huber M, Su Y-H, Krueger M, Faschian K, Glasauer S, Hermsdoerfer J (2014)*, Results 2.1 and 3.1; Table 1 (no start of braking at 180 degrees) (full text).
+Setting: As H3.
+- Differs: in the study only one walker avoided
+
+**H5.** In a head-on meeting walkers slow down significantly while they decide on which side to pass. *Moussaid M, Helbing D, Garnier S, Johansson A, Combe M, Theraulaz G (2009)*, Section 4.2 and Figure 3 (the decision zone) (full text).
+Setting: Laboratory, France, a corridor 7.88 x 1.75 m, 40 people aged 18 to 30.
+
+**H6.** The walker who gives way (passes second) contributes more to the avoidance than the one who passes first. *Olivier A-H, Marin A, Cretual A, Berthoz A, Pettre J (2013)*, Abstract (abstract).
+Setting: Laboratory, France, crossing paths.
+- Differs: crossing paths at several angles in the study; head-on in the simulation, where both may pass "together"
+
+**H7.** Who passes first is predicted by the walkers' initial speed and heading, not by gender, height or personality traits. *Knorr AG, Willacker L, Hermsdoerfer J, Glasauer S, Krueger M (2016)*, Abstract (experiments 1 and 2) (abstract).
+Setting: Laboratory, Germany, pairs at their natural speed on paths that would collide halfway.
+- Differs: which personality traits were measured is not in the abstract; the simulation tests the traits its people have (assertiveness, and age and gender)
+
+**H8.** When an older adult meets a young adult, the young adult contributes more to the avoidance, whoever passes first. *Rapos V, Cinelli ME, Grunberg R, Bourgaize S, Cretual A, Olivier A-H (2021)*, Results (abstract) (abstract).
+Setting: As H1.
+- Differs: crossing paths at several angles in the study; head-on in the simulation
+
+**C1.** In a two-way street flow the two directions separate, each keeping mostly to one side of the street. *Moussaid M, Helbing D, Garnier S, Johansson A, Combe M, Theraulaz G (2009)*, Section 4.4 (ii) and Figure 5b (observed, blue bars) (full text).
+Setting: Field, Bordeaux (Sainte-Catherine street), 2,670 pedestrians tracked in an 8 x 6 m field, inflow about 0.65 per second each way.
+Reported: {"own_right": 0.77, "own_left": 0.23}.
+- Differs: the simulation's flow starts all at once on a lattice; the street's people entered over 30 minutes
+- Differs: which side is kept is a parameter by place (sides, below); this target judges the separation, not the side
+
+**C3.** In a two-way flow walking speed falls as density rises, and the flow per metre of width levels off from about 1.0 person per square metre. *Zhang J, Klingsch W, Schadschneider A, Seyfried A (2012)*, Sections 2, 4.1 and 4.3; Conclusion (full text).
+Setting: Laboratory, Duesseldorf, up to 350 participants, mostly students, corridors 3.0 and 3.6 m wide.
+Reported: {"free_speed_mps": 1.55, "free_speed_sd_mps": 0.18, "plateau_from_density_per_m2": 1.0, "peak_specific_flow_per_m_s": 1.5, "at_density_per_m2": 2.0}.
+- Differs: the simulation's corridor is 4.0 m wide
+- Differs: the free speed spread (1.55 +/- 0.18 m/s) is of the free walk, not of the speed at a density, so it is shown and not used as a tolerance
+
+## Sides (a parameter by place, not judged)
+
+For Singapore no published study was found (#69), so no side is judged. Places with a study:
+
+- france: right {"both_walk": {"right": 0.8, "left": 0.2}, "other_stands": {"right": 0.6, "left": 0.41}, "street_flow": {"right": 0.77, "left": 0.23}} (moussaid2009, full text, figures read by pixel measurement)
+- beijing: right {"right": 0.6875} (circle_antipode2019, full text, preprint)
+- korea: left {"kept_left_under_a_keep_left_rule": 0.593, "said_they_prefer_right": 0.737} (jung2013, abstract)
+- japan: left {} (echeverria2026, full text)
+
+| Subject | Both on own left | Both on own right | Mixed | Share left |
+| --- | --- | --- | --- | --- |
+| plain | 15 | 15 | 0 | 0.5 |
+| keep_left | 30 | 0 | 0 | 1.0 |
+| keep_left_no_speed | 30 | 0 | 0 | 1.0 |
+| sidestep_right | 0 | 30 | 0 | 0.0 |
+| reference_default | 21 | 9 | 0 | 0.7 |
+| step1_rf62_thinking | 164 | 40 | 0 | 0.8039 |
+| step1_rf65_one_at_a_time | 186 | 53 | 0 | 0.7782 |
+
+**The side both ways.** The corridor is symmetric about its centre line, so a rule that turns right in place of
+left gives the mirror image of the left-turn rule's runs: every target but the side is the same, apart from the
+baseline's random perturbation `[derived: mirror symmetry; not run]`. Which side matches Singapore is unknown.
+
+## Left out
+
+- **C2** (moussaid2009): At low density a two-way flow spreads almost uniformly across the street. Reason: a result of the authors' model (their Supplementary Figure 6), not an observation; under decision 6 it is not human evidence.
+- **H9** (none): Walkers do not stop or back up in a head-on meeting. Reason: no study read reports stopping or backing up, and none counts them; the simulation's stops and backing up are reported, not judged.
