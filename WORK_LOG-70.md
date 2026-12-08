@@ -164,3 +164,15 @@ planned work; the summary will need a third version if round 2 finishes before J
   since RF-39 are 15, not 13; "a message reached the other in every talk session" was not in any report, replaced
   by what RF-40 says (every message said in a pause is heard).
 - Next: the draft text and the talking points.
+
+### 2026-12-08 11:36 UTC — Draft text, talking points, READMEs
+- `llm_negotiation/docs/interim-report-draft.md` rewritten (task 7): methods now describe the silent condition,
+  re-asking up to 6 times, the turn-taking exchange, the refinements tested in sequence, thinking mode, the menu and
+  the grid; results follow the progression 0.53 → 0.91 and RF-58 to RF-67. Square brackets mark two decisions for
+  the user (rerun groups and crowds? the 10 + 10 corridor's standing, already decided "for now").
+- `literature/paper-summaries/supervisor-meeting-talking-points-rf15-december.md` (task 8): the November
+  suggestions and what came of each, findings, the user's decisions since November, seven questions. Item 2's
+  recommendation (thinking off goes forward) is **my view**, marked.
+- Check while writing: the grid "test bench" decision is dated 2026-11-27 (`docs/action-space.md`), not the 26th
+  as I first wrote. RF-46 (#135) was closed as not planned on 2026-12-08, with no paid call.
+- README rows (top level and `llm_negotiation/`).
