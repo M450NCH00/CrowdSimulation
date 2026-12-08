@@ -1,0 +1,67 @@
+# Issue #180 (RF-66): the human targets in a crowd (C1, C3) for keep left. RF-60's configs/rule_set_evaluation/
+# rf60_flow_density.yaml (RF-37's two more sizes of the two-way flow) with only the rules and arms changed;
+# the 50 + 50 flow is rf66_round1_realistic's flow_realistic.
+# No model is called, so it costs nothing. The rules, arms and left-out rules are the same in the three RF-66
+# configs (rf66_round1_realistic, rf66_head_on, rf66_flow_density).
+#
+#   python run_experiment.py configs/rule_set_evaluation/rf66_flow_density.yaml
+schema_version: 1
+layer: rule_set_evaluation
+experiment_name: rf66_flow_density
+description: >
+  RF-64's keep left (issue #176), RF-59's right-hand sidestep for comparison, the reference set and plain
+  ORCA in the two-way flow at 15 + 15 and 75 + 75, people at sourced shares.
+
+rules:                       # RF-64's keep left (issue #176), format 4, version 2 (with its screening); RF-59's sidestep to compare
+  ext_head_on_4fbf705e5f:    # passage up to 1.8 m wide: both prefer the left and sidestep 0.4 m left from 9.8 m, at 1.15 m/s
+    from: runs/rf64_round1_head_on_thinking/rule_db_staging/extracted
+    version: 2
+  ext_head_on_47a47cc01b:    # RF-59's: both step 0.45 m to their own right in every head-on until the other passes
+    from: runs/rf59_round1_head_on/rule_db_staging/extracted
+    version: 2
+
+left_out:
+  - rule: ext_head_on_ae7801a1cf (RF-64, slow for someone with a cane, a suitcase or a phone)
+    reason: not a candidate; its cue was lost in translation (everyone slows) and it gridlocked the crowd in RF-64's screen
+  - rule: ext_head_on_b0351cd81f (RF-64, nobody stops)
+    reason: not a candidate; the translator added a left sidestep when either has a suitcase or cane (5 to 7 times the baseline's crowd collisions)
+  - rule: ext_head_on_01d05eb8ef (RF-59, the fragile-person rule)
+    reason: tested in RF-60 (it harms in the realistic flow); not this issue's
+
+arms:                        # [design, issue #180] keep left, RF-59's sidestep on the same seeds, and the reference set
+  - name: keep_left
+    rules: [ext_head_on_4fbf705e5f]
+    description: In a passage up to 1.8 m wide, both prefer the left and sidestep 0.4 m left from 9.8 m (RF-64).
+  - name: sidestep_right
+    rules: [ext_head_on_47a47cc01b]
+    description: Both step 0.45 m to their own right in every head-on (RF-59, as RF-60's arm).
+  - name: reference_default
+    database: rule_db
+    ruleset: default
+    judged: false
+    description: rule_db's hand-written seed rules of issue #28 (keep left head-on and three more), numbers only.
+
+scenarios:                   # [design] two more sizes of round 1's flow; RF-33's 50 + 50 is the third
+  - name: flow_15
+    seeds: 10
+    scenario: configs/scenarios/bidirectional_flow.yaml
+    scenario_overrides: {geometry: {agents_per_direction: 15}}
+    population: configs/populations/singapore_street_v1.yaml
+    purpose: realistic
+    note: The two-way flow, 15 + 15, people at sourced shares.
+  - name: flow_75
+    seeds: 10
+    scenario: configs/scenarios/bidirectional_flow.yaml
+    scenario_overrides: {geometry: {agents_per_direction: 75}}
+    population: configs/populations/singapore_street_v1.yaml
+    purpose: realistic
+    note: The two-way flow, 75 + 75, people at sourced shares.
+
+baseline: orca_perturbed_v1
+seed: 30900
+seeds: 10
+alpha: 0.05
+verdict_rule: 2
+
+logging:
+  trajectory_stride: 10      # as round 1's flow; the crowd measures do not need every step
