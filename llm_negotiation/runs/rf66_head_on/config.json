@@ -1,0 +1,194 @@
+{
+  "layer": "rule_set_evaluation",
+  "schema_version": 1,
+  "experiment": {
+    "experiment_name": "rf66_head_on",
+    "description": "RF-64's keep left (issue #176), RF-59's right-hand sidestep for comparison, rule_db's hand-written default set as a reference, and plain ORCA, in head-on meetings of two people in Moussaid et al. 2009's corridor (1.75 m): at 1.3 m/s and at Huber et al. 2014's three speeds (RF-37), and at 1.3 m/s with exactly one of the two walking with a cane (RF-38). Measured against the human targets of issue #122.\n",
+    "rules": {
+      "ext_head_on_4fbf705e5f": {
+        "from": "runs/rf64_round1_head_on_thinking/rule_db_staging/extracted",
+        "version": 2
+      },
+      "ext_head_on_47a47cc01b": {
+        "from": "runs/rf59_round1_head_on/rule_db_staging/extracted",
+        "version": 2
+      }
+    },
+    "left_out": [
+      {
+        "rule": "ext_head_on_ae7801a1cf (RF-64, slow for someone with a cane, a suitcase or a phone)",
+        "reason": "not a candidate; its cue was lost in translation (everyone slows) and it gridlocked the crowd in RF-64's screen"
+      },
+      {
+        "rule": "ext_head_on_b0351cd81f (RF-64, nobody stops)",
+        "reason": "not a candidate; the translator added a left sidestep when either has a suitcase or cane (5 to 7 times the baseline's crowd collisions)"
+      },
+      {
+        "rule": "ext_head_on_01d05eb8ef (RF-59, the fragile-person rule)",
+        "reason": "tested in RF-60 (it harms in the realistic flow); not this issue's"
+      }
+    ],
+    "arms": [
+      {
+        "name": "keep_left",
+        "rules": [
+          "ext_head_on_4fbf705e5f"
+        ],
+        "database": null,
+        "ruleset": null,
+        "judged": true,
+        "description": "In a passage up to 1.8 m wide, both prefer the left and sidestep 0.4 m left from 9.8 m (RF-64)."
+      },
+      {
+        "name": "sidestep_right",
+        "rules": [
+          "ext_head_on_47a47cc01b"
+        ],
+        "database": null,
+        "ruleset": null,
+        "judged": true,
+        "description": "Both step 0.45 m to their own right in every head-on (RF-59, as RF-60's arm)."
+      },
+      {
+        "name": "reference_default",
+        "rules": [],
+        "database": "rule_db",
+        "ruleset": "default",
+        "judged": false,
+        "description": "rule_db's hand-written seed rules of issue"
+      }
+    ],
+    "scenarios": [
+      {
+        "name": "head_on",
+        "scenario": "configs/scenarios/wide_corridor_head_on.yaml",
+        "rotate_people": false,
+        "note": "Two people head-on in a 1.75 m corridor, at 1.3 m/s, drawn from a realistic crowd.",
+        "population": "configs/populations/singapore_street_v1.yaml",
+        "population_sha256": "dfd92225553c999a2b5de0400489d100daba6d5fc88900e59860171bfe8b8045",
+        "purpose": "realistic",
+        "pool": 100,
+        "seeds": 30
+      },
+      {
+        "name": "head_on_slow",
+        "scenario": "configs/scenarios/wide_corridor_head_on.yaml",
+        "rotate_people": false,
+        "note": "As head_on, both at Huber2014's slow speed, 1.15 m/s.",
+        "scenario_overrides": {
+          "agent_types": {
+            "pedestrian": {
+              "preferred_speed": 1.15
+            }
+          }
+        },
+        "population": "configs/populations/singapore_street_v1.yaml",
+        "population_sha256": "dfd92225553c999a2b5de0400489d100daba6d5fc88900e59860171bfe8b8045",
+        "purpose": "realistic",
+        "pool": 100,
+        "seeds": 30
+      },
+      {
+        "name": "head_on_normal",
+        "scenario": "configs/scenarios/wide_corridor_head_on.yaml",
+        "rotate_people": false,
+        "note": "As head_on, both at Huber2014's normal speed, 1.42 m/s.",
+        "scenario_overrides": {
+          "agent_types": {
+            "pedestrian": {
+              "preferred_speed": 1.42
+            }
+          }
+        },
+        "population": "configs/populations/singapore_street_v1.yaml",
+        "population_sha256": "dfd92225553c999a2b5de0400489d100daba6d5fc88900e59860171bfe8b8045",
+        "purpose": "realistic",
+        "pool": 100,
+        "seeds": 30
+      },
+      {
+        "name": "head_on_fast",
+        "scenario": "configs/scenarios/wide_corridor_head_on.yaml",
+        "rotate_people": false,
+        "note": "As head_on, both at Huber2014's fast speed, 1.78 m/s (below the scenario's max_speed of 2.0).",
+        "scenario_overrides": {
+          "agent_types": {
+            "pedestrian": {
+              "preferred_speed": 1.78
+            }
+          }
+        },
+        "population": "configs/populations/singapore_street_v1.yaml",
+        "population_sha256": "dfd92225553c999a2b5de0400489d100daba6d5fc88900e59860171bfe8b8045",
+        "purpose": "realistic",
+        "pool": 100,
+        "seeds": 30
+      },
+      {
+        "name": "head_on_cane",
+        "scenario": "configs/scenarios/wide_corridor_head_on.yaml",
+        "rotate_people": false,
+        "note": "Two people head-on in a 1.75 m corridor, at 1.3 m/s; exactly one walks with a cane (agent seed % 2), drawn from the cane holders of a realistic crowd of 1,000, the other from its people without a cane.\n",
+        "population": "configs/populations/singapore_street_v1.yaml",
+        "population_sha256": "dfd92225553c999a2b5de0400489d100daba6d5fc88900e59860171bfe8b8045",
+        "purpose": "realistic",
+        "pool": 1000,
+        "seeds": 30,
+        "one_with": {
+          "mobility_aid": "cane"
+        }
+      }
+    ],
+    "baseline": "orca_perturbed_v1",
+    "seed": 30900,
+    "seeds": 30,
+    "people": {
+      "ages": [
+        25,
+        70
+      ],
+      "genders": [
+        "female",
+        "male"
+      ]
+    },
+    "trajectory_stride": 1,
+    "alpha": 0.05,
+    "verdict_rule": 2
+  },
+  "software": {
+    "negsim": "0.1.0"
+  },
+  "created_utc": "2026-12-08T05:27:11+00:00",
+  "git": {
+    "commit": "a1ae159db4ac9392d0f636d67c10f6fc25fd87d0",
+    "dirty": true
+  },
+  "judged_utc": "2026-12-08T05:27:13+00:00",
+  "judged_git": {
+    "commit": "a1ae159db4ac9392d0f636d67c10f6fc25fd87d0",
+    "dirty": true
+  },
+  "copied": [
+    {
+      "file": "rules/ext_head_on_4fbf705e5f.v1.yaml",
+      "from": "runs/rf64_round1_head_on_thinking/rule_db_staging/extracted/rules/ext_head_on_4fbf705e5f.v1.yaml",
+      "sha256": "5303164d34ae9809c964114fb41a059b3f7b085621f2dd1b68c00451589bd1af"
+    },
+    {
+      "file": "rules/ext_head_on_4fbf705e5f.v2.yaml",
+      "from": "runs/rf64_round1_head_on_thinking/rule_db_staging/extracted/rules/ext_head_on_4fbf705e5f.v2.yaml",
+      "sha256": "0f0e9a05ec8c89b7da8126362d1f9cf83fdd71229335c64fe25e995252c8da8b"
+    },
+    {
+      "file": "rules/ext_head_on_47a47cc01b.v1.yaml",
+      "from": "runs/rf59_round1_head_on/rule_db_staging/extracted/rules/ext_head_on_47a47cc01b.v1.yaml",
+      "sha256": "639a8c520233a69ff2dd84e3bc84eccba280f70cd8f99dbb6faf28e0e3438924"
+    },
+    {
+      "file": "rules/ext_head_on_47a47cc01b.v2.yaml",
+      "from": "runs/rf59_round1_head_on/rule_db_staging/extracted/rules/ext_head_on_47a47cc01b.v2.yaml",
+      "sha256": "4185aa08d78fe5f7b078000ce40a499a1f7f39fa24c4585c3ba57e289701ae6d"
+    }
+  ]
+}

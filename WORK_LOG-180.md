@@ -34,8 +34,58 @@
 
 ## Progress log
 
+### 2026-12-08 05:28 UTC — configs, studies, tests; runs started
+- Closed at the user's request first: #144 (RF-53, its stage 2 done as RF-62) and #135 (RF-46, on RF-40's
+  older set-up), each with a note.
+- Three configs generated from RF-60's by a scratch script that splits on top-level keys at a line start
+  (RF-60's bug with "scenarios:" inside a description cannot happen). A YAML comparison: only
+  `experiment_name`, `description`, `rules`, `left_out` and `arms` differ from RF-60's. All three `--plan`
+  without errors.
+  - No priority is set: each rule is alone in its arm, so the loader has nothing to break, and the rules stay
+    as translated.
+- `report.py`: `RF66_ARMS`, `RF66_STEP1` (RF-62 and RF-65, silent) and studies `rf66`, `rf66_cane`, added
+  after the `STUDIES` literal, so RF-37's, RF-38's and RF-60's lines are untouched.
+- `tests/test_rf66_keep_left.py` (3 tests); `test_human_target_recent.py`'s study count now includes rf66 and
+  rf66_cane, as RF-60 did. With `test_rf60_promotion.py`: 12 passed.
+- `.gitignore`: RF-60's four lines for `rf66_*` (checked: a run's `trajectory.csv` is ignored).
+- The runs started at about 05:27 UTC in one background chain: `rf66_head_on`, `rf66_flow_density`,
+  `rf66_round1_realistic`.
+
+### 2026-12-08 07:13 UTC — the chain stopped when VS Code closed; the realistic run resumed
+- The user closed VS Code by accident; the background chain stopped with it (last `measures.json` 07:09 UTC).
+  `rf66_head_on` (600 runs) and `rf66_flow_density` (80 runs) had finished, each with its `report.md`;
+  `rf66_round1_realistic` had 39 of 480.
+- Resumed at 07:13:15 UTC with the same command, without `--overwrite` (it resumes, and the run cut off is
+  redone), as a detached Windows process (`Start-Process`, PID 30368), so it outlives VS Code.
+
+### 2026-12-08 08:56 UTC — runs finished; reports, findings
+- `rf66_round1_realistic` finished (441 run, 39 already done, USD 0). All three: 480, 600 and 80 `measures.json`.
+- `python -m negsim.human_targets.report --study rf66` and `--study rf66_cane`: both written.
+- Where keep left fired, from the rule matches: every head-on pair (30 of 30 in each), the bottleneck (1 a seed);
+  never in the flows (4.0 m) nor the narrow passage (no rule of any arm matched there, the sidestep's included).
+- RF-59's sidestep repeats RF-60's numbers on the same seeds (257 / 80 in the realistic flow; 0.91 m; H3 6.31,
+  6.11, 6.26 m): RF-60's comparison carries over.
+- `runs/rf66_human_targets/findings.md`, README row. Tests: 12 passed (`test_rf66_keep_left.py`,
+  `test_human_target_recent.py`, `test_rf60_promotion.py`). Committed outputs 60 MB (RF-60's 78 MB); the per-run
+  logs are ignored.
+
 ## Open questions / risks
 - If keep left fires only in the 1.75 m head-on corridor, its harm verdict in the crowd scenarios is
-  "not tested". Widening the condition, or a narrower scenario, is the user's decision.
+  "not tested". Widening the condition, or a narrower scenario, is the user's decision. *Confirmed: it fires
+  only in the 1.75 m corridor and the bottleneck's approach.*
+- **For the user:** the report prints plain ORCA's C1 (opposite) in keep left's column, because the arm equals
+  plain ORCA in the flows. I read it as not tested (task 1) `[design]`, which puts keep left in the "Promote"
+  cell; read as opposite, it stays staged, labelled C1.
+- **For the user:** whether to promote keep left into `rule_db/`.
+- The trade-off comes from the 1.15 m/s speed the translation set `[inferred]`; a version without it is untested.
 
 ## Summary (fill in at the end)
+- **Done:** keep left (RF-64, `ext_head_on_4fbf705e5f` v2) through RF-60's checks, beside RF-59's sidestep and
+  the reference default set. No model call, USD 0.
+- **Result:** keep left reaches the table's "Promote" cell, the first extracted rule to do so. It does not harm
+  (a trade-off in the bottleneck: no severe conflict, slower from its 1.15 m/s); it passes at 0.80 m (H1, H2
+  within); H3 agrees in direction (4.95, 4.82, 5.49 m, about twice people's 2.1 to 2.7 m); Partly supported
+  (RF-63). It never fires in a crowd (limit 1.8 m, flows 4.0 m), so crowd harm and C1 are not tested.
+- **Not promoted:** `rule_db/` is unchanged; the user decides, with the C1 reading above.
+- **Files:** three configs, `report.py`'s studies `rf66` and `rf66_cane`, `tests/test_rf66_keep_left.py`,
+  `.gitignore`, the five run folders, `runs/rf66_human_targets/findings.md`, README.
