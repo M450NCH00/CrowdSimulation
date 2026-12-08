@@ -117,7 +117,9 @@ nothing was committed there)
   script on `analysis.start_walls.sessions`): 232 against 223, 30 lost, 21 gained, p 0.26.
 - `comparison_report.md` written; README row added. The run folder is 80 MB, no file over 5 MB; RF-62's whole
   folder (95 MB, replays included) is committed, so RF-65's is too, with no `.gitignore` change.
-- `tests/test_rf65_stagger.py` and `tests/test_rf62_thinking.py`: 16 passed.
+- `tests/test_rf65_stagger.py` and `tests/test_rf62_thinking.py`: 16 passed. `tests/test_repo_hygiene.py`: 7 passed
+  (04:32 to 05:05 UTC).
+- Committed and pushed; PR #179 out of draft (not merged); a comment on #55.
 
 ## Handoff to resume (written 2026-12-07 15:45 UTC; supersedes steps 1 to 5 below)
 
