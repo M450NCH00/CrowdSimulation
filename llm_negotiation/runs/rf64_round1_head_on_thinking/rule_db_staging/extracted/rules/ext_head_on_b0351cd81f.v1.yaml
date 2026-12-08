@@ -1,0 +1,45 @@
+schema_version: 4
+rule_id: ext_head_on_b0351cd81f
+version: 1
+status: candidate
+description: A walker carrying a large suitcase or using a cane does not stop in the corridor; they slow
+  and shift but keep moving.
+intent: A walker with a large suitcase or a cane keeps moving past the other, slowing and shifting aside
+  rather than stopping.
+provenance:
+  source_type: extracted
+  source_ref: extracted rule x_head_on_b0351cd81f v1 of rule-extraction experiment rf63_round1_head_on_thinking
+    (runs/rf63_round1_head_on_thinking/head_on/extracted_rules/rules/x_head_on_b0351cd81f.v1.yaml, sha256
+    6836e8674983f282179ac8bc86bbe362d09e16c704c2ad6ef977b56a8dfe9610), translated by rule-translation
+    experiment rf64_round1_head_on_thinking (translations/x_head_on_b0351cd81f.json)
+  created_at: '2026-12-07'
+  author: negsim.translation, from deepseek-flash with prompt template translate_v2
+  notes: 'Extracted by a language model from Step 1''s resolved sessions (RF-11) and translated into rule
+    format 4 (RF-31, issue #108); its id and provenance are the code''s, never a model''s. A candidate,
+    not checked against evidence about people (RF-14).'
+  validation_evidence:
+  - from: extraction
+    citation: no known source
+    locator: none
+    source_kind: common_sense
+    claim: Stopping in a narrow passage with a suitcase or cane blocks traffic.
+    status: unchecked
+encounter: head_on
+when:
+  any:
+  - field: either.load
+    op: ==
+    value: large_suitcase
+  - field: either.mobility_aid
+    op: ==
+    value: cane
+roles: symmetric
+directive:
+  both:
+    steps:
+    - sidestep:
+        to: left
+        metres: 0.5
+      speed_mps: 1.0
+      until: other_passes
+priority: 500

@@ -1,0 +1,52 @@
+schema_version: 4
+rule_id: ext_head_on_ae7801a1cf
+version: 1
+status: candidate
+description: A walker seeing a cane user, a large suitcase, or a distracted phone-looker slows their pace
+  to 0.6–1.15 m/s to let the vulnerable one pass.
+intent: Slow down to let a vulnerable walker (cane, large suitcase, phone, or elderly) pass.
+provenance:
+  source_type: extracted
+  source_ref: extracted rule x_head_on_ae7801a1cf v1 of rule-extraction experiment rf63_round1_head_on_thinking
+    (runs/rf63_round1_head_on_thinking/head_on/extracted_rules/rules/x_head_on_ae7801a1cf.v1.yaml, sha256
+    fbfcf8884a9b41f6ad7814f6af3da60903ca40b970504d2a827e9aeb62990fd9), translated by rule-translation
+    experiment rf64_round1_head_on_thinking (translations/x_head_on_ae7801a1cf.json)
+  created_at: '2026-12-07'
+  author: negsim.translation, from deepseek-flash with prompt template translate_v2
+  notes: 'Extracted by a language model from Step 1''s resolved sessions (RF-11) and translated into rule
+    format 4 (RF-31, issue #108); its id and provenance are the code''s, never a model''s. A candidate,
+    not checked against evidence about people (RF-14).'
+  validation_evidence:
+  - from: extraction
+    citation: no known source
+    locator: none
+    source_kind: common_sense
+    claim: Give the elderly, cane users, and the distracted extra clearance and a slower pass.
+    status: unchecked
+encounter: head_on
+when:
+  all:
+  - field: pair.distance_m
+    op: <=
+    value: 9.8
+    unit: m
+roles: symmetric
+directive:
+  both:
+    own_when:
+      when:
+        any:
+        - field: self.urgency
+          op: ==
+          value: urgent
+        - field: self.assertiveness
+          op: ==
+          value: holds_ground
+      then:
+        speed_scale: 1
+    steps:
+    - start:
+        at_distance_m: 9.8
+      speed_mps: 0.9
+      until: other_passes
+priority: 500
