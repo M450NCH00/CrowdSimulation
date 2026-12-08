@@ -39,6 +39,12 @@ condition, and records everything they were told and replied:
    been prompted before and has decision points left is asked next in the same pause, whatever
    the time since its last prompt. Each member is asked at most once per pause; its answer
    reaches the others at their next decision point. Then the plans run.
+5b. **Re-asks one at a time** (issue #178, RF-65, the user's design of 2026-12-07; off by default). With
+   ``reask_one_at_a_time``, when two or more members are due to be asked *again* (each has been prompted
+   before) at the same step, one is asked now (one waiting longest first, then ``reask_first``, then the
+   encounter's order) and the others are asked ``reask_delay_s`` later, with the reasons they were due
+   for and any new ones, if the conflict still matters for them and they have decision points left.
+   So the second sees the first one's new move before choosing. First decision points are unchanged.
 6. **The end.** The encounter ends when every conflict pair has passed (or one of the pair has
    arrived), when no conflict between members has been predicted for ``no_conflict_end_s``
    (with ``no_conflict_waits_for_plans``, issue #65: and no member's plan is still waiting or
@@ -170,10 +176,15 @@ class ProtocolSettings:
     #: hears what is said, whatever the distance; people outside it still within D2's hearing range.
     #: In RF-40's mock, 56 of 113 messages said in a pause, often 9 to 10 m apart, were heard by nobody.
     always_heard: bool = False
+    #: Issue #178 (RF-65, the user's design of 2026-12-07): point 5b. RF-62's pavement dance: both people,
+    #: asked again at the same step on the same state, changed side together (0.68 of the time).
+    reask_one_at_a_time: bool = False
+    reask_delay_s: float = 1.0  # the user's choice: D5's least gap
 
     KEYS = (
         "max_decision_points", "min_gap_s", "no_conflict_end_s", "max_prompted", "speech_words_per_second", "execution",
         "no_conflict_waits_for_plans", "orca_within_groups", "distance_to_partner", "exchange", "always_heard",
+        "reask_one_at_a_time", "reask_delay_s",
     )
 
     def __post_init__(self) -> None:
@@ -197,6 +208,10 @@ class ProtocolSettings:
             raise ConfigError(f"protocol.always_heard: true or false, got {self.always_heard!r}")
         if self.always_heard and self.exchange != EXCHANGE_TURN_TAKING:
             raise ConfigError("protocol.always_heard: only for protocol.exchange turn_taking (issue #129)")
+        if not isinstance(self.reask_one_at_a_time, bool):
+            raise ConfigError(f"protocol.reask_one_at_a_time: true or false, got {self.reask_one_at_a_time!r}")
+        if self.reask_delay_s <= 0.0:
+            raise ConfigError("protocol.reask_delay_s: more than 0")
 
     @classmethod
     def from_mapping(cls, raw: Any, where: str = "protocol") -> "ProtocolSettings":
@@ -214,6 +229,8 @@ class ProtocolSettings:
             distance_to_partner=block.get("distance_to_partner", default.distance_to_partner),
             exchange=as_choice(block.get("exchange", default.exchange), f"{where}.exchange", EXCHANGES),
             always_heard=block.get("always_heard", default.always_heard),
+            reask_one_at_a_time=block.get("reask_one_at_a_time", default.reask_one_at_a_time),
+            reask_delay_s=as_number(block.get("reask_delay_s", default.reask_delay_s), f"{where}.reask_delay_s", minimum=0.0, strict_minimum=True),
         )
 
     def decision_points_for(self, condition: str) -> int:
@@ -234,6 +251,8 @@ class ProtocolSettings:
             del described["exchange"]
         if not self.always_heard:  # issue #129: likewise
             del described["always_heard"]
+        if not self.reask_one_at_a_time:  # issue #178: likewise, with its delay
+            del described["reask_one_at_a_time"], described["reask_delay_s"]
         return described
 
     @property
@@ -284,6 +303,10 @@ class _Member:
     ended_noticed: int = 0  # how many of its plans' ends it has been prompted for
     smallest_gap_m: float = math.inf  # since its last decision point
     open_record: Optional[dict[str, Any]] = None  # its latest decision point, until what came of it is known
+    #: Issue #178 (point 5b): when it was put off, the time it is due, and the reasons it was due for.
+    deferred_at_s: Optional[float] = None
+    deferred_until_s: float = math.inf
+    deferred_reasons: list[str] = field(default_factory=list)
 
 
 # --- one session ----------------------------------------------------------------------------------
@@ -322,6 +345,7 @@ class EncounterSession:
         factors: Optional[Any] = None,
         pairwise: Optional[Any] = None,
         first_asked: Optional[int] = None,
+        reask_first: Optional[int] = None,
     ):
         if condition not in ALL_CONDITIONS:
             raise ConfigError(f"condition: one of {ALL_CONDITIONS}, got {condition!r}")
@@ -346,6 +370,12 @@ class EncounterSession:
             raise ConfigError(f"first_asked: one of the case's two people {self.pair}, got {first_asked!r}")
         #: Issue #129: who is asked first in a paused exchange (the experiment counterbalances it).
         self.first_asked = None if first_asked is None else int(first_asked)
+        if reask_first is not None and not self.settings.reask_one_at_a_time:
+            raise ConfigError("reask_first: only for protocol.reask_one_at_a_time (issue #178)")
+        if reask_first is not None and int(reask_first) not in self.pair:
+            raise ConfigError(f"reask_first: one of the case's two people {self.pair}, got {reask_first!r}")
+        #: Issue #178: who is asked first when two are due again at once (the experiment draws it).
+        self.reask_first = None if reask_first is None else int(reask_first)
 
         self.outcome: Optional[str] = None
         self.error: Optional[str] = None
@@ -363,6 +393,7 @@ class EncounterSession:
         self._pending_speech: list[tuple[float, int, str]] = []
         self._last_conflict_s = -math.inf
         self._not_prompted_after_release: set[int] = set()
+        self._waited: dict[int, tuple[int, float]] = {}  # issue #178: agent -> (step, seconds it was put off)
 
     # --- the run ----------------------------------------------------------------------------
 
@@ -433,6 +464,8 @@ class EncounterSession:
                     reasons = self._d5(member)
                     if reasons:
                         due.append((agent, member.partner, reasons))
+            if self.settings.reask_one_at_a_time and self.run.driver.released_step is None:
+                due = self._one_reask_at_a_time(due)
             if due and self.run.driver.released_step is not None:
                 # Issue #119: the driver has already handed the encounter to ORCA (every pair walking
                 # opposite ways has passed, with orca_within_groups), while a conflict pair of one
@@ -453,6 +486,55 @@ class EncounterSession:
         self.end = self._end_record(reason)
         for member in self.members.values():
             self._close(member, reason)
+
+    def _one_reask_at_a_time(self, due: list[tuple[int, int, list[str]]]) -> list[tuple[int, int, list[str]]]:
+        """Issue #178, point 5b: of the members due to be asked again at this step, and those put off
+        whose time has come, ask one; put the others off by ``reask_delay_s``. First prompts are kept."""
+        now = self.sim.world.time
+        firsts = [entry for entry in due if self.members[entry[0]].prompts == 0]
+        reasks: dict[int, tuple[int, int, list[str]]] = {}
+        for agent, partner, reasons in due:
+            member = self.members[agent]
+            if member.prompts == 0:
+                continue
+            if member.deferred_at_s is not None and now < member.deferred_until_s - _EPS:  # still waiting
+                member.deferred_reasons = list(dict.fromkeys([*member.deferred_reasons, *reasons]))
+                continue
+            reasks[agent] = (agent, partner, reasons)
+        for agent in self.order:
+            member = self.members[agent]
+            if member.deferred_at_s is None or now < member.deferred_until_s - _EPS:
+                continue
+            still = (member.prompts < self.max_dp and not self.sim.world.agents[agent].done
+                     and (self._plan_ended(member) or self._conflict_with_others(agent)))
+            if not still:  # the conflict no longer matters for it, or it has no decision point left
+                member.deferred_at_s, member.deferred_until_s, member.deferred_reasons = None, math.inf, []
+                reasks.pop(agent, None)
+                continue
+            fresh = reasks[agent][2] if agent in reasks else []
+            reasks[agent] = (agent, member.partner, list(dict.fromkeys([*member.deferred_reasons, *fresh])))
+        if not reasks:
+            return firsts
+
+        def rank(agent: int) -> tuple[float, bool, int]:
+            member = self.members[agent]
+            waited = member.deferred_at_s if member.deferred_at_s is not None else math.inf
+            return (waited, agent != self.reask_first, self.order.index(agent))
+
+        chosen = min(reasks, key=rank)
+        for agent, (_, _, reasons) in reasks.items():
+            member = self.members[agent]
+            if agent == chosen:
+                continue
+            if member.deferred_at_s is None:
+                member.deferred_at_s = now
+            member.deferred_until_s = now + self.settings.reask_delay_s
+            member.deferred_reasons = list(reasons)
+        member = self.members[chosen]
+        if member.deferred_at_s is not None:  # recorded on its decision point as ``deferred_s``
+            self._waited[chosen] = (self.sim.world.step_index, round(now - member.deferred_at_s, 6))
+        member.deferred_at_s, member.deferred_until_s, member.deferred_reasons = None, math.inf, []
+        return [*firsts, reasks[chosen]]
 
     # --- D4 and D5 --------------------------------------------------------------------------
 
@@ -767,6 +849,9 @@ class EncounterSession:
             "coded": None if parsed is None else code_plan(parsed.steps, view.me.speed_mps),
             "until_next": None,
         }
+        waited = self._waited.get(member.agent_id)
+        if waited is not None and waited[0] == step:  # issue #178: named only when it was put off
+            record["deferred_s"] = waited[1]
         self.decision_points.append(record)
         member.open_record = record
 
@@ -928,6 +1013,8 @@ class EncounterSession:
                 "prompted": [agent for agent in self.order if self.members[agent].prompts > 0],
                 # issue #129: named only in a paused exchange
                 **({"first_asked": self.first_asked} if self.settings.turn_taking else {}),
+                # issue #178: named only with re-asks one at a time
+                **({"reask_first": self.reask_first} if self.settings.reask_one_at_a_time else {}),
                 # issue #119: named only when someone was due after the driver's release
                 **({"not_prompted_after_release": sorted(self._not_prompted_after_release)} if self._not_prompted_after_release else {}),
             },
