@@ -134,7 +134,7 @@ planned work; the summary will need a third version if round 2 finishes before J
 
 ## Progress log (second version)
 
-### 2026-12-08 11:40 UTC — RF-8's analysis rerun on RF-61's sessions (the mapping, task 1)
+### 2026-12-08 11:27 UTC — RF-8's analysis rerun on RF-61's sessions (the mapping, task 1)
 - What I did: `python -m analysis` on RF-61's 272 silent sessions, RF-10's settings; output
   `llm_negotiation/runs/rf15_rf61_factor_analysis/` with a `NOTE.md`, and a compact mapping on the five person
   factors with a Holm-significant effect (rule chosen before looking, as in the first version).
@@ -149,3 +149,18 @@ planned work; the summary will need a third version if round 2 finishes before J
   identical prompts change behaviour in 0.62 of repeat pairs; 37 of 64 repeat cells are coin flips. Intent
   against plan mismatches 0.34. Full mapping 262 combinations, 252 seen in 2 rows; compact 14.
 - Next: the update document.
+
+### 2026-12-08 11:30 UTC — The update document
+- What I did: `llm_negotiation/docs/round1-results-update.md` (tasks 1 to 6 for RF-39 to RF-67), each number with
+  its file. Read each report's summary for the numbers and spot-checked the README's figures against the reports
+  (all matched; three were worded differently in the reports and were read in context).
+- **Decisions (mine, [design]):**
+  - The first version stays as the record of RF-9 to RF-38; the update sits beside it with a "what changed" table.
+  - RF-61's set-up is called **the set-up of record for Step 1** (most resolved with thinking off, a tenth of
+    thinking's cost). The user has not decided this; the document says it is my reading.
+  - The gate is quoted from RF-40, the last run in all three conditions; later runs are silent only.
+- Corrections while checking: RF-63's split (34 shown / 11 held out sessions) and RF-64's plain ORCA floor (0.18)
+  replaced placeholders; RF-60's H3 wording fixed (people start turning earlier the faster they walk); paid issues
+  since RF-39 are 15, not 13; "a message reached the other in every talk session" was not in any report, replaced
+  by what RF-40 says (every message said in a pause is heard).
+- Next: the draft text and the talking points.
