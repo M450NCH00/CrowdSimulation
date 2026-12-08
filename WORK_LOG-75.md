@@ -126,3 +126,5 @@ round 2 keeps free steps in the continuous simulator.
   and a third of its first replies are refused by the reply format. Who holds still follows round 1's factors.
 - **Verified:** every number in the report was read from the file named beside it; `tests/test_llm.py` 45 passed
   after the pricing date changed.
+- **Tests (15:06 UTC):** `tests/test_llm.py` 45 passed, `tests/test_repo_hygiene.py` 7 passed (40 min 55 s),
+  `tests/test_avoidance_runs.py` 81 passed. A first combined run (13:52 UTC) hit my 30-minute timeout with no failure.
