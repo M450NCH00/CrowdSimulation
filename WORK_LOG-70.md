@@ -165,7 +165,7 @@ planned work; the summary will need a third version if round 2 finishes before J
   by what RF-40 says (every message said in a pause is heard).
 - Next: the draft text and the talking points.
 
-### 2026-12-08 11:36 UTC — Draft text, talking points, READMEs
+### 2026-12-08 11:44 UTC — Draft text, talking points, READMEs
 - `llm_negotiation/docs/interim-report-draft.md` rewritten (task 7): methods now describe the silent condition,
   re-asking up to 6 times, the turn-taking exchange, the refinements tested in sequence, thinking mode, the menu and
   the grid; results follow the progression 0.53 → 0.91 and RF-58 to RF-67. Square brackets mark two decisions for
@@ -176,3 +176,33 @@ planned work; the summary will need a third version if round 2 finishes before J
 - Check while writing: the grid "test bench" decision is dated 2026-11-27 (`docs/action-space.md`), not the 26th
   as I first wrote. RF-46 (#135) was closed as not planned on 2026-12-08, with no paid call.
 - README rows (top level and `llm_negotiation/`).
+
+## Open questions / risks (second version)
+
+- **The set-up of record for Step 1 (RF-61's, thinking off) is my reading**, not a decision of the user's. The
+  talking points ask the supervisor (Part 4, item 2).
+- **Groups and crowds were not rerun** with the refined set-up; the draft reports October's result and asks
+  (square brackets) whether to rerun before the report.
+- **RF-61's factor analysis has no counterfactual pair with more than 2 pairs**, so its flip-rate verdicts are weak;
+  the 37 of 64 coin-flip cells say the model's randomness is still large.
+- **H7 and the regression disagree on assertiveness** (a planned sign test p 0.0022 against Holm p 1.0 in the
+  regression): both are reported, with why.
+- **Interactions (task 4) are still not tested**: RF-13 (#68) is optional and has not run.
+- **Keep left's verdict rests on a scenario of my design**, counted by the user's decision of 2026-12-08, "for now".
+- If round 2 finishes before January, this summary needs a third version.
+
+## Summary (second version)
+
+- **What changed:** `llm_negotiation/docs/round1-results-update.md` (RF-39 to RF-67: tasks 1 to 6, every number
+  with its file), `llm_negotiation/runs/rf15_rf61_factor_analysis/` (RF-8's analysis on RF-61's sessions, with a
+  compact mapping), `llm_negotiation/docs/interim-report-draft.md` rewritten (task 7),
+  `literature/paper-summaries/supervisor-meeting-talking-points-rf15-december.md` (task 8), README rows. The first
+  version's files are unchanged except the draft, which is replaced (its first version is in git history).
+- **Why:** issue #70's update of 2026-11-25 (add RF-39, RF-40 and the November meeting's work before the interim
+  report), at the user's request of 2026-12-08.
+- **Verified:** each number in the update was read from the report or file named beside it (README rows used only
+  as a guide; corrections listed in the 11:30 entry); the draft and talking points take theirs from the two
+  summaries. No code changed and no model was called; the analysis is the existing one with RF-10's settings.
+- **Tests (11:49 UTC):** `test_repo_hygiene.py` and `test_avoidance_runs.py` (the tests that scan the whole package
+  or count run folders, as in the first version): 88 collected, the run exited 0 (its summary line was lost from the
+  background output; the count is from `--co`). The full suite was not run: no code changed.
