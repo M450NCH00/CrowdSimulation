@@ -3,6 +3,7 @@
 **Issue:** https://github.com/M450NCH00/CrowdSimulation/issues/70
 **Branch:** docs/70-rf15-interim-results-summary (from `origin/feat/110-rf32-group-head-on`, after PR #125 merged)
 **Started:** 2026-10-31 14:16 UTC
+**Second version:** branch `docs/70-rf15-interim-summary-update` (from `origin/main` after PRs #181 and #183 merged), started 2026-12-08 11:23 UTC
 
 ## Understanding the issue
 
@@ -102,3 +103,33 @@ rounds 2 and 3 as planned work; it is to be updated when later rounds finish.
   existing analysis with RF-10's settings. Tests: `test_repo_hygiene.py` (the only test that scans the whole
   package) and `test_avoidance_runs.py` (counts run folders): 88 passed; no other test lists every run folder
   (checked by search). The full suite was not run: no code changed (it passed at 2280 on PR #125's merge).
+
+---
+
+# Second version (from 2026-12-08)
+
+## Understanding the update
+
+The user asked on 2026-12-08 to start RF-15 now ("Yes merge them and start RF-15"), after RF-67. Since the first
+version (31 October), round 1 went on from RF-39 to RF-67: the silent condition and turn-taking (RF-40), the
+November meeting's work (RF-42 to RF-52), thinking mode (RF-53, RF-62, RF-65), the prompt changes that raised the
+resolved share (RF-54, RF-55, RF-57, RF-61), a second extraction and translation (RF-58, RF-59; RF-63, RF-64), and
+the promotion table (RF-60, RF-66, RF-67). Rounds 2 and 3 have not started. The issue's 2026-11-25 update asks for
+RF-39, RF-40 and RF-42 to RF-52 before the interim report (25 January 2027).
+
+**Assumption (mine, stated):** the first version stays as the record of round 1 up to RF-38. The update goes in a new
+document beside it, and the draft text and the talking points are revised for the current state. Rounds 2 and 3 stay
+planned work; the summary will need a third version if round 2 finishes before January.
+
+## Plan (second version)
+
+1. Read each report from RF-39 to RF-67 for the numbers (README rows as a guide only).
+2. Decide whether the factor mapping (task 1) needs rerunning on the current set-up, and whether the existing
+   analysis can do it with no new code and no model call.
+3. Write `llm_negotiation/docs/round1-results-update.md`: the set-up's history and the current one, Step 1 to 4 and
+   the full-simulation results since RF-39, each number with its file.
+4. Revise `llm_negotiation/docs/interim-report-draft.md` (task 7) for the current state.
+5. New talking points for the next supervisor meeting (task 8).
+6. Total cost from the ledger; check every number; README row, #55 and #70 comments, PR.
+
+## Progress log (second version)
