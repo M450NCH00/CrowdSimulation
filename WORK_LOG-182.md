@@ -38,7 +38,31 @@ this issue builds on its study code)
   (`test_rf67_keep_left_narrow.py`, `test_rf66_keep_left.py`, `test_human_target_recent.py`, `test_rf60_promotion.py`).
 - Runs started at 09:21:33 UTC as one detached chain (PID 23500): `rf67_realistic`, then `rf67_head_on`.
 
+### 2026-12-08 09:54 UTC — VS Code closed again; the runs had finished; reports, findings
+- The user closed VS Code by accident. Only my watcher stopped: the detached chain finished on its own,
+  `rf67_realistic` at 09:45 UTC (550 runs) and `rf67_head_on` at 09:47 UTC (750 runs).
+- The realistic log says 179 runs were already done when the chain started, but the pilot had printed 85.
+  The pilot's Python process outlived its `timeout` and ran beside the chain for a while. The runs are
+  deterministic per seed, so a run written twice has the same contents. All 1,300 `measures.json` parse, and
+  neither log has an error.
+- `--study rf67` and `--study rf67_cane` written. Severe pairs split by direction from the (ignored)
+  `pair_interactions.jsonl`: keep left's extra ones in 10 + 10 are all opposite-direction near misses.
+- `runs/rf67_human_targets/findings.md`, README row. Tests: 16 passed. Committed outputs 38 MB; per-run logs ignored.
+
 ## Open questions / risks
-- None yet.
+- **For the user:** keep left's harm rests on one scenario of my design (the 1.75 m flow, 10 + 10, single-file
+  starts). Whether it counts toward the verdict of record decides whether keep left harms.
+- Why 10 + 10 is worse than plain ORCA while 20 + 20 is far better is not established (needs trajectories).
+- Grading the variant by RF-63's grade is my reading `[design]`.
 
 ## Summary (fill in at the end)
+- **Done:** keep left in a 1.75 m two-way flow, and a hand-made variant without its speed, under the promotion table.
+  No model call, USD 0.
+- **Result:** both versions of keep left **harm** in the 10 + 10 narrow flow (more near misses on 26 or 25 of 30
+  seeds, no collision). They are a trade-off in 20 + 20 (severe conflicts 246 → 25). So keep left leaves RF-66's
+  Promote cell for "harms / supported, no target missed: a finding". Removing the speed makes keep left help in
+  every head-on pair and halves its delay, but does not remove the harm. RF-59's sidestep does not harm in the
+  narrow flow and stays labelled H3.
+- **Not promoted:** `rule_db/` is unchanged.
+- **Files:** the variant and its script, two configs, `report.py`'s studies `rf67` and `rf67_cane`,
+  `tests/test_rf67_keep_left_narrow.py`, `.gitignore`, the run folders, findings, README.

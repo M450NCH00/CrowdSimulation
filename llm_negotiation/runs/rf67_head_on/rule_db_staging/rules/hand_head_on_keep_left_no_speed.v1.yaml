@@ -1,0 +1,49 @@
+schema_version: 4
+rule_id: hand_head_on_keep_left_no_speed
+version: 1
+status: candidate
+description: 'Walkers who must pass head-on keep to their own left and sidestep left, passing right-shoulder
+  to right-shoulder. Hand-made variant (issue #182, RF-67): RF-64''s keep left with its speed (1.15 m/s)
+  removed, so walkers keep their own speed.'
+intent: Keep to one's own left and sidestep left so the two pass right-shoulder to right-shoulder.
+provenance:
+  source_type: hand_written
+  source_ref: ext_head_on_4fbf705e5f v2 (runs/rf64_round1_head_on_thinking/rule_db_staging/extracted/rules/ext_head_on_4fbf705e5f.v2.yaml,
+    sha256 0f0e9a05ec8c89b7da8126362d1f9cf83fdd71229335c64fe25e995252c8da8b) with speed_mps removed from
+    its one step
+  created_at: '2026-12-08'
+  author: 'Claude Code (claude-opus-5-5), at the user''s request of 2026-12-08 (issue #182)'
+  notes: 'Not extracted and not a model''s output: a hand edit of an extracted rule, to test whether the
+    speed it sets makes it a trade-off (RF-66, issue #180). Everything but speed_mps is the source''s.
+    A candidate, not checked against evidence about people.'
+  validation_evidence:
+  - from: extraction
+    citation: Singapore keep-left convention on footpaths, escalators and walkways (as cited by participants)
+    locator: none — informal practice, not codified
+    source_kind: local_custom
+    claim: People here tend to keep left on walkways and escalators; several participants named this as
+      background.
+    status: unchecked
+encounter: head_on
+when:
+  all:
+  - field: pair.heading_difference_rad
+    op: '>'
+    value: 120
+    unit: deg
+  - field: pair.min_corridor_width_m
+    op: <=
+    value: 1.8
+    unit: m
+roles: symmetric
+directive:
+  both:
+    side_preference: left
+    steps:
+    - start:
+        at_distance_m: 9.8
+      sidestep:
+        to: left
+        metres: 0.4
+      until: other_passes
+priority: 500
