@@ -48,3 +48,21 @@ agents' "keep left in Singapore" debriefs claim.
   in Europe PMC and was not fetched.
 - Wolff (1973), "Notes on the behavior of pedestrians" (in *People in Places*), a book chapter: its
   citation was confirmed, its content was not read.
+
+## Added in RF-63 (issue #174, 2026-12-07): the keep-left rule
+
+Passages cited are in `refs/rf63_excerpts.txt`, with their line numbers in each cached extract. "Full
+text" means the PDF was cached, extracted and searched; Figure 17 of ACME was also read as an image.
+
+| Key | Source | Read | Cached copy |
+| --- | --- | --- | --- |
+| [ACME2026] | Marpally, S. R., Wang, A., et al. (38 authors), Soh, H. (2026). ACME: A Multi-Cultural, Multi-Embodiment Social-Navigation Dataset. arXiv 2607.21964v1, 24 July 2026; under review at *IJRR*. Trajectories at 8 sites in 5 countries, among them the National University of Singapore (NUS) and Miraikan (Tokyo). CC BY 4.0. `[preprint]` | full text, and Figure 17 as an image | `refs/rf63_acme2026.txt`, `_abs.html` (tracked); `.pdf` (22 MB, local) |
+| [Zanlungo2012] | Zanlungo, F., Chigodo, Y., Ikeda, T., Kanda, T. (2013). Experimental study and modelling of pedestrian space occupation and motion pattern in a real world environment. In *Pedestrian and Evacuation Dynamics 2012*, Springer, pp. 289–304. doi:10.1007/978-3-319-02447-9_24. Trajectories in corridors between a shopping area and a station, Osaka. | full text (author copy, zanlungo.github.io) | `refs/rf63_zanlungo2012.pdf`, `.txt` (local); Crossref `refs/rf63_zanlungo2012_crossref.json` |
+| [Jia2019] | Jia, X., Feliciani, C., Yanagisawa, D., Nishinari, K. (2019). Experimental study on the evading behavior of individual pedestrians when confronting with an obstacle in a corridor. arXiv 1905.06173v1. Laboratory, University of Tokyo, 4 November 2017. `[preprint]` | full text | `refs/rf63_evading2019.pdf`, `.txt` (local) |
+| [Thomas2017] | Thomas, N. A., Churches, O., White, I., Mohr, C., Schrag, Y., Obucina, S., Nicholls, M. E. R. (2017). An investigation of left/right driving rules on deviations while walking. *PLoS ONE* 12(10), e0186171. doi:10.1371/journal.pone.0186171. Australia (n = 36) and Switzerland (n = 34), walking through a doorway. CC BY 4.0. | full text | `refs/rf63_thomas2017.pdf`, `.txt` (tracked) |
+| [Karim2024] | Karim, R., Song, W. (Crossref: "Weiguo, Song"), Rasa, A. R., Khan, M. A., Bilintoh, N. D. (2024). Comparative study of multidirectional pedestrian flows: Insights and dynamics. *Physica A* 652, 130053. doi:10.1016/j.physa.2024.130053. Pakistan and China. | abstract | `refs/rf63_karim2024_ideas.html` (local); Crossref `refs/rf63_karim2024_crossref.json` |
+
+Not reached: Hulse et al. (2023), *Transportation Research Part F* 93, 34–54 (the University of
+Greenwich repository answered HTTP 502 twice on 2026-12-07). A search summary says it cites an
+Australian observation of pedestrians keeping left (82% approached from behind, 88% head-on); neither
+the sentence nor its source was seen, so neither is used.

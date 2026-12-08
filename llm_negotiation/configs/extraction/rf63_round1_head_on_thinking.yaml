@@ -1,0 +1,63 @@
+# Issue #174 (RF-63): Step 2, rule extraction from RF-62's run (thinking on), where the agents keep left.
+#
+#   python run_experiment.py configs/extraction/rf63_round1_head_on_thinking.yaml --plan
+#   python run_experiment.py configs/extraction/rf63_round1_head_on_thinking.yaml --out runs_mock/rf63   # mock rehearsal
+#
+# PAID RUN: approved by the user for issue #174 only, 2026-12-07, cap USD 0.10 (CLAUDE.md, pending
+# item 1). This config names the mock client; the paid run is (first with --limit 1, the pilot)
+#   python run_experiment.py configs/extraction/rf63_round1_head_on_thinking.yaml --client deepseek --confirm
+# off-peak.
+#
+# The source is RF-62's run (issue #171): RF-61's 272 silent head-on sessions (resolve_v12,
+# resolve_factors_v3, llm_view_v2) with DeepSeek's thinking mode on. Its design sessions are taken as
+# RF-11's and RF-58's were: repeat 1 of each cell and no counterfactual pair (64); the other repeats mark
+# the coin-flip cells. Everything else is RF-58's method: extract_v2 (column set 2: speeds), three runs of
+# 15 sessions in full, a held-out quarter, kept when found in 2 of 3. The extractor runs with thinking off,
+# as in RF-11 and RF-58, so its rules are comparable with theirs [design, the assistant's].
+schema_version: 1
+layer: rule_extraction
+experiment_name: rf63_round1_head_on_thinking
+description: >-
+  RF-63, round 1 (head-on) with thinking mode on: the rules behind how LLM agents resolved head-on
+  meetings in a corridor when they reasoned first (RF-62, where they keep left), extracted three times
+  from RF-62's design sessions, each with references, debrief support and a held-out fidelity score.
+
+sources:
+  - runs/rf62_round1_head_on_thinking      # thinking on, llm_view_v2, equal speeds (RF-62, issue #171)
+encounter_types: [head_on]
+encounter_descriptions:
+  head_on: >-
+    Two people walk towards each other along a corridor, on the same line or nearly so (the
+    geometry: their walking lines aligned, or 20 cm apart). Each must get past the other.
+
+gate:
+  require: true              # RF-62 fixed RF-10's gate (0.50) before it ran
+
+held_out:
+  share: 0.25                # RF-11's
+  seed: 174
+
+runs:
+  seeds: [17401, 17402, 17403]  # three extractions, each its own sample of sessions shown in full
+
+sample:
+  size: 15                   # RF-11's
+
+matching:
+  agreement_min: 0.95        # RF-11's [placeholder]
+  min_runs: 2                # RF-11's: kept when found in at least 2 of the 3 runs
+
+template: extract_v2
+
+llm:
+  client: mock
+  mock_policy: extract_rehearsal_v1
+  model: deepseek-flash      # the agents' model (RF-62)
+  temperature: 1.0           # RF-11's: one extraction is one random sample
+  max_tokens: 8000           # the default since 2026-10-26 (the user's decision)
+  thinking: disabled         # as RF-11's and RF-58's extractor (RF-62's agents had it on)
+  transport_retries: 0       # RF-11's: a transport failure aborts the run, which a rerun redoes
+
+budget:
+  cap_usd: 0.10              # the cap CLAUDE.md records for #174 (approved by the user, 2026-12-07)
+  ledger: spend_ledger.jsonl

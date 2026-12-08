@@ -1,0 +1,163 @@
+# RF-63 (issue #174): passages cited in literature/rule-verification/evidence/rf63_keep_left.md.
+# Each block: the cached extract, its line range, then the lines as extracted (pdftotext -layout).
+# Karim et al. 2024 is cited from its abstract only (refs/rf63_karim2024_ideas.html, the RePEc/IDEAS record).
+
+=== ACME (Marpally et al. 2026), arXiv 2607.21964v1, CC BY 4.0: section 3.1, the unsourced norms sentence
+--- rf63_acme2026.txt, lines 160 to 170
+  160:                                                                         Cultural differences, personal preferences, and environmental
+  161: Social Navigation and Human Motion Datasets Capturing                   factors heavily influence pedestrian motion characteristics. For
+  162: nuanced variations in pedestrian social behavior, such as those         example, a large-scale study (Sorokowska et al. (2017)) found
+  163: associated with cultural context or the embodiment of nearby            significant variance in the preferred social, personal, and intimate
+  164: navigating agents, requires datasets that span a broad range            distance for interaction across country, age, and gender. It is also
+  165: of interaction settings, agent appearances, and environmental           well known that the direction of traffic flow varies across countries.
+  166: configurations. Table 7 provides an overview of the distinguishing      For example, in the United States, Spain, and Germany, people
+  167: features between ACME and prior datasets. Core challenges               prefer to walk on the right side of a walkway, while in Singapore,
+  168: towards learning social navigation behaviors are addressing the         Japan, and India, the left side is preferred. Intending to train robots
+  169: intractability of "coupled" approaches, the difficulty of designing     and human motion prediction models to account for such socio-
+  170: context-aware social navigation policies, as well as the lack of        cultural contexts, we curate data collected across 5 countries in 3
+
+=== ACME: section 7.2.2, Passing Side (method and result)
+--- rf63_acme2026.txt, lines 1014 to 1035
+ 1014: par with the most recent Moflow. All models perform worse on our      between wide corridors and narrow corridors. This shows that
+ 1015: dataset when compared to the results achieved on ETH and UCY,         culture and general location attributes dictate walking speed more
+ 1016: with ADE and FDE performances dropping by 0.1m and 0.15m on           than environmental layout contexts.
+ 1017: average.
+ 1018:                                                                          Pedestrians in UBonn and NUS exhibit higher walking speeds,
+ 1019:    Our dataset contains a mixture of static and dynamic pedestrians,  which may be partly explained by the prevalence of outdoor
+ 1020: while most pedestrians in ETH and UCY are only dynamic. Similar       settings--all UBonn locations are outdoors, and NUS also includes
+ 1021: to the evaluation protocol in the TBD dataset (Wang et al. 2024a),    many outdoor scenes. In contrast, pedestrians in higher-density
+ 1022: we additionally benchmarked the models on dynamic pedestrians         locations such as Miraikan and Keio tend to walk more slowly,
+ 1023: only. Because the ADE and FDE of the static pedestrians are           likely due to the limited space available for navigation. Besides,
+ 1024: near zero, we evaluated the models on the dynamic pedestrian          Miraikan is a museum environment, so visitors often slow down or
+ 1025: trajectories of our dataset only (average speed > 0.5m/s), and        stop completely to view exhibits.
+ 1026: found that the models perform worse. As shown in Table 6, the
+ 1027: ADE and FDE performances drop by 0.38m and 0.72m on average,          Passing Side Next, we analyze pedestrian behavior in terms
+ 1028: respectively. These performance drops suggest that our ACME           of passing side preference. We first identify all pairs of dynamic
+ 1029: dataset presents a challenging evaluation setting and captures        trajectories that at any point are within 4 m of each other and
+ 1030: aspects of human motion that are not sufficiently represented in the  record the point of closest approach for each pair, which we call an
+ 1031: small-scale ETH and UCY datasets. This indicates that our dataset     interaction point. At each interaction point, we measure the relative
+ 1032: can serve as a benchmark for assessing model generalization and       direction of one pedestrian with respect to the other's heading.
+ 1033: robustness beyond existing datasets.                                  These directions characterize how pedestrians position themselves
+ 1034:                                                                       during passing, overtaking, and following interactions. Figure 17
+ 1035:                                                                       summarizes the results using radial bar charts.
+
+=== ACME: Figure 17 caption
+--- rf63_acme2026.txt, lines 1055 to 1058
+ 1055:                                                                       the rear.
+ 1056: 
+ 1057: Prepared using sagej.cls
+ 1058: 
+
+=== Zanlungo et al. 2012 (PED 2012, Springer 2013), author copy: abstract
+--- rf63_zanlungo2012.txt, lines 14 to 25
+   14:         of space by pedestrians in a real world environment. A large amount of
+   15:         pedestrian trajectories is collected in a corridor used just as a transition
+   16:         place, and the density and velocity distributions are analysed as functions
+   17:         of the distance from the walls. The empirical data are fitted to a model
+   18:         assuming the density and velocity to be determined through a Boltzmann
+   19:         factor by a comfort function depending on the distance from the walls and
+   20:         assuming a maximum on the left side of the corridor (Japanese traffic con-
+   21:         vention). The empirical data are then compared to numerical simulations
+   22:         using pure collision avoidance models, to better analyse the influence of
+   23:         the environment on the pedestrian distribution and to investigate how to
+   24:         introduce in collision avoiding the bias that makes people walk preferen-
+   25:         tially on a given side of a corridor.
+
+=== Zanlungo et al. 2012: introduction, left side of corridors in Japan
+--- rf63_zanlungo2012.txt, lines 44 to 52
+   44: 
+   45:                                                    1
+   46: 
+   47: where data were collected, people walk on the left side of corridors [2], and our
+   48: analysis, that divides them according to their walking direction, confirms this
+   49: tendency. We found that the pedestrian density in each flow goes to zero close
+   50: to the walls, and assumes a maximum in a point closer to the left wall than to
+   51: the right one. The pedestrian velocity does not change more than 10% from the
+   52: minimum value, assumed close to the walls, to the maximum, located on the
+
+=== Zanlungo et al. 2012: the two flows' density peaks
+--- rf63_zanlungo2012.txt, lines 264 to 268
+  264: a fluctuation in the density patterns. To simplify our analysis we will consider
+  265: 
+  266: data smoothed with a filter of length higher than 500 mm, which removes almost
+  267: 
+  268: completely their effect. Fig. 4 shows a comparison between the � distributions
+
+=== Jia et al. 2019, arXiv 1905.06173v1: section 5.2 and Table 7 (left and right turning)
+--- rf63_evading2019.txt, lines 639 to 660
+  639: walk in a straight line for some time because of the inertia or other reasons, and then take actions to evade the obstacle
+  640: because they realize some sense of urgency to avoid collision when coming close enough to the obstacle. In other
+  641: words, `direct' would like to traverse the corridor in the most efficient way, while `indirect' pedestrians may prefer to
+  642: walk at their desired or the most comfortable way. This presumption can be strongly supported by the fact that `direct'
+  643: pedestrians tend to walk faster than `indirect' pedestrians as shown in Fig. 13, where vs and ve respectively represents
+  644: the walking velocity before and after the obstacle.
+  645: 
+  646:                                     Figure 13: Comparison of average velocity between `direct' and `indirect' pedestrians.
+  647: 
+  648:     Fig. 13 shows that the velocity of `direct' pedestrians tends to be higher than that of `indirect' pedestrians despite
+  649: the increase of obstacle width. To statistically validate the velocity difference in Fig. 13, we first use t-test to check
+  650: whether the obstacle size has influence on walking velocity. Through calculating the p-value of any two conditions
+  651: with different obstacle sizes, no clear relation has been found between the obstacle size and the walking velocity (all
+  652: the p-value larger than 0.05). Therefore, we divide the trajectories both before and after the obstacle into direct-turning
+  653: and indirect-turning groups regardless of obstacle width. Using t-test to check whether the velocity corresponding to
+  654: the two groups are apparently different, we have found that the velocity of `direct' pedestrians tend to be higher than
+  655: `indirect' pedestrians both before and after the obstacle (both p-value smaller than 0.05).
+  656: 5.2. Preference of left and right turning behavior
+  657: 
+  658:     Despite our experimental scenario is symmetric, pedestrians may have their preference of whether to turn to the
+  659: left or right before passing by the obstacle. For better illustration, we define the total pedestrian number as N , the
+  660: number of left-turning pedestrians as L, and the number of right-turning pedestrians as R. Their values can be seen
+
+=== Jia et al. 2019: the authors' presumption that participants are used to the left
+--- rf63_evading2019.txt, lines 683 to 690
+  683: obstacle can be seen in Tab. 8. From the perspective of left-right turning, more pedestrians tend to turn left. From
+  684: the perspective of direct-indirect turning, the number of `indirect' evading pedestrians is over two times larger than
+  685: `direct' pedestrians. On the other hand, for left-turning pedestrians, most of them tend to behave `indirect'. However,
+  686: for right-turning pedestrians, the number of `direct' and `indirect' pedestrians are similar. Therefore, we presume that
+  687: right turning pedestrians have a stronger tendency to behave `direct' compared with left-turning pedestrians.
+  688: 
+  689: Table 8: Number of left-right and direct-indirect turning pedestrians.
+  690: 
+
+=== Thomas et al. 2017, PLoS ONE 12(10) e0186171, CC BY 4.0: abstract (right column)
+--- rf63_thomas2017.txt, lines 14 to 27
+   14: a1111111111                                              Abstract
+   15: a1111111111
+   16: a1111111111                                              When traversing through an aperture, such as a doorway, people characteristically deviate
+   17: a1111111111                                              towards the right. This rightward deviation can be explained by a rightward attentional bias
+   18: a1111111111                                              which leads to rightward bisections in far space. It is also possible, however, that left or right
+   19:                                                          driving practices affect the deviation. To explore this possibility, Australian (left-side drivers)
+   20:     OPEN ACCESS                                          and Swiss (right-side drivers) participants (n = 36 & 34) walked through the middle of an aper-
+   21:                                                          ture. To control for the sway of the body, participants started with either their left or right foot.
+   22: Citation: Thomas NA, Churches O, White I, Mohr           Sway had a significant effect on participants' position in the doorway and the amount of sway
+   23: C, Schrag Y, Obucina S, et al. (2017) An                 was greater for Australians--perhaps due to national differences in gait. There was a signifi-
+   24: investigation of left/right driving rules on deviations  cant rightward deviation for the Swiss, but not for the Australians. It is suggested that driving
+   25: while walking. PLoS ONE 12(10): e0186171.                practices have a small additive effect on rightward attentional biases whereby the bias is
+   26: https://doi.org/10.1371/journal.pone.0186171             increased for people who drive on the right and reduced in people who drive on the left.
+   27: 
+
+=== Thomas et al. 2017: results by country
+--- rf63_thomas2017.txt, lines 279 to 283
+  279: 
+  280: Results
+  281: One sample t-tests
+  282: 
+  283: When the data were collapsed across all conditions and groups, there was a significant bias
+
+=== Thomas et al. 2017: discussion
+--- rf63_thomas2017.txt, lines 405 to 418
+  405: and did not interact with any other factor, the potential role of sex in the current study can be
+  406: dismissed.
+  407: 
+  408:    Finally, the analyses revealed no statistically significant overall difference between the Aus-
+  409: tralians and Swiss in the magnitude of the rightward deviation. That said, Fig 2 appears to
+  410: 
+  411: PLOS ONE | https://doi.org/10.1371/journal.pone.0186171 October 11, 2017  8 / 11
+  412: 
+  413:                                                                                        Driving habits and navigation asymmetries
+  414: 
+  415: show that the rightward deviation was stronger in the Swiss compared to the Australians. In
+  416: addition, as noted in the beginning of this discussion, the rightward deviation was significant
+  417: for the Swiss, but not for the Australians. The results are therefore partially consistent with the
+  418: proposal that driving practices cause a navigation asymmetry ipsilateral to the side on which
+
