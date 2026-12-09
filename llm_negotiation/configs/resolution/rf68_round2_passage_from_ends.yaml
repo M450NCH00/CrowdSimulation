@@ -5,8 +5,9 @@
 #   python run_experiment.py configs/resolution/rf68_round2_passage_from_ends.yaml --plan
 #   python run_experiment.py configs/resolution/rf68_round2_passage_from_ends.yaml --out runs_mock/rf68   # mock rehearsal
 #
-# NOT APPROVED FOR PAID RUNS YET: the client is the mock and budget.cap_usd is 0. A paid run needs the user's approval
-# and the cap for #185 recorded in CLAUDE.md (pending sign-offs, item 1) first.
+# PAID RUN: approved for issue #185 only, 2026-12-09 (CLAUDE.md, pending sign-offs, item 1): all 128 sessions, cap
+# USD 0.50 on this experiment's own calls, off-peak (from 10:00 UTC), a pilot (--limit 10) first; stop and ask the user
+# if more than 0.10 of the pilot's first replies are unreadable.
 #
 # Everything is RF-19's (configs/resolution/round2_passage_screening.yaml), so the two compare, except the cases:
 # - the two layouts of case set rf68_passage_v2 (configs/cases/rf68_passage_cases_v2.yaml), from
@@ -107,6 +108,6 @@ llm:
   transport_retries: 2
 
 budget:
-  cap_usd: 0.00           # no paid run until the user approves #185's cap (CLAUDE.md, pending item 1)
+  cap_usd: 0.50           # the user's approval of 2026-12-09 for #185 only (CLAUDE.md, pending item 1)
   ledger: spend_ledger.jsonl
   over_cap: stop_at_cap
