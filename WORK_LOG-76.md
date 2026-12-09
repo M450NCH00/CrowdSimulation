@@ -94,6 +94,10 @@ item 1). Tasks 2 to 6 follow in later sessions.
 - References as the extractor gave them (unchecked): mostly "no known source"; Fruin (Pedestrian Planning and Design),
   "Highway Code / conventional keep-left (or keep-right) walking custom", the Singapore Kindness Movement.
 
+### 2026-12-09 14:42 UTC — Repo checks
+- `test_repo_hygiene.py` and `test_llm.py`: 52 passed (37 min). Extraction tests (73) and
+  `analysis/tests/test_extraction_tables.py` (3) passed earlier.
+
 ## Open questions / risks
 - **The gate failed**: rules extracted from 33 resolved sessions of 128 describe the minority of meetings that
   resolved; the extractor also sees the 95 failed sessions, counted, so a rule can say where it does not hold.
