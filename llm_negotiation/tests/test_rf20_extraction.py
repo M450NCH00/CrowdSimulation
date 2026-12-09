@@ -120,3 +120,17 @@ def test_the_cap_is_the_one_claude_md_records_for_issue_76():
     assert "**Approved for issue #76 only, 2026-12-09:**" in recorded
     assert "a cap of **USD 0.10** on that experiment's own calls (`experiment_name: rf20_round2_passage`;" in recorded
     assert X.ExtractionConfig.load(RF20).budget["cap_usd"] == 0.10
+
+
+def test_the_translation_config_is_rf64s_with_its_own_name_and_the_recorded_cap():
+    rf64 = load_yaml(resolve_path("configs/translation/rf64_round1_head_on_thinking.yaml"))
+    rf20 = load_yaml(resolve_path("configs/translation/rf20_round2_passage.yaml"))
+    assert rf20["extraction"] == "runs/rf20_round2_passage" and rf20["statuses"] == ["candidate"]
+    # its own experiment name, so that the extraction's spend is not counted against the translation's cap
+    assert rf20["experiment_name"] == "rf20_round2_passage_translation"
+    for key in ("template", "llm", "identity", "screening"):
+        assert rf20[key] == rf64[key], key
+    recorded = (REPO_ROOT / "CLAUDE.md").read_text(encoding="utf-8").replace("\r\n", "\n")
+    assert "**Approved for issue #76 only, translation, 2026-12-09:**" in recorded
+    assert "a cap of **USD 0.05** on that experiment's own calls\n     (`experiment_name: rf20_round2_passage_translation`;" in recorded
+    assert rf20["budget"]["cap_usd"] == 0.05

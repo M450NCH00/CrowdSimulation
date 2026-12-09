@@ -98,6 +98,21 @@ item 1). Tasks 2 to 6 follow in later sessions.
 - `test_repo_hygiene.py` and `test_llm.py`: 52 passed (37 min). Extraction tests (73) and
   `analysis/tests/test_extraction_tables.py` (3) passed earlier.
 
+### 2026-12-09 15:38 UTC — Translation config, mock rehearsal, approval; paused for the day
+- `configs/translation/rf20_round2_passage.yaml`: RF-64's config with the extraction `runs/rf20_round2_passage`, the
+  four candidate rules, and its own experiment name `rf20_round2_passage_translation`. A first copy reused the
+  extraction's name; the budget guard counts spend per experiment name, so the extraction's USD 0.0162 would have
+  counted against the translation's cap. Screening scenario as RF-64's (the two-way flow) [design, kept so the runs
+  compare; a passage crowd would suit round 2 better, a question for task 3's reading].
+- `--plan`: 4 rules, 14.8k to 16.2k characters each, worst case **USD 0.0439**.
+- Mock rehearsal `runs_mock/rf20_translation` (14:50 to 14:54 UTC): four translations; the identity check ran on the
+  passage's Step 1 sessions and the crowd screen passed for the three the mock translated into rules.
+- The user approved ("yes i approve") and chose **USD 0.05**, then paused: "Let's pause for today ... We will continue
+  tomorrow". Recorded in `CLAUDE.md` (pending item 1) and the config; a test checks they agree. Translation, identity
+  and RF-20 tests: 118 passed, 31 skipped; RF-20's 13 passed.
+- **No paid call made.** Tomorrow: `ListAgents`, pricing check, balance, then `--client deepseek --confirm --limit 1`
+  (one rule as a pilot), the rest, and the report.
+
 ## Open questions / risks
 - **The gate failed**: rules extracted from 33 resolved sessions of 128 describe the minority of meetings that
   resolved; the extractor also sees the 95 failed sessions, counted, so a rule can say where it does not hold.
