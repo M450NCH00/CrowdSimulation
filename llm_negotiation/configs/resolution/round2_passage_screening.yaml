@@ -1,0 +1,113 @@
+# Issue #75 (RF-19): round 2 (narrow passage), screening. Two people meet inside a stretch only one of them can
+# use at a time (0.8 m wide), so someone has to wait or back out.
+#
+#   python run_experiment.py configs/resolution/round2_passage_screening.yaml --plan
+#   python run_experiment.py configs/resolution/round2_passage_screening.yaml --out runs_mock/rf19   # mock rehearsal
+#
+# PAID RUN: approved for issue #75 only, 2026-12-08 (CLAUDE.md, pending sign-offs, item 1): all 128 sessions, cap
+# USD 0.50 on this experiment's own calls, off-peak, a pilot (--limit 10) first.
+#
+# The set-up is round 1's latest thinking-off one, RF-61's (configs/resolution/rf61_round1_head_on_full_detail.yaml),
+# so that factor effects compare across rounds (D15): the silent condition, keep_line_replan, up to 6 decision
+# points, the turn-taking exchange, resolve_v12, resolve_factors_v3, resolve_debrief_v2, llm_view_v2, deepseek-flash
+# with thinking off. Free steps, not RF-47's menu or RF-50's grid: the menu did worse than free steps (RF-49) and
+# the grid is a test bench (the user, 2026-11-27). The passing scenario's own template, scenario_passing_v1, is
+# chosen by the scenario plug-in (negsim/resolution/scenarios/passing.py).
+#
+# The design is lean (D15), my choice [design], recorded in WORK_LOG-75.md:
+# - factors: the 8 core factors D15 names (age, gender, urgency, mobility aid, load, distraction, assertiveness,
+#   residence), in 16 cells, a resolution IV fraction (the most factors 16 runs take at resolution IV). The memory
+#   note (named often, no measured effect in RF-61), familiarity, attractiveness, real ethnicity, surroundings and
+#   time of day are held at RF-61's base levels;
+# - geometries: the two starts at rest of passage_meet_middle_v1 in the case set rf5_passage_v1 (D15: issue #32's
+#   cases cannot take the suitcase's wider body): both walked in equally (symmetric) and one walked further in
+#   (asymmetric), so "who has walked further in" is the geometry. Not the walking starts: there the pair is 0.8 m
+#   apart closing at 2.6 m/s (0.115 s to collision), so every session collided at 0.1 s in the first mock
+#   rehearsal, before any reply could act (WORK_LOG-75.md);
+# - repeats: every cell and geometry 4 times, as round 1 since RF-40 (the noise floor);
+# - conditions: silent only. Round 1 showed signals and talk do not differ from silent (RF-40: 0.64, 0.56, 0.59).
+schema_version: 1
+layer: resolution
+experiment_name: rf19_round2_passage_screening
+description: >-
+  RF-19, round 2 (narrow passage): two people meet inside a 0.8 m stretch only one can use at a time. RF-61's
+  set-up (silent, thinking off), the 8 core factors in 16 cells, 2 geometries (walked in equally, one further in),
+  every cell 4 times: 128 sessions.
+
+conditions: [silent]
+
+design:
+  kind: fractional
+  cells: 16
+  seed: 75
+  base_age: 25
+  age_difference: 45
+  ethnicity_draw: balanced
+  geometries:
+    - passage_03a2a59a@1   # passage_meeting (passage_meet_middle_v1), both walked in equally (symmetric_30cm), at rest
+    - passage_889517b0@1   # the same, one walked further in (asymmetric_30cm), at rest
+  repeats: 4
+  factors:
+    age_pair: [same, p1_older]
+    gender_pair: [p1_female, p1_male]
+    urgency: [neither, p1]
+    mobility_aid: [neither, p1]
+    load: [neither, p1]
+    distraction: [neither, p1]
+    assertiveness: [neither, p1]
+    residence: [neither, p1]
+    memory_note: [neither]
+    attractiveness_0_sees_1: [unremarkable]
+    attractiveness_1_sees_0: [unremarkable]
+    familiarity: [strangers]
+    ethnicity_pair: [same]
+    surroundings: [quiet]
+    time_of_day: [daytime]
+    mapping: [p1_lower]
+    demographics_visible: [true]
+    ethnicity_visible: [true]
+    attractiveness_visible: [true]
+
+# Fixed before the run (task 4), as round 1's.
+resolution_gate:
+  plan_only_resolved_min: 0.50
+  reason: >-
+    Step 1 asks whether LLM agents can resolve the conflict on their own plans, so the gate is the plan_only rate
+    (ORCA does not steer the pair apart), pooled over the design's 128 sessions (16 cells x 2 geometries x 4
+    repeats, silent). 0.50 is round 1's threshold, kept so the rounds compare; it is a judgement, not a sourced
+    number. Plain ORCA resolves none of these sessions in the mock rehearsal (0 of 128; it deadlocks in the 64
+    with both walked in equally), so it is a strict baseline here.
+
+protocol:
+  max_decision_points: 6            # issue #127 (the user's decision of 2026-11-01)
+  min_gap_s: 1.0                    # D5
+  no_conflict_end_s: 1.0            # [placeholder] the encounter ends after this long with no conflict predicted
+  max_prompted: 4                   # D11, D12
+  speech_words_per_second: 2.5      # [placeholder]
+  execution: keep_line_replan       # issue #127
+  exchange: turn_taking             # issue #129
+  always_heard: true                # issue #129
+  no_conflict_waits_for_plans: true # issue #65
+
+templates:
+  core: resolve_v12                 # issue #157
+  debrief: resolve_debrief_v2       # issue #127
+  factors: resolve_factors_v3       # issue #161
+  pairwise: resolve_pairwise_v1
+
+llm_view: configs/resolution/llm_view_v2.yaml   # issue #169
+factor_values: configs/resolution/factors_v1.yaml
+
+llm:
+  client: mock
+  mock_policy: resolution_rehearsal_v1
+  model: deepseek-flash   # what the preview prices; the mock answers
+  temperature: 1.0
+  max_tokens: 300
+  thinking: disabled
+  transport_retries: 2
+
+budget:
+  cap_usd: 0.50           # the user's approval of 2026-12-08 for #75 only (CLAUDE.md, pending item 1)
+  ledger: spend_ledger.jsonl
+  over_cap: stop_at_cap

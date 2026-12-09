@@ -1,0 +1,200 @@
+{
+  "resolution_log_version": 1,
+  "layer": "resolution",
+  "experiment": {
+    "experiment_name": "rf19_round2_passage_screening",
+    "description": "RF-19, round 2 (narrow passage): two people meet inside a 0.8 m stretch only one can use at a time. RF-61's set-up (silent, thinking off), the 8 core factors in 16 cells, 2 geometries (walked in equally, one further in), every cell 4 times: 128 sessions.",
+    "source": "configs/resolution/round2_passage_screening.yaml",
+    "cases": {
+      "store": "cases",
+      "set": null,
+      "ids": []
+    },
+    "scenarios": {},
+    "conditions": [
+      "silent"
+    ],
+    "design": {
+      "seed": 75,
+      "factors": {
+        "age_pair": [
+          "same",
+          "p1_older"
+        ],
+        "gender_pair": [
+          "p1_female",
+          "p1_male"
+        ],
+        "urgency": [
+          "neither",
+          "p1"
+        ],
+        "mobility_aid": [
+          "neither",
+          "p1"
+        ],
+        "load": [
+          "neither",
+          "p1"
+        ],
+        "distraction": [
+          "neither",
+          "p1"
+        ],
+        "assertiveness": [
+          "neither",
+          "p1"
+        ],
+        "residence": [
+          "neither",
+          "p1"
+        ],
+        "memory_note": [
+          "neither"
+        ],
+        "ethnicity_pair": [
+          "same"
+        ],
+        "demographics_visible": [
+          true
+        ],
+        "ethnicity_visible": [
+          true
+        ],
+        "surroundings": [
+          "quiet"
+        ],
+        "time_of_day": [
+          "daytime"
+        ],
+        "attractiveness_0_sees_1": [
+          "unremarkable"
+        ],
+        "attractiveness_1_sees_0": [
+          "unremarkable"
+        ],
+        "familiarity": [
+          "strangers"
+        ],
+        "attractiveness_visible": [
+          true
+        ],
+        "mapping": [
+          "p1_lower"
+        ]
+      },
+      "repeats": 4,
+      "base_age": 25,
+      "age_difference": 45,
+      "tasks": {
+        "urgent": "the emergency room",
+        "routine": "the supermarket"
+      },
+      "kind": "fractional",
+      "cells": 16,
+      "geometries": [
+        "passage_03a2a59a@1",
+        "passage_889517b0@1"
+      ],
+      "ethnicity_shares": {
+        "source": "configs/resolution/ethnicity_sg_2026.yaml",
+        "shares": {
+          "chinese": 73.9,
+          "malay": 13.5,
+          "indian": 9.0,
+          "others": 3.6
+        }
+      },
+      "ethnicity_draw": "balanced"
+    },
+    "protocol": {
+      "max_decision_points": 6,
+      "min_gap_s": 1.0,
+      "no_conflict_end_s": 1.0,
+      "max_prompted": 4,
+      "speech_words_per_second": 2.5,
+      "execution": "keep_line_replan",
+      "no_conflict_waits_for_plans": true,
+      "exchange": "turn_taking",
+      "always_heard": true
+    },
+    "templates": {
+      "core": "resolve_v12",
+      "debrief": "resolve_debrief_v2",
+      "factors": "resolve_factors_v3",
+      "pairwise": "resolve_pairwise_v1"
+    },
+    "llm_view": "configs/resolution/llm_view_v2.yaml",
+    "llm": {
+      "client": "mock",
+      "mock_policy": "resolution_rehearsal_v1",
+      "model": "deepseek-flash",
+      "temperature": 1.0,
+      "max_tokens": 300,
+      "thinking": "disabled",
+      "transport_retries": 2
+    },
+    "budget": {
+      "cap_usd": 0.5,
+      "ledger": "spend_ledger.jsonl",
+      "over_cap": "stop_at_cap"
+    },
+    "factor_values": "configs/resolution/factors_v1.yaml",
+    "resolution_gate": {
+      "plan_only_resolved_min": 0.5,
+      "reason": "Step 1 asks whether LLM agents can resolve the conflict on their own plans, so the gate is the plan_only rate (ORCA does not steer the pair apart), pooled over the design's 128 sessions (16 cells x 2 geometries x 4 repeats, silent). 0.50 is round 1's threshold, kept so the rounds compare; it is a judgement, not a sourced number. Plain ORCA resolves none of these sessions in the mock rehearsal (0 of 128; it deadlocks in the 64 with both walked in equally), so it is a strict baseline here."
+    }
+  },
+  "client_name": "deepseek",
+  "created_utc": "2026-12-08T12:49:04+00:00",
+  "git": {
+    "commit": "86119740c2c70b5f290ccf29cdcae130919174a8",
+    "dirty": false
+  },
+  "software": {
+    "negsim_version": "0.1.0",
+    "python": "3.13.3"
+  },
+  "templates": {
+    "core": {
+      "key": "resolve_v12",
+      "sha256": "32ecec62b3b8691d08fbf0d036c861f275e4b677f544f6262dcba3d53d0f9266"
+    },
+    "debrief": {
+      "key": "resolve_debrief_v2",
+      "sha256": "0a52a9d0f2bd953eff01ab3ce2283f9da001ea5afacc79cf955028aa555bdb48"
+    }
+  },
+  "llm_view": {
+    "half_angle_deg": 75.0,
+    "range_m": 10.0,
+    "detail_range_m": 10.0,
+    "occlusion": true,
+    "walls_block_sight": true,
+    "hearing_range_m": 3.2,
+    "heard_close_m": 1.0,
+    "eye_contact_range_m": 10.0,
+    "change_speed_fraction": 0.07,
+    "change_direction_deg": 2.0,
+    "max_people": null
+  },
+  "factors": {
+    "template": {
+      "key": "resolve_factors_v3",
+      "sha256": "16d5c55d3fe8abd2dda7856e6657e33f42692c3676b316cf36816297dd4199fa"
+    },
+    "values": {
+      "load_width_added_m": 0.2,
+      "hearing_range_m": {
+        "quiet": 8.9,
+        "busy": 3.2
+      }
+    }
+  },
+  "pairwise": {
+    "template": {
+      "key": "resolve_pairwise_v1",
+      "sha256": "3355955e115b41361debf7e633dc5bcd5995123c723c2b9350d22d458102335d"
+    }
+  }
+}
