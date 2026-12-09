@@ -68,6 +68,28 @@ of first replies is above 0.10, I stop and ask the user again before the full ru
 - Next step: the resolution config, with the `passing` plug-in named (its `CASE_TYPES` does not list
   `corridor_to_bottleneck`; a config can name the plug-in, so `passing.py` is not edited), then the mock rehearsal.
 
+### 2026-12-09 02:24 UTC — Config, and a scripted check that the layout can be resolved
+- `configs/resolution/rf68_round2_passage_from_ends.yaml`: RF-19's config with only the cases changed (the two
+  `rf68_passage_v1` layouts, the `passing` plug-in named for them, design seed 185, `cap_usd` 0 and the mock until
+  approval). `--plan`: 128 sessions, 16 cells x 2 geometries x 4 repeats.
+- Mock rehearsal started 02:13 UTC (`runs_mock/rf68`), still running.
+- **Scripted check** (`runs/rf68_round2_passage_from_ends_prep/passage_check.py` and `.txt`, RF-19's method: hand-
+  written plans from 0 s, `plan_only`, `keep_line_replan`, no model call). On both layouts:
+  - both walk on: collision; both stop (3 s, or until the other passes): deadlock;
+  - **one stops where it is and the other walks on: not resolved** (collision, or a near miss with the nearer one
+    walking on in the asymmetric layout). The waiter stands at its start, 0.4 m off the centre line, and the one
+    coming out of the passage leaves it diagonally from the centre line at the mouth; in `plan_only` nothing steers
+    it round the waiter;
+  - **one steps 0.6 m to its right (slowly), or turns 90° right at 0.5 m/s for 1 s, then waits until the other
+    passes, and the other walks on: resolved**, whichever of the two gives way, on both layouts; except that in the
+    asymmetric layout the one 1.0 m from its end cannot step aside at 0.6 m/s for 2 s (it reaches the mouth first:
+    collision), though turning aside works.
+- **So the layout is resolvable, and the resolving move is the natural one (stand aside, let the other out), not
+  RF-19's back out 4 m.** Risk for the paid run: an agent that stops on its line without moving aside does not count
+  as resolved here, and a sidestep at speed 0 (one of the refused forms, `sidestep_standing_still`) is how a model
+  might say "stand aside". The pilot's stop rule (unreadable share above 0.10) covers the refusals; the report should
+  count "stopped without moving aside" separately.
+
 ## Open questions / risks
 
 ## Summary (fill in at the end)
