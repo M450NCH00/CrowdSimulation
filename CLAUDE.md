@@ -179,6 +179,8 @@ Budget:
   (10.99 topped up, 0.00 granted).
   After issue #178's run with its pilot (USD 1.9962 in the ledger, cap 3.50, paused at 265 of 272 sessions on
   2026-12-07 and finished on 2026-12-08): **USD 9.05**, checked 2026-12-08 (9.08 just before the last 7 sessions).
+  After issue #75's run with its pilot (USD 0.0859 in the ledger, cap 0.50): **USD 8.97**, checked 2026-12-08
+  (9.05 just before it).
 
 ### Phase 1 (on hold): the behaviour dataset
 The task from the first supervisor meeting, on hold since the second meeting.
@@ -290,7 +292,7 @@ on". Numbered SV15 (architecture section 8.8; recorded 2026-11-28, issue #144) a
     RF-43), the grid's cells and clash rule, when RF-41 runs, and the order of work.
 
 ## Pending sign-offs
-Items 1 and 5 are still pending (item 1 was approved for issues #64, #65, #98, #100, #101, #104, #66, #67, #108, #110, #115, #117, #119, #127, #129, #141, #138, #144 (stage 1 and the stage 2 pilot), #155, #157, #161 (runs 1 and 2), #164, #166, #169, #171, #174, #176 and #178 only).
+Items 1 and 5 are still pending (item 1 was approved for issues #64, #65, #98, #100, #101, #104, #66, #67, #108, #110, #115, #117, #119, #127, #129, #141, #138, #144 (stage 1 and the stage 2 pilot), #155, #157, #161 (runs 1 and 2), #164, #166, #169, #171, #174, #176, #178 and #75 only).
 **Do not treat any of them as approved** until the user records the
 supervisor's answer in this file, with a date. Items 2 and 3, the ethics
 sign-offs for perceived attractiveness and real ethnicity, were recorded by the
@@ -518,6 +520,13 @@ used in this track). Numbers in brackets are the decisions of track issue #55.
      everything else RF-62's, `configs/resolution/rf65_round1_head_on_stagger.yaml`; about USD 2.6 to 3.3 off-peak
      and about 8 hours from RF-62's measured cost, `WORK_LOG-178.md`), run off-peak, a 20-session pilot first. The
      user topped up USD 10 before it; the balance was USD 10.99.
+   - **Approved for issue #75 only, 2026-12-08:** the user approved paid runs for RF-19's screening of round 2 (the
+     narrow passage, #75), and only for it, choosing "USD 0.50 (Recommended)": a cap of **USD 0.50** on that
+     experiment's own calls (`experiment_name: rf19_round2_passage_screening`; 128 silent sessions on the passage's
+     two at-rest layouts, RF-61's set-up with thinking off, the 8 core factors in 16 cells,
+     `configs/resolution/round2_passage_screening.yaml`; about USD 0.13 to 0.30 off-peak from RF-61's measured cost
+     per call, `WORK_LOG-75.md`), run off-peak, a 10-session pilot first, stopping to ask if the pilot projects past
+     the cap. The balance was USD 9.05.
 2. **Approved by the supervisor, 2026-10-24** — Ethics sign-off for perceived
    attractiveness as a factor (#55, 3). *The user decided on 2026-10-24* that
    attractiveness (both directions) is **in** RF-10's design, because bias can
