@@ -178,6 +178,11 @@ of first replies is above 0.10, I stop and ask the user again before the full ru
   in the 1 m / 3 m layout) passed first in 16 of 17 resolved sessions there.
 - `comparison_report.md` (against RF-19 and RF-61) and the README row.
 
+### 2026-12-09 12:18 UTC — Repo checks; PR
+- `test_llm.py`, `test_avoidance_runs.py`, `test_ethnicity.py`, `test_resolution.py`, `test_rf68_passage_from_ends.py`:
+  278 passed, 31 skipped. `test_repo_hygiene.py`: 7 passed (41 min). Posted on PR #187.
+- PR #187 opened against `feat/75-rf19-round2-passage`; results commented on #185, the test fix noted on #186.
+
 ## Open questions / risks
 - **The gate fails (0.22).** What follows is the user's choice. Extraction (RF-20, #76) has 33 resolved sessions to
   work from, though the gate failed. The talk or non-verbal condition may break the courtesy deadlocks. Thinking mode
