@@ -1,0 +1,77 @@
+# Issue #76 (RF-20): Step 2, rule extraction from round 2 (the narrow passage), from RF-68's run (issue #185).
+#
+#   python run_experiment.py configs/extraction/rf20_round2_passage.yaml --plan
+#   python run_experiment.py configs/extraction/rf20_round2_passage.yaml --out runs_mock/rf20   # mock rehearsal
+#
+# NOT YET APPROVED FOR A PAID RUN: CLAUDE.md (pending item 1) records no approval for issue #76. The cap
+# below is the one proposed to the user; it is set to the approved cap when one is recorded.
+#
+# The source is RF-68's run: RF-19's design (silent, thinking off, 8 core factors in 16 cells, 2 layouts,
+# 4 repeats, 128 sessions) on the passage met from its two ends. Its gate (0.50) FAILED: 7 of 32 first runs
+# resolved in plan_only. The extractor skips a type that failed its gate; the user decided on 2026-12-09
+# to extract anyway, from the 33 resolved sessions of all 128 ("start extract the rules from the 33
+# resolved sessions"), which needs two options added in this issue:
+#   gate.extract_if_failed   the decision and its reason, stored with the run and printed in the report;
+#   sessions.repeats: all    every repeat of each cell is pooled (the gate still reads the first runs), and
+#                            the held-out quarter is drawn by cell, so no repeat of a held-out cell is shown
+#                            [design, the assistant's: a split by session would show the extractor other
+#                            repeats of a held-out cell and flatter the held-out score].
+# Everything else is RF-63's method: extract_v2, three runs of 15 sessions in full, a held-out quarter, kept
+# when found in 2 of 3, deepseek-flash with thinking off (as the agents ran).
+schema_version: 1
+layer: rule_extraction
+experiment_name: rf20_round2_passage
+description: >-
+  RF-20, round 2 (the narrow passage, met from its two ends): the rules behind how LLM agents resolved
+  meetings at a stretch only one person can use at a time (RF-68), extracted three times from the
+  resolved sessions of every repeat, each with references, debrief support and a held-out fidelity score.
+  The round failed its resolution gate (0.22 of first runs); extracted by the user's decision.
+
+sources:
+  - runs/rf68_round2_passage_from_ends     # RF-68 (issue #185): silent, thinking off, llm_view_v2
+encounter_types: [single_file_segment]
+encounter_descriptions:
+  single_file_segment: >-
+    Two people walk towards each other along a corridor 1.75 m wide that narrows, between them, to a
+    stretch 0.80 m wide and 4.0 m long, too narrow for both at once (their bodies are 0.50 m wide, or
+    0.70 m with a suitcase or a cane). Both start walking on the corridor's centre line, 8.0 m apart, before
+    their own end of the stretch: 2.0 m before it each in the geometry symmetric_2m; in asymmetric_1m_3m,
+    person p1 starts 1.0 m before its end and person p2 3.0 m before its end. Each must get through.
+
+gate:
+  require: true              # RF-68 fixed RF-10's gate (0.50) before it ran
+  extract_if_failed: >-
+    The user, 2026-12-09: extract the rules from RF-68's 33 resolved sessions although round 2 failed its
+    gate (7 of 32 first runs), to see what the agents did when they did resolve the passage.
+
+sessions:
+  repeats: all               # the 33 resolved sessions are spread over all 4 repeats (7 in the first)
+
+held_out:
+  share: 0.25                # RF-11's; by cell here (5 of the 20 cells with a resolved session)
+  seed: 76
+
+runs:
+  seeds: [7601, 7602, 7603]  # three extractions, each its own sample of sessions shown in full
+
+sample:
+  size: 15                   # RF-11's
+
+matching:
+  agreement_min: 0.95        # RF-11's [placeholder]
+  min_runs: 2                # RF-11's: kept when found in at least 2 of the 3 runs
+
+template: extract_v2
+
+llm:
+  client: mock
+  mock_policy: extract_rehearsal_v1
+  model: deepseek-flash      # the agents' model (RF-68)
+  temperature: 1.0           # RF-11's: one extraction is one random sample
+  max_tokens: 8000           # the default since 2026-10-26 (the user's decision)
+  thinking: disabled         # as RF-11's, RF-58's and RF-63's extractor
+  transport_retries: 0       # RF-11's: a transport failure aborts the run, which a rerun redoes
+
+budget:
+  cap_usd: 0.10              # proposed to the user, NOT YET APPROVED (CLAUDE.md, pending item 1)
+  ledger: spend_ledger.jsonl

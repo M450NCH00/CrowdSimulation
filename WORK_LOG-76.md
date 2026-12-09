@@ -1,0 +1,81 @@
+# Work Log — Issue #76: RF-20: round 2 (narrow passage), extract, test with earlier rules, verify
+
+**Issue:** https://github.com/M450NCH00/CrowdSimulation/issues/76
+**Branch:** feat/76-rf20-round2-extract (cut from `origin/main` after PRs #184, #186 and #187 were merged)
+**Started:** 2026-12-09 12:50 UTC
+
+## Understanding the issue
+RF-20 finishes round 2: extract the passage rules from round 2's resolved sessions (RF-11's method), translate them
+(RF-12), screen each alone, verify them (RF-14), rerun RF-18 with rounds 1 and 2 together, and write the round 2
+summary.
+
+**The issue's prerequisite is not met.** It says that if the passage failed its resolution gate, that is recorded as a
+Step 1 finding and only task 5 (the rule-set rerun with round 1's rules on the passage cases) is done. Both round 2
+runs failed: RF-19 (#75) 0 of 32 first runs, RF-68 (#185) 7 of 32 (0.22, gate 0.50).
+
+**The user's decision, 2026-12-09:** "help me merge the PRs and then start extract the rules from the 33 resolved
+sessions." The 33 are RF-68's resolved sessions over all four repeats (7 in the first runs). This overrides the
+prerequisite for task 1: the rules are extracted although the gate failed, and are read as what the agents did when
+they did resolve the passage, not as round 2's answer. Recorded in the config (`gate.extract_if_failed`) and in the
+report the extractor writes.
+
+**This session does task 1 (extraction) only**, up to the paid run, which needs the user's approval and cap (pending
+item 1). Tasks 2 to 6 follow in later sessions.
+
+**Paid calls:** none until the user approves #76 and a cap is recorded in `CLAUDE.md`.
+
+## Plan
+1. The extractor skips a type that failed its gate, and pools only the first run of each cell (7 resolved here). Add
+   two config options, leaving earlier configs exactly as they were (stored config unchanged when unset):
+   - `gate.extract_if_failed`: one line, who decided and why; the type is extracted with gate status
+     `fails_extracted_anyway`, the reason stored and reported.
+   - `sessions.repeats: all`: every repeat pooled (no counterfactual pairs; the gate still reads the first runs); the
+     held-out quarter drawn **by cell**, so no repeat of a held-out cell is shown to the extractor [my design choice:
+     a split by session would show other repeats of a held-out cell, with the same factors, and flatter the score].
+2. Config `configs/extraction/rf20_round2_passage.yaml`: RF-63's method (extract_v2, three runs of 15 sessions in full,
+   held-out quarter, kept in 2 of 3, deepseek-flash thinking off), source RF-68's run, an encounter description of the
+   passage and its two layouts.
+3. Tests; mock rehearsal; cost estimate; ask the user for approval and a cap.
+4. After approval: pricing check, balance, one run as a pilot, the rest, the report.
+
+## Progress
+
+### 2026-12-09 12:50 UTC — Merges; branch
+- The user asked to merge the PRs. Merged #186 (RF-19) into main, retargeted #187 (RF-68) from RF-19's branch to main
+  and merged it (so its `Closes #185` applied), then #184 (RF-15's summary). #184 conflicted with main in `README.md`
+  (the RF-15 row beside the RF-19 and RF-68 rows); resolved on its branch by keeping #184's RF-15 row and main's RF-19
+  and RF-68 rows (merge commit ba79f8247). Issues #75 and #185 closed by their PRs; #70 stays open.
+- Branch `feat/76-rf20-round2-extract` from `origin/main`.
+
+### 2026-12-09 13:02 UTC — Two extraction options; config; mock rehearsal
+- `negsim/extraction/table.py`: `is_design_row` and `pooled_sessions` take `all_repeats`; `held_out_split` and
+  `build_tables` take `by_cell`. `negsim/extraction/experiment.py`: `gate.extract_if_failed`, `sessions.repeats`,
+  `STATUS_FAILS_EXTRACTED`; the gate is computed on the first runs whatever `sessions` says; both options are stored
+  in `config.json` only when set; the report prints the reason. `docs/rule-extraction.md` sections 1 and 2.
+- `--plan`: gate `fails_extracted_anyway` (7 of 32, threshold 0.5); main 24 sessions (48 rows), held out 9 (5 of the
+  20 cells with a resolved session), failed 95; three runs of 15 sessions in full, 102k to 109k characters each
+  (RF-63's 59k to 65k: the passage sessions have more decision points, 8.6 against round 1's fewer). Worst case
+  USD 0.1508 (every reply at 8,000 tokens and a retry each).
+- Earlier configs still plan (`round1_head_on`, `rf58`, `rf63`); `rf3_mock_rehearsal.yaml` fails as it did before the
+  change (its mock source folder is not on disk).
+- Mock rehearsal `runs_mock/rf20` (extract_rehearsal_v1): three runs completed, 2 rules each (one counted
+  `protected_attribute`, as the mock plants it). The prompt reads right: the encounter description names the 0.80 m by
+  4.0 m stretch and which person starts nearer in `asymmetric_1m_3m`.
+- Tests: `tests/test_rf20_extraction.py` (new: earlier configs store what they did; the gate reads first runs and fails
+  but the type is extracted; the held-out quarter is whole cells and never sampled; without the decision a failed type
+  is still skipped; first runs only give 7; malformed options refused; a split by cell keeps repeats together).
+  `test_rf58_extraction.py`'s list of configs allowed `extract_v2` gains `rf20_round2_passage.yaml`. Extraction tests:
+  73 passed; `analysis/tests/test_extraction_tables.py`: 3 passed.
+- **Estimate:** RF-58's extraction had prompts of the same size (33.6k to 37.1k tokens) and cost USD 0.0015 to 0.0065 a
+  call off-peak (prompt cache after the first). Three runs: **about USD 0.01 to 0.02**; with a retry each (RF-11's first
+  replies were all unreadable), up to about USD 0.04. Worst-case bound USD 0.151. **Recommended cap: USD 0.10**, as
+  RF-58's and RF-63's.
+
+## Open questions / risks
+- **The gate failed**: rules extracted from 33 resolved sessions of 128 describe the minority of meetings that
+  resolved; the extractor also sees the 95 failed sessions, counted, so a rule can say where it does not hold.
+- **Position and person are confounded** (RF-68's report): p1 is always the west walker, and the nearer one in
+  `asymmetric_1m_3m`. A rule "p1 goes first" and "the nearer one goes first" cannot be told apart in the symmetric
+  layout's few resolved sessions.
+
+## Summary (fill in at the end)
