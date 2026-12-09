@@ -71,6 +71,29 @@ item 1). Tasks 2 to 6 follow in later sessions.
   replies were all unreadable), up to about USD 0.04. Worst-case bound USD 0.151. **Recommended cap: USD 0.10**, as
   RF-58's and RF-63's.
 
+### 2026-12-09 14:04 UTC — Approval; checks; extraction
+- The user chose "Approve, cap USD 0.10 (Recommended)" for #76 only. Recorded in `CLAUDE.md` (pending item 1) and the
+  config (commit 24cc2e002); a test checks the two agree.
+- `ListAgents`: one peer session (`crowdsimulation-9b`, idle), told by message that this session runs the paid call.
+- Pricing check (page read at 14:01 UTC): no change (`docs/pricing-check.md`; I first wrote 13:08 in the row, a guess,
+  and corrected it from the clock). Balance **USD 8.70**.
+- Pilot, `--limit 1` (14:02:23 to 14:02:47 UTC): run 1 completed, 4 rules (3 valid, 1 schema error: it read
+  `other_stopped`, not a column a rule may read), USD 0.005920. The rules read sensibly (keep to your own right; the
+  younger, unencumbered person gives way to an older or aided one), so the rest ran.
+- Runs 2 and 3 (14:02:59 to 14:03:43 UTC): 5 rules (all valid), USD 0.004694; 8 rules (4 valid, 4 schema errors),
+  USD 0.005607. **Total USD 0.016220** in 3 calls (the ledger agrees), fingerprint `bc19ba97…` on every call.
+  Balance after: **USD 8.70** (two decimals). No reply needed a retry.
+- `report.md`: 7 matched rules. Kept (found in 2 or 3 of 3):
+  - keep to your own right through the stretch (`first_side`): held out 13/18 (0.72), the same as always "right";
+  - give extra clearance (move further aside, slow to 0.3 to 1.0 m/s) to someone slower, older, with a cane, a
+    suitcase or a phone (`first_slowed`): 12/18 (0.67) against 0.50;
+  - no signal or speech in the silent condition (`signalled`): 18/18, as always "n/a" (true by design);
+  - no stop or back-up on the first plan (`first_stopped`): 18/18, as always "no" (RF-68's first-plan finding).
+  Unstable (1 of 3): who passes first (`passed_first`): the older or aided one, 15/18 (0.83) against 0.50; the one
+  who reaches the stretch first, 15/18 (0.83); and a variant of keep right. Coin-flip cells: 28 of the 32 repeated.
+- References as the extractor gave them (unchecked): mostly "no known source"; Fruin (Pedestrian Planning and Design),
+  "Highway Code / conventional keep-left (or keep-right) walking custom", the Singapore Kindness Movement.
+
 ## Open questions / risks
 - **The gate failed**: rules extracted from 33 resolved sessions of 128 describe the minority of meetings that
   resolved; the extractor also sees the 95 failed sessions, counted, so a rule can say where it does not hold.
@@ -79,3 +102,11 @@ item 1). Tasks 2 to 6 follow in later sessions.
   layout's few resolved sessions.
 
 ## Summary (fill in at the end)
+- **Done so far (task 1):** two extraction options (a failed gate by decision; every repeat, split by cell), RF-20's
+  config, tests, a mock rehearsal, the user's approval (cap USD 0.10), a pricing check, a one-run pilot and the
+  extraction (USD 0.0162).
+- **Result:** four rules kept in 2 or 3 of 3 runs. Two only restate the design or RF-68's first-plan finding. Keep
+  right does no better than always "right" held out. Extra clearance for a slower or aided person beats its baseline
+  (0.67 against 0.50). The best held-out scores (0.83) are for who passes first, found in one run only.
+- **Next (tasks 2 to 6):** translate the kept rules (RF-12's method; a paid call needing its own approval), screen
+  each alone, verify against published studies (RF-14), the RF-18 rerun with rounds 1 and 2, the round 2 summary.
