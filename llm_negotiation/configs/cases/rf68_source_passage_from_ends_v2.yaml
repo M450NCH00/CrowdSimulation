@@ -1,0 +1,27 @@
+# Issue #185 (RF-68), version 2 (each starts on the centre line; WORK_LOG-185.md): the baseline runs that round 2's fairer passage cases are taken from. The two
+# start in the wide approaches, each a few metres before its own end of the passage, walking toward
+# each other (configs/scenarios/passage_from_ends_v2.yaml), instead of face to face inside it as in
+# rf5_source_passage_meet_middle.yaml (RF-19's cases, 0 of 128 resolved). No model is called.
+#
+#   python run_experiment.py configs/cases/rf68_source_passage_from_ends_v2.yaml
+#
+# The layouts [design], both with the centres about 8 m apart (inside the 10 m llm_view_v2 describes
+# in full): each 2.0 m before its own end, [2.0, 2.0], and agent 0 nearer its end, [1.0, 3.0]. Two
+# repeats, as the earlier case sources.
+schema_version: 1
+layer: avoidance
+experiment_name: rf68_source_passage_from_ends_v2
+description: Conflict-case source (version 2, starting on the centre line). Two people walking toward each other from the two ends of a single-file passage, each a few metres before its own end, equal and unequal distances; primary baseline, plain ORCA.
+scenario: configs/scenarios/passage_from_ends_v2.yaml
+baseline: orca_perturbed_v1
+
+design:
+  seed: 68200
+  seeding: paired
+  repeats: 2
+  factors:
+    setback:
+      - name: symmetric_2m
+        scenario_overrides: {geometry: {start_setback: [2.0, 2.0]}}
+      - name: asymmetric_1m_3m
+        scenario_overrides: {geometry: {start_setback: [1.0, 3.0]}}

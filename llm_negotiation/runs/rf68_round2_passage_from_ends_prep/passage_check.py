@@ -2,7 +2,7 @@
 
 As RF-19's runs/rf19_round2_passage_screening_prep/passage_check.py: a few hand-written plan pairs through the
 executor, with the test suite's run_plans helper (tests/test_execute.py), plans given at 0 s (the cases' start), on
-passage_from_ends_v1's two layouts (rf68_passage_v1): each 2 m before its own end, and agent 0 1 m / agent 1 3 m.
+passage_from_ends_v2's two layouts (rf68_passage_v2; each starts on the centre line): each 2 m before its own end, and agent 0 1 m / agent 1 3 m.
 A is agent 0 (west), B agent 1 (east). No model call. From llm_negotiation/:
 
     PYTHONPATH=. python runs/rf68_round2_passage_from_ends_prep/passage_check.py > runs/rf68_round2_passage_from_ends_prep/passage_check.txt
@@ -32,7 +32,7 @@ plans = {
 for layout, setbacks in layouts.items():
     print(f"## {layout}")
     for name, p in plans.items():
-        run, result, c = run_plans(X.MODE_PLAN_ONLY, p, at_s=0.0, name="passage_from_ends_v1",
+        run, result, c = run_plans(X.MODE_PLAN_ONLY, p, at_s=0.0, name="passage_from_ends_v2",
                                    execution=X.EXECUTION_KEEP_LINE_REPLAN, geometry={"start_setback": setbacks})
         print(f"{name}: resolved={c['resolved']} collision={c['collision']} near_miss={c['near_miss']} "
               f"deadlock={c['deadlock']} first={c.get('who_passed_first')} delay_a={c.get('delay_a_s')} delay_b={c.get('delay_b_s')}")

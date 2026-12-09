@@ -90,6 +90,33 @@ of first replies is above 0.10, I stop and ask the user again before the full ru
   might say "stand aside". The pilot's stop rule (unreadable share above 0.10) covers the refusals; the report should
   count "stopped without moving aside" separately.
 
+### 2026-12-09 02:30 UTC — First mock: the description of v1's starts is wrong; version 2 starts on the centre line
+- **First mock rehearsal** (`runs_mock/rf68`, v1 cases) finished: 128 of 128 sessions, 11.84 calls and 8.03 decision
+  points a session, every session a collision (120) or passed with a near miss (8): the mock's scripted replies never
+  stand aside. Plain ORCA: no collision, no deadlock, a near miss in all 128, so it resolves none (a strict baseline,
+  as in RF-19).
+- **Found reading the first prompt** (`S_bottleneck_8fc634fa_0a569b90_r1.md`, the asymmetric case): in v1 each starts
+  0.4 m to its right and walks diagonally to the centre line 0.6 m before the mouth. From 1.0 m out that is a 45°
+  heading, so the agent was told "a passage 2.47 m wide, the wall on your left 1.80 m, on your right 0.67 m" (the
+  1.75 m approach measured across its heading), "1.2 m ahead of you, the passage narrows" (1.0 m), and the other
+  "39° to your right ... drifting to your left by 36°". Round 1's head-on cases start on a straight line; this would
+  have confounded the passage with an odd description.
+- **Fix [design]:** start each on the centre line, walking straight at the opening, still ending on its own right. A
+  new optional key, `start_lateral_offset` (only with a list of starts; default `lateral_offset`, so v1 rebuilds as
+  frozen). **The case store only adds** (a changed case is refused under a frozen name), so v1 stays as a recorded,
+  unused dead end: `passage_from_ends_v1.yaml`, `rf68_source_passage_from_ends`, case set `rf68_passage_v1`. New:
+  `configs/scenarios/passage_from_ends_v2.yaml`, `configs/cases/rf68_source_passage_from_ends_v2.yaml` (4 runs, all
+  arrived, no collision, USD 0), case set `rf68_passage_v2` (`configs/cases/rf68_passage_cases_v2.yaml`):
+  `bottleneck_717becf7` (each 2 m before its end) and `bottleneck_8a3b1bd7` (1 m / 3 m), both at step 0, exactly
+  head-on (heading difference π), 8.0 m apart, closing at 2.6 m/s, tier T3, plain ORCA through with a near miss
+  (0.006 m and 0.0004 m). The config now runs on these.
+- **Scripted check on v2** (`passage_check.txt` rewritten): stepping 0.6 m to one's right, then waiting until the other
+  passes, **resolves in all four** (either person giving way, both layouts); turning 90° for 1 s at 0.5 m/s (0.5 m
+  aside) mostly leaves a near miss; stopping on the line collides; both stopping deadlocks. v1's results are in the
+  previous entry; the file now holds v2's.
+- Tests: `test_rf68_passage_from_ends.py` (v1 and v2), `test_crowd_scenarios.py`, `test_passage.py`: 126 passed.
+- Mock rehearsal on v2 started 02:29 UTC (`runs_mock/rf68_v2`).
+
 ## Open questions / risks
 
 ## Summary (fill in at the end)

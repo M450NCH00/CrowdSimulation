@@ -36,7 +36,10 @@ the centre line stands exactly where the other has to come out.
 (east) each start from the mouth of the segment it walks into. With a list, ``exit_setback``
 (how far beyond the far mouth each path ends, as in ``passage_meeting``) must be given; with a
 single number it may not, and each path ends as far beyond the far mouth as it started before
-its own, as before issue #185. A single number lays the corridor out exactly as before.
+its own, as before issue #185. With a list, ``start_lateral_offset`` may also be given: how far to
+its own right of the centre line each agent starts (default ``lateral_offset``; 0 starts it on the
+centre line, walking straight at the mouth). A single number lays the corridor out exactly as
+before.
 """
 
 from __future__ import annotations
@@ -64,7 +67,7 @@ class CorridorToBottleneckScenario(CrowdScenario):
     type_name = "corridor_to_bottleneck"
 
     def geometry(self, raw: Mapping[str, Any], where: str) -> dict[str, Any]:
-        check_keys(raw, where, (*_LENGTHS, "start_setback"), ("wall_thickness", "flow", "exit_setback"))
+        check_keys(raw, where, (*_LENGTHS, "start_setback"), ("wall_thickness", "flow", "exit_setback", "start_lateral_offset"))
         geometry: dict[str, Any] = {
             key: as_number(raw[key], f"{where}.{key}", minimum=0.0, strict_minimum=True) for key in _LENGTHS
         }
@@ -88,9 +91,14 @@ class CorridorToBottleneckScenario(CrowdScenario):
                     f"{where}: need merge_distance < exit_setback <= approach_length (a path leaves the centre line in "
                     "the wide part and ends inside it)"
                 )
+            if "start_lateral_offset" in raw:
+                geometry["start_lateral_offset"] = as_number(raw["start_lateral_offset"], f"{where}.start_lateral_offset", minimum=0.0)
+                if geometry["start_lateral_offset"] >= geometry["approach_width"] / 2.0:
+                    raise ConfigError(f"{where}: start_lateral_offset puts the agents outside the wide part of the corridor")
         else:
-            if "exit_setback" in raw:
-                raise ConfigError(f"{where}.exit_setback: only with start_setback as a list [west, east]")
+            for key in ("exit_setback", "start_lateral_offset"):
+                if key in raw:
+                    raise ConfigError(f"{where}.{key}: only with start_setback as a list [west, east]")
             geometry["start_setback"] = as_number(setback, f"{where}.start_setback", minimum=0.0, strict_minimum=True)
             setbacks = [geometry["start_setback"]]
         for distance in setbacks:
@@ -122,9 +130,10 @@ class CorridorToBottleneckScenario(CrowdScenario):
         if isinstance(g["start_setback"], list):  # issue #185: a start per agent, and exit_setback
             x_west, x_east = (half_length + s for s in g["start_setback"])
             x_goal = half_length + g["exit_setback"]
+            y_start = g.get("start_lateral_offset", y_off)
             placements = (
-                through(-x_west, -y_off, -y_off, "eastbound", x_goal),
-                through(x_east, y_off, y_off, "westbound", x_goal),
+                through(-x_west, -y_start, -y_off, "eastbound", x_goal),
+                through(x_east, y_start, y_off, "westbound", x_goal),
             )
         elif g["flow"] == FLOW_OPPOSING:
             x_start = half_length + g["start_setback"]

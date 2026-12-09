@@ -112,6 +112,7 @@ PASSAGE_SCENARIOS = {
     "passage_meet_with_speeds_v1": "configs/scenarios/passage_meet_with_speeds_v1.yaml",
     # Issue #185 (RF-68): round 2's passage, the two starting before its two ends (corridor_to_bottleneck).
     "passage_from_ends_v1": "configs/scenarios/passage_from_ends_v1.yaml",
+    "passage_from_ends_v2": "configs/scenarios/passage_from_ends_v2.yaml",
 }
 
 

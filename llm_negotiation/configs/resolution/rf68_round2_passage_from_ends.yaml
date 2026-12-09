@@ -9,9 +9,11 @@
 # and the cap for #185 recorded in CLAUDE.md (pending sign-offs, item 1) first.
 #
 # Everything is RF-19's (configs/resolution/round2_passage_screening.yaml), so the two compare, except the cases:
-# - the two layouts of case set rf68_passage_v1 (configs/cases/rf68_passage_cases_v1.yaml), from
-#   configs/scenarios/passage_from_ends_v1.yaml: walking, centres 8 m apart (inside llm_view_v2's 10 m), each 2 m
-#   before its own end (symmetric) or one 1 m and the other 3 m (asymmetric: who reaches the end first) [design];
+# - the two layouts of case set rf68_passage_v2 (configs/cases/rf68_passage_cases_v2.yaml), from
+#   configs/scenarios/passage_from_ends_v2.yaml: walking straight at each other on the centre line, 8 m apart (inside
+#   llm_view_v2's 10 m), each 2 m before its own end (symmetric) or one 1 m and the other 3 m (asymmetric: who reaches
+#   the end first) [design]. Not rf68_passage_v1: there each walked diagonally at the line, 45 degrees from 1 m out,
+#   and the description measured the approach across that heading (WORK_LOG-185.md);
 # - the passing plug-in is named for them (its CASE_TYPES does not list corridor_to_bottleneck; the place lines read
 #   only walls, passage widths and narrowings, negsim/resolution/scenarios/passing.py).
 # RF-19's set-up: RF-61's (silent, keep_line_replan, up to 6 decision points, the turn-taking exchange, resolve_v12,
@@ -29,8 +31,8 @@ description: >-
 
 # The cases' type, corridor_to_bottleneck, is in no plug-in's CASE_TYPES: name the passing plug-in.
 scenarios:
-  bottleneck_da3cecb4: passing
-  bottleneck_8fc634fa: passing
+  bottleneck_717becf7: passing
+  bottleneck_8a3b1bd7: passing
 
 conditions: [silent]
 
@@ -42,8 +44,8 @@ design:
   age_difference: 45
   ethnicity_draw: balanced
   geometries:
-    - bottleneck_da3cecb4@1   # passage_from_ends_v1, each 2.0 m before its own end (symmetric_2m), walking
-    - bottleneck_8fc634fa@1   # the same, agent 0 1.0 m and agent 1 3.0 m before theirs (asymmetric_1m_3m)
+    - bottleneck_717becf7@1   # passage_from_ends_v2, each 2.0 m before its own end (symmetric_2m), walking
+    - bottleneck_8a3b1bd7@1   # the same, agent 0 1.0 m and agent 1 3.0 m before theirs (asymmetric_1m_3m)
   repeats: 4
   factors:
     age_pair: [same, p1_older]
