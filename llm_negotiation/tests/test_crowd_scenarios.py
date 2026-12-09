@@ -374,6 +374,8 @@ def test_the_parameters_document_lists_every_placeholder_and_every_source():
         ("bidirectional_flow", "spawn_spacing"),
         ("corridor_to_bottleneck", "bottleneck_width"),
         ("corridor_to_bottleneck", "bottleneck_length"),
+        ("passage_from_ends_v1", "bottleneck_width"),  # issue #185
+        ("passage_from_ends_v1", "bottleneck_length"),
         ("passage_meet_middle_v1", "passage_width"),
         ("passage_meet_middle_v1", "passage_length"),
         ("passage_meet_with_speeds_v1", "passage_width"),

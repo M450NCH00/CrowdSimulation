@@ -5,10 +5,35 @@
 **Started:** 2026-12-09 02:05 UTC
 
 ## Understanding the issue
-_To be filled in before any code._
+RF-19 (#75) asked Step 1's question for the narrow passage on `rf5_passage_v1`'s at-rest layouts: the two stand
+face to face inside the 0.8 m wide, 4.0 m long stretch, 0.3 m between bodies. 0 of 128 resolved, because any step
+forward collides before a re-ask. That answers only the face-to-face case. RF-68 asks the same question where people
+usually meet: each sees the other from its own end of the stretch, a few metres apart, while walking, so "who waits
+or backs out" can be reached before anyone is inside.
+
+The issue's tasks: new frozen cases, the reply-format question for the user, a mock rehearsal with a scripted check
+that the layout can be resolved, a cost estimate and the user's cap, then RF-19's design on the new cases, with RF-8's
+analysis, the 0.50 gate and Step 1's answer for the passage.
+
+**Task 2 is answered (the user, 2026-12-09, before this branch):** "Keep refused, check pilot (Recommended)". The
+parser and template stay RF-19's, so results compare with RF-19 and round 1. If the 10-session pilot's unreadable share
+of first replies is above 0.10, I stop and ask the user again before the full run.
+
+**Paid calls:** none until the user approves #185 and a cap is recorded in `CLAUDE.md` (pending item 1).
 
 ## Plan
-_To be filled in before any code._
+1. **Layout.** `passage_meet_middle_v1` (`passage_meeting`) refuses any start outside the stretch, so it cannot give
+   this layout. `corridor_to_bottleneck` (opposing flow) is the same corridor with each person in their own wide
+   approach, but starts both the same distance from their ends. I add an optional per-person start
+   (`start_setback: [west, east]`) and an optional `exit_setback`. A single number behaves exactly as before. Then a
+   new scenario file with the passage's dimensions and backing speed.
+2. **Source runs and cases** (plain ORCA, no model call): walking, centres 8 m apart (inside `llm_view_v2`'s 10 m),
+   both 2 m from their ends (symmetric) and 1 m / 3 m (one nearer its end). Freeze them as a new case set.
+3. **Config:** RF-19's design (8 core factors in 16 cells, 2 geometries, 4 repeats, silent, RF-61's set-up) on the new
+   cases, the `passing` plug-in named.
+4. **Mock rehearsal** and a scripted check that the layout can be resolved (RF-19's `passage_check.py`).
+5. **Estimate** from RF-19's measured cost and the mock's call count; ask the user for the cap; record it.
+6. **Pilot** (10 sessions, the stop rule above), **run**, RF-8's analysis, the gate, report and comparison.
 
 ## Progress log
 
@@ -17,6 +42,31 @@ _To be filled in before any code._
 - Why: RF-68 reuses RF-19's config, analysis and `passage_check.py`, which are only on `feat/75-...` until PR #186 merges.
 - Result / what I found: preconditions pass (remote, `gh` auth, clean tree).
 - Next step: read RF-19's work, the passage scenario and its cases.
+
+### 2026-12-09 02:12 UTC — The layout and the cases (no model call)
+- **Why not `passage_meet_middle_v1`:** `passage_meeting` refuses any `travelled` outside (0, passage length): it is
+  built for a meeting already inside. The issue allowed a new scenario file; a new file alone cannot do it.
+- **What I did [design]:** `corridor_to_bottleneck` (opposing flow) is the same corridor with each person in their own
+  wide approach, but put both the same distance from their ends. I added an optional start per person,
+  `start_setback: [west, east]`, which needs an `exit_setback` (as `passage_meeting`'s). **A single number lays the
+  corridor out exactly as before** (tested: the shipped config's layout, and a number given again, are unchanged; the
+  geometry dict gains no key). This is a change to an existing file, additive and backward compatible.
+- New scenario file `configs/scenarios/passage_from_ends_v1.yaml`: `passage_meet_middle_v1`'s passage (0.8 m by 4.0 m),
+  approaches, bodies, `exit_setback` 7.0 m and backing speed 0.92 m/s, the two starting outside it, walking. Tested
+  equal to `passage_meet_middle_v1` in everything but the starts. Its two placeholders are added to
+  `docs/parameters.md` and to `test_crowd_scenarios.py`'s exact list.
+- **Layouts [design]:** both with the centres 8.04 m apart, inside the 10 m `llm_view_v2` describes in full (the
+  existing bottleneck case `bottleneck_a35e31ca` forms at 12.3 m, beyond it). Symmetric: each 2.0 m before its own
+  end (both 1.54 s from it). Asymmetric: agent 0 1.0 m (0.77 s), agent 1 3.0 m (2.31 s). This mirrors RF-19's pair of
+  geometries (the same distance, equal or one further along), with "who reaches the end first" in place of "who has
+  walked further in".
+- Source runs `configs/cases/rf68_source_passage_from_ends.yaml` (plain ORCA, 4 runs, USD 0): all completed, both
+  arrived, no collision. Case set `rf68_passage_v1` (`configs/cases/rf68_passage_cases_v1.yaml`, RF-19's rules word
+  for word): `bottleneck_da3cecb4` (symmetric) and `bottleneck_8fc634fa` (asymmetric), both formed at step 0, walking
+  1.3 m/s, tier T3, baseline resolved with a near miss (minimum separation 0.008 m and 0.002 m).
+- Tests: `test_rf68_passage_from_ends.py` (new), `test_crowd_scenarios.py`, `test_passage.py`: 119 passed.
+- Next step: the resolution config, with the `passing` plug-in named (its `CASE_TYPES` does not list
+  `corridor_to_bottleneck`; a config can name the plug-in, so `passing.py` is not edited), then the mock rehearsal.
 
 ## Open questions / risks
 

@@ -30,15 +30,22 @@ issue #24 decides who goes first.
 
 Why the paths leave the centre line in the wide parts: an agent that waits its turn on
 the centre line stands exactly where the other has to come out.
+
+**Starts at different distances** (issue #185, RF-68). With ``flow: opposing``,
+``start_setback`` may also be a list ``[west, east]``: how far agent 0 (west) and agent 1
+(east) each start from the mouth of the segment it walks into. With a list, ``exit_setback``
+(how far beyond the far mouth each path ends, as in ``passage_meeting``) must be given; with a
+single number it may not, and each path ends as far beyond the far mouth as it started before
+its own, as before issue #185. A single number lays the corridor out exactly as before.
 """
 
 from __future__ import annotations
 
-from typing import Any, Mapping
+from typing import Any, Mapping, Optional
 
 from ..configutil import ConfigError, as_choice, as_number, check_keys
 from ..core.geometry import Polyline, Rect
-from .crowd_base import CrowdLayout, CrowdScenario, CrowdScenarioSpec, Placement, SingleFileSegment
+from .crowd_base import CrowdLayout, CrowdScenario, CrowdScenarioSpec, Placement, SingleFileSegment, number_list
 
 FLOW_OPPOSING, FLOW_MERGING = "opposing", "merging"
 FLOWS = (FLOW_OPPOSING, FLOW_MERGING)
@@ -48,7 +55,6 @@ _LENGTHS = (
     "approach_length",
     "bottleneck_width",
     "bottleneck_length",
-    "start_setback",
     "merge_distance",
     "lateral_offset",
 )
@@ -58,7 +64,7 @@ class CorridorToBottleneckScenario(CrowdScenario):
     type_name = "corridor_to_bottleneck"
 
     def geometry(self, raw: Mapping[str, Any], where: str) -> dict[str, Any]:
-        check_keys(raw, where, _LENGTHS, ("wall_thickness", "flow"))
+        check_keys(raw, where, (*_LENGTHS, "start_setback"), ("wall_thickness", "flow", "exit_setback"))
         geometry: dict[str, Any] = {
             key: as_number(raw[key], f"{where}.{key}", minimum=0.0, strict_minimum=True) for key in _LENGTHS
         }
@@ -68,11 +74,31 @@ class CorridorToBottleneckScenario(CrowdScenario):
         geometry["flow"] = as_choice(raw.get("flow", FLOW_OPPOSING), f"{where}.flow", FLOWS)
         if geometry["bottleneck_width"] >= geometry["approach_width"]:
             raise ConfigError(f"{where}: bottleneck_width must be less than approach_width")
-        if not geometry["merge_distance"] < geometry["start_setback"] <= geometry["approach_length"]:
-            raise ConfigError(
-                f"{where}: need merge_distance < start_setback <= approach_length (an agent starts in "
-                "the wide part and joins the centre line before it reaches the mouth of the segment)"
-            )
+        setback = raw["start_setback"]
+        if isinstance(setback, (list, tuple)):  # issue #185: one start per agent, west then east
+            if geometry["flow"] != FLOW_OPPOSING:
+                raise ConfigError(f"{where}.start_setback: a list [west, east] needs flow: {FLOW_OPPOSING}")
+            setbacks = list(number_list(setback, f"{where}.start_setback", 2, minimum=0.0))
+            if "exit_setback" not in raw:
+                raise ConfigError(f"{where}: start_setback as a list [west, east] needs exit_setback")
+            geometry["start_setback"] = setbacks
+            geometry["exit_setback"] = as_number(raw["exit_setback"], f"{where}.exit_setback", minimum=0.0, strict_minimum=True)
+            if not geometry["merge_distance"] < geometry["exit_setback"] <= geometry["approach_length"]:
+                raise ConfigError(
+                    f"{where}: need merge_distance < exit_setback <= approach_length (a path leaves the centre line in "
+                    "the wide part and ends inside it)"
+                )
+        else:
+            if "exit_setback" in raw:
+                raise ConfigError(f"{where}.exit_setback: only with start_setback as a list [west, east]")
+            geometry["start_setback"] = as_number(setback, f"{where}.start_setback", minimum=0.0, strict_minimum=True)
+            setbacks = [geometry["start_setback"]]
+        for distance in setbacks:
+            if not geometry["merge_distance"] < distance <= geometry["approach_length"]:
+                raise ConfigError(
+                    f"{where}: need merge_distance < start_setback <= approach_length (an agent starts in "
+                    "the wide part and joins the centre line before it reaches the mouth of the segment)"
+                )
         if geometry["lateral_offset"] >= geometry["approach_width"] / 2.0:
             raise ConfigError(f"{where}: lateral_offset puts the agents outside the wide part of the corridor")
         return geometry
@@ -82,24 +108,33 @@ class CorridorToBottleneckScenario(CrowdScenario):
         half_length = g["bottleneck_length"] / 2.0
         half_narrow, half_wide = g["bottleneck_width"] / 2.0, g["approach_width"] / 2.0
         far = half_length + g["approach_length"]
-        x_start = half_length + g["start_setback"]
         x_merge = half_length + g["merge_distance"]
         y_off = g["lateral_offset"]
 
-        def through(start_x: float, start_y: float, goal_y: float, group: str) -> Placement:
-            """A path from one wide part to the other along the centre line of the segment."""
+        def through(start_x: float, start_y: float, goal_y: float, group: str, goal_x: Optional[float] = None) -> Placement:
+            """A path from one wide part to the other along the centre line of the segment. The goal is
+            at ``goal_x`` (its distance from the centre), or as far beyond as the start is before."""
             sign = 1.0 if start_x < 0.0 else -1.0  # +1: walks east
-            start, goal = (start_x, start_y), (-start_x, goal_y)
+            start, goal = (start_x, start_y), (sign * (abs(start_x) if goal_x is None else goal_x), goal_y)
             path = Polyline([start, (-sign * x_merge, 0.0), (sign * x_merge, 0.0), goal])
             return Placement(start, goal, path, group)
 
-        if g["flow"] == FLOW_OPPOSING:
+        if isinstance(g["start_setback"], list):  # issue #185: a start per agent, and exit_setback
+            x_west, x_east = (half_length + s for s in g["start_setback"])
+            x_goal = half_length + g["exit_setback"]
+            placements = (
+                through(-x_west, -y_off, -y_off, "eastbound", x_goal),
+                through(x_east, y_off, y_off, "westbound", x_goal),
+            )
+        elif g["flow"] == FLOW_OPPOSING:
+            x_start = half_length + g["start_setback"]
             # Each keeps to its own right: south of the centre line walking east, north walking west.
             placements = (
                 through(-x_start, -y_off, -y_off, "eastbound"),
                 through(x_start, y_off, y_off, "westbound"),
             )
         else:
+            x_start = half_length + g["start_setback"]
             placements = (
                 through(-x_start, y_off, y_off, "north_lane"),
                 through(-x_start, -y_off, -y_off, "south_lane"),
