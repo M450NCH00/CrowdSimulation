@@ -1,0 +1,21 @@
+# Issue #185 (RF-68): round 2's fairer passage cases, the pair walking toward each other from the two
+# ends of the passage, each a few metres before its own end (rf68_source_passage_from_ends.yaml).
+#
+#   python -m negsim.rulegen.cases extract configs/cases/rf68_passage_cases_v1.yaml
+#
+# The rules are rf5_passage_cases_v1.yaml's (RF-19's case set), word for word: pair interactions of the
+# primary baseline, plain ORCA, at tier T1 or above, whose two agents perceived each other when the pair
+# formed, approaching each other; one case per layout, drawn over both repeats.
+schema_version: 1
+case_set: rf68_passage_v1
+description: "The fairer passage cases of issue #185 (RF-68): the pair walking toward each other from the passage's two ends, each 2 m before its own end, or 1 m and 3 m; one per layout, from the primary baseline."
+sources:
+  - runs/rf68_source_passage_from_ends
+eligibility:
+  baseline: orca_perturbed_v1
+  min_tier: T1
+  formation_classes: [head_on, crossing, overtaking, single_file_segment]
+strata:
+  by: [experiment, variant]
+  per_stratum: 1
+  seed: 68
