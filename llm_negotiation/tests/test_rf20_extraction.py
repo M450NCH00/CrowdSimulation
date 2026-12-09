@@ -12,7 +12,7 @@ import copy
 
 import pytest
 
-from negsim.configutil import ConfigError, load_yaml, resolve_path
+from negsim.configutil import REPO_ROOT, ConfigError, load_yaml, resolve_path
 from negsim.extraction import experiment as X
 from negsim.extraction import table as T
 
@@ -113,3 +113,10 @@ def test_a_split_by_cell_keeps_every_repeat_of_a_cell_together():
     assert {T.repeat_group(s.session_id) for s in held}.isdisjoint(T.repeat_group(s.session_id) for s in main)
     by_session, _ = T.held_out_split(sessions, 0.25, 1)
     assert len(by_session) == 18  # the old split, by session, is unchanged
+
+
+def test_the_cap_is_the_one_claude_md_records_for_issue_76():
+    recorded = (REPO_ROOT / "CLAUDE.md").read_text(encoding="utf-8").replace("\r\n", "\n")
+    assert "**Approved for issue #76 only, 2026-12-09:**" in recorded
+    assert "a cap of **USD 0.10** on that experiment's own calls (`experiment_name: rf20_round2_passage`;" in recorded
+    assert X.ExtractionConfig.load(RF20).budget["cap_usd"] == 0.10

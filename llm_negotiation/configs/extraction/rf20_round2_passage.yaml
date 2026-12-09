@@ -3,8 +3,10 @@
 #   python run_experiment.py configs/extraction/rf20_round2_passage.yaml --plan
 #   python run_experiment.py configs/extraction/rf20_round2_passage.yaml --out runs_mock/rf20   # mock rehearsal
 #
-# NOT YET APPROVED FOR A PAID RUN: CLAUDE.md (pending item 1) records no approval for issue #76. The cap
-# below is the one proposed to the user; it is set to the approved cap when one is recorded.
+# PAID RUN: approved by the user for issue #76 only, 2026-12-09, cap USD 0.10 (CLAUDE.md, pending
+# item 1). This config names the mock client; the paid run is (first with --limit 1, the pilot)
+#   python run_experiment.py configs/extraction/rf20_round2_passage.yaml --client deepseek --confirm
+# off-peak.
 #
 # The source is RF-68's run: RF-19's design (silent, thinking off, 8 core factors in 16 cells, 2 layouts,
 # 4 repeats, 128 sessions) on the passage met from its two ends. Its gate (0.50) FAILED: 7 of 32 first runs
@@ -73,5 +75,5 @@ llm:
   transport_retries: 0       # RF-11's: a transport failure aborts the run, which a rerun redoes
 
 budget:
-  cap_usd: 0.10              # proposed to the user, NOT YET APPROVED (CLAUDE.md, pending item 1)
+  cap_usd: 0.10              # the cap CLAUDE.md records for #76 (approved by the user, 2026-12-09)
   ledger: spend_ledger.jsonl
