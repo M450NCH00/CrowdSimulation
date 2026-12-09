@@ -181,6 +181,8 @@ Budget:
   2026-12-07 and finished on 2026-12-08): **USD 9.05**, checked 2026-12-08 (9.08 just before the last 7 sessions).
   After issue #75's run with its pilot (USD 0.0859 in the ledger, cap 0.50): **USD 8.97**, checked 2026-12-08
   (9.05 just before it).
+  After issue #185's run with its pilot (USD 0.2666 in the ledger, cap 0.50): **USD 8.70**, checked 2026-12-09
+  (8.97 just before it).
 
 ### Phase 1 (on hold): the behaviour dataset
 The task from the first supervisor meeting, on hold since the second meeting.

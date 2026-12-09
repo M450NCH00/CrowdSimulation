@@ -147,6 +147,37 @@ of first replies is above 0.10, I stop and ask the user again before the full ru
 - Wednesday 02:52 UTC is peak (01:00 to 04:00 and 06:00 to 10:00 UTC). A one-shot reminder in this session resumes
   the work at 10:04 UTC (18:04 local): peer-session check, pricing check, balance, then the 10-session pilot.
 
+### 2026-12-09 10:04 UTC — Pre-run checks; pilot; stop rule not met; rest of the run started
+- `ListAgents`: one peer session in this repo (`crowdsimulation-9b`, idle 8 h). It was told by message that this
+  session runs RF-68's paid run and to make no paid call until it ends.
+- Pricing check (`docs/pricing-check.md`): the page read at 10:05 UTC matches the table (every price of
+  `deepseek-flash` and `deepseek-v4-pro`, the versions, the peak hours). `date_checked` 2026-12-09 alone; pinned date in
+  `tests/test_llm.py` (45 passed); `--plan` unchanged. Commit 62c3694f9.
+- Balance (`GET /user/balance`, key not printed): **USD 8.97**, as after RF-19.
+- Pilot, `--limit 10` (10:05:31 to 10:11:36 UTC): 10 sessions, 105 calls, **USD 0.018811**; 4 passed, 3 collisions,
+  3 deadlocks (the run's outcome; the gate reads `plan_only`, analysed after the run). Projected over 128 sessions:
+  about USD 0.24, inside the cap.
+- **Stop rule** (the user, "Keep refused, check pilot"): **0 of 20 first replies unreadable** (RF-19: 79 of 256), so
+  no stop. Every first plan was readable; most step aside 0.3 to 0.5 m before or at the narrow stretch, several slow
+  down to let the other through ("Give the elderly man ... plenty of room").
+- 10:12 UTC: the remaining 118 sessions started (resume, same command without `--limit`), in the background.
+
+### 2026-12-09 11:36 UTC — Run finished; analysis and report
+- The rest finished at 11:31:26 UTC: 128 of 128 sessions, **USD 0.266632** in 1,496 calls (the ledger agrees), every
+  call fingerprint `bc19ba97…` (RF-19's and RF-40's). 11.7 calls a session: the mock's 9.78 undercounted by 16%.
+  Balance (endpoint, 11:31 UTC): **USD 8.70**; recorded in `CLAUDE.md`'s Budget.
+- **Gate fails: 7 of 32 first runs (0.22, CI 0.11 to 0.39)**; all 128: 33 resolved, 42 deadlocks, 37 collisions,
+  16 near misses. `plan_orca` 41, plain ORCA 0 (a near miss in every session).
+- RF-8's report: **`load[p1]` survives Holm** (OR 0.07, Holm p 0.001): with a suitcase 4 of 64 resolve, without 29 of
+  64; the one with the suitcase gives way too and both waiting deadlocks (both stopped in 14 of 26 such deadlocks).
+- `analysis/rf68_first_plans.py` (adapted from RF-19's; classes the whole first plan, since both start walking): 236 of
+  256 first plans move aside (median 0.35 m) and keep moving, 8 move aside and wait, 3 walk on, **0 stop without moving
+  aside**, 0 back up, 9 unreadable after the retry. I first counted only speed 0 as stopping and widened it to 0.3 m/s
+  or slower (RF-19's creep line) after one resolving plan held 0.05 m/s "until the other passes"; the first-plan
+  counts moved by 5 (3 → 8 move aside and wait). Every resolved session had a stop in the replay; person 1 (nearer
+  in the 1 m / 3 m layout) passed first in 16 of 17 resolved sessions there.
+- `comparison_report.md` (against RF-19 and RF-61) and the README row.
+
 ## Open questions / risks
 
 ## Summary (fill in at the end)
