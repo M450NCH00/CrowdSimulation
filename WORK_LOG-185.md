@@ -128,6 +128,19 @@ of first replies is above 0.10, I stop and ask the user again before the full ru
     `test_repo_hygiene.py` and `test_avoidance_runs.py`, not this module). Added both here, with a note.
 - Rerun of the failed ones: 64 passed, 31 skipped.
 
+### 2026-12-09 02:46 UTC — Mock rehearsal on v2; cost estimate
+- `runs_mock/rf68_v2` (02:29 to about 02:44 UTC): 128 of 128 sessions, **9.78 calls and 6.47 decision points a
+  session**; 108 collisions, 20 passed, 8 of them resolved in `plan_only` (the mock's scripted plans). Plain ORCA: no
+  collision, no deadlock, a near miss in all 128 (resolves none). The first prompts read right: "a passage 1.75 m wide,
+  the wall on your left 0.88 m, on your right 0.88 m", "1.0 m ahead of you" (or 3.0 m), "Person 1, 8.0 m away,
+  straight ahead of you", "you would meet Person 1 in about 3.1 s".
+- **Estimate:** RF-19's measured cost a call, USD 0.085927 / 563 = USD 0.000153 (same set-up, off-peak). At the mock's
+  9.78 calls a session, 128 sessions cost **about USD 0.19**; at 6 to 14 calls, USD 0.12 to 0.27. RF-19's real call
+  count was close to its mock's (4.4 against 4.09); RF-36's mock undercounted by about 20%. The preview's worst case
+  (every send at the reply cap, every retry) is USD 19.67. Double at peak. **Recommended cap: USD 0.50**, as RF-19's,
+  with `stop_at_cap`.
+- Next: ask the user for approval and the cap (pending item 1); no paid call before it is recorded in `CLAUDE.md`.
+
 ## Open questions / risks
 
 ## Summary (fill in at the end)
