@@ -458,7 +458,10 @@ def test_configs_written_before_have_no_ethnicity_anywhere(path):
                       "llm_view_v2.yaml",  # issue #169: what an LLM agent perceives, not an experiment config
                       "rf61_round1_head_on_full_detail.yaml",  # issue #169: RF-57 run 1's sessions with llm_view_v2
                       "rf62_round1_head_on_thinking.yaml",  # issue #171: RF-61's sessions, thinking on
-                      "rf65_round1_head_on_stagger.yaml")):  # issue #178: RF-62's sessions, re-asks one at a time
+                      "rf65_round1_head_on_stagger.yaml",  # issue #178: RF-62's sessions, re-asks one at a time
+                      # issue #75: RF-19's round 2 screen (ethnicity_pair held at same); missed in #75, added in #185
+                      "round2_passage_screening.yaml",
+                      "rf68_round2_passage_from_ends.yaml")):  # issue #185: RF-19's design on the passage from its ends
         pytest.skip("not an experiment config written before issue #92")
     c = E.ResolutionConfig.load(path)
     assert not c.design.uses_ethnicity and c.design.ethnicity_shares is None and "ethnicity_shares" not in c.design.as_dict()

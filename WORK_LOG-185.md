@@ -117,6 +117,17 @@ of first replies is above 0.10, I stop and ask the user again before the full ru
 - Tests: `test_rf68_passage_from_ends.py` (v1 and v2), `test_crowd_scenarios.py`, `test_passage.py`: 126 passed.
 - Mock rehearsal on v2 started 02:29 UTC (`runs_mock/rf68_v2`).
 
+### 2026-12-09 02:43 UTC — Exact counts in the tests
+- `tests/test_resolution.py`, `test_ethnicity.py`, `test_avoidance_runs.py`, `test_execute.py`: 3 failed, 250 passed,
+  29 skipped (8 min). All three were exact lists or counts, as the memory of earlier issues said to expect:
+  - `test_resolution.py`: two-person cases 38 → 42 (the 4 new cases, 2 of them unused v1). Updated with a note.
+  - `test_avoidance_runs.py`: run folders of log schema 5, +8 (the v1 and v2 source runs). Updated with a note.
+  - `test_ethnicity.py::test_configs_written_before_have_no_ethnicity_anywhere`: failed for this config **and for
+    RF-19's `round2_passage_screening.yaml`**. Both hold `ethnicity_pair: [same]`, so both belong on the list of configs
+    written after #92. **RF-19's omission is already on PR #186's branch** (its checks ran `test_llm.py`,
+    `test_repo_hygiene.py` and `test_avoidance_runs.py`, not this module). Added both here, with a note.
+- Rerun of the failed ones: 64 passed, 31 skipped.
+
 ## Open questions / risks
 
 ## Summary (fill in at the end)

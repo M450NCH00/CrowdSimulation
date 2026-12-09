@@ -114,7 +114,7 @@ def test_the_core_template_names_no_scenario():
 
 
 def test_every_case_renders_in_every_condition_with_every_placeholder_filled():
-    assert len(PAIRS) == 28 + 8 + 2 and len(CROWDS) == 16 + 4 + 8  # every file of cases/: 28 of two people (and issue #60's 8 passage cases, issue #161's 2 head-on cases with a speed gap), 16 out of crowds (and issue #110's 4 out of groups, issue #117's 8 out of the flow)
+    assert len(PAIRS) == 28 + 8 + 2 + 4 and len(CROWDS) == 16 + 4 + 8  # every file of cases/: 28 of two people (and issue #60's 8 passage cases, issue #161's 2 head-on cases with a speed gap, issue #185's 4 passage-from-its-ends cases, 2 of them unused v1), 16 out of crowds (and issue #110's 4 out of groups, issue #117's 8 out of the flow)
     count = 0
     for case, agent, condition, rendered in every_prompt():
         assert [m["role"] for m in rendered.messages] == ["system", "user"]
