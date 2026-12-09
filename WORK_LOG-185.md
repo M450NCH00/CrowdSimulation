@@ -179,5 +179,21 @@ of first replies is above 0.10, I stop and ask the user again before the full ru
 - `comparison_report.md` (against RF-19 and RF-61) and the README row.
 
 ## Open questions / risks
+- **The gate fails (0.22).** What follows is the user's choice. Extraction (RF-20, #76) has 33 resolved sessions to
+  work from, though the gate failed. The talk or non-verbal condition may break the courtesy deadlocks. Thinking mode
+  changed round 1's rule (RF-62).
+- **Position and role are confounded:** person 1 is always the west walker, and the nearer one in the 1 m / 3 m
+  layout, so "nearer passes first" and "person 1 passes first" are not separated (11 of 16 in the symmetric layout,
+  p 0.21).
+- The case design (starts, distances, v2 on the centre line) and the first-plan classes are mine, recorded above.
+- **PR #187 is stacked on #186.** It carries the `test_ethnicity` allowlist fix that #186 lacks.
 
 ## Summary (fill in at the end)
+- **Done:** a start per person for `corridor_to_bottleneck` (backward compatible), the cases `rf68_passage_v2` (v1
+  frozen, unused), a scripted check, a mock rehearsal, the user's approval (cap USD 0.50), a pricing check, a 10-session
+  pilot (stop rule not met), the 128-session run (USD 0.2666), RF-8's analysis, the gate, a first-plan analysis, and
+  the report against RF-19 and RF-61.
+- **Result:** 7 of 32 first runs resolved (0.22); the gate fails, but RF-19's 0 becomes 33 of 128. The agents step
+  aside and walk on as in a corridor, and reach waiting only after replanning. A suitcase makes both give way and
+  deadlock (OR 0.07, survives Holm). Only 4% of first replies were unreadable.
+- **PR:** #187, base `feat/75-rf19-round2-passage`.
