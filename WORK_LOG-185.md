@@ -141,6 +141,12 @@ of first replies is above 0.10, I stop and ask the user again before the full ru
   with `stop_at_cap`.
 - Next: ask the user for approval and the cap (pending item 1); no paid call before it is recorded in `CLAUDE.md`.
 
+### 2026-12-09 02:52 UTC — Approval recorded; run waits for 10:00 UTC
+- The user chose "Approve, cap USD 0.50 (Recommended)" for #185 only and "From 10:00 UTC (Recommended)". Recorded in
+  `CLAUDE.md` (pending item 1, with the stop rule); the config's `cap_usd` is 0.50 and its header says PAID RUN.
+- Wednesday 02:52 UTC is peak (01:00 to 04:00 and 06:00 to 10:00 UTC). A one-shot reminder in this session resumes
+  the work at 10:04 UTC (18:04 local): peer-session check, pricing check, balance, then the 10-session pilot.
+
 ## Open questions / risks
 
 ## Summary (fill in at the end)
