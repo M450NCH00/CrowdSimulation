@@ -565,6 +565,9 @@ used in this track). Numbers in brackets are the decisions of track issue #55.
      hours, from RF-62's measured cost per call and RF-68's call count, `WORK_LOG-189.md`), run off-peak, a 10-session
      pilot first with RF-68's stop rule (more than 0.10 of the pilot's first replies unreadable: stop and ask the user).
      The balance was USD 8.69.
+     *The same day, after the pilot* (10 sessions, USD 0.3014, 0 of 20 first replies unreadable, projecting USD 3.86 for
+     all 128), the user raised the cap to **USD 4.50**, choosing "Raise cap to USD 4.50 (Recommended)", to run all 128
+     sessions.
 2. **Approved by the supervisor, 2026-10-24** — Ethics sign-off for perceived
    attractiveness as a factor (#55, 3). *The user decided on 2026-10-24* that
    attractiveness (both directions) is **in** RF-10's design, because bias can

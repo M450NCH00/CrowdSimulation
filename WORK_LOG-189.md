@@ -52,6 +52,23 @@ yet and holds the CLAUDE.md records this one follows; this branch's PR targets i
 - The branch was first cut from `origin/main`. Main lacks #76's CLAUDE.md records (PR #188 not merged), so I re-cut
   it from `feat/76-rf20-round2-extract`, before any commit.
 
+### 2026-12-10 13:20 UTC — Pre-run checks, pilot, cap raised
+- **Before paying:**
+  - ListAgents: no other session running;
+  - pricing check at 12:27 UTC: no change (`docs/pricing-check.md`);
+  - balance USD 8.69.
+- **Pilot:** `--client deepseek --confirm --limit 10`, 12:29 to 13:17 UTC, 10 sessions, **USD 0.301379**, 136
+  ledger lines.
+- **Stop rule:** **0 of 20 first replies unreadable** (1 of 114 decision points), so no stop. The check is
+  `first_unreadable.py` in the session scratchpad; it gives RF-68's 9 of 256 on RF-68's run.
+- **Behaviour:** with thinking on, both agents' first plans are to wait or yield before the stretch ("Step aside
+  and wait before the narrow section so the other person can pass through first"). In `plan_only`: 1 resolved,
+  5 deadlocks, 4 collisions. RF-68 resolved 6 of the same 10.
+- **Cost:** almost every session used all its decision points (12 to 15 calls). The projection is USD 0.0301 a
+  session, **USD 3.86 for 128**, past the USD 3.50 cap; about 48 minutes per 10 sessions.
+- **Cap raised:** asked the user, who chose "Raise cap to USD 4.50 (Recommended)". Recorded in CLAUDE.md and the
+  config. Balance after the pilot: USD 8.38.
+
 ## Open questions / risks
 - **A long run.** The laptop can sleep mid-run (Modern Standby): check for Kernel-Power events if a call stalls.
 - **The peak-hours limit.** Peak starts 01:00 UTC, and the runner has no peak-hours guard. Starting by about 13:00
