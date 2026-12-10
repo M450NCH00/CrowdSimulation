@@ -188,7 +188,7 @@ item 1). Tasks 2 to 6 follow in later sessions.
 - Left: task 4 (verify against published studies; should cover turn-taking at a single-file passage) and task 6
   (round 2 summary).
 
-### 2026-12-10 10:33 UTC — Task 4 done: round 2 verified against published studies
+### 2026-12-10 10:32 UTC — Task 4 done: round 2 verified against published studies
 - No model call. RF-14's procedure and grades; written up in
   `literature/rule-verification/evidence/rf20_round2_passage.md`; sources, search log and README of
   `literature/rule-verification/` updated; six cached copies `refs/rf20_*`.
