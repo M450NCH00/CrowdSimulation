@@ -1,0 +1,83 @@
+{
+  "extraction_log_version": 1,
+  "layer": "rule_extraction",
+  "experiment": {
+    "experiment_name": "rf20_round2_passage",
+    "description": "RF-20, round 2 (the narrow passage, met from its two ends): the rules behind how LLM agents resolved meetings at a stretch only one person can use at a time (RF-68), extracted three times from the resolved sessions of every repeat, each with references, debrief support and a held-out fidelity score. The round failed its resolution gate (0.22 of first runs); extracted by the user's decision.",
+    "source": "configs/extraction/rf20_round2_passage.yaml",
+    "sources": [
+      "runs/rf68_round2_passage_from_ends"
+    ],
+    "encounter_types": [
+      "single_file_segment"
+    ],
+    "encounter_descriptions": {
+      "single_file_segment": "Two people walk towards each other along a corridor 1.75 m wide that narrows, between them, to a stretch 0.80 m wide and 4.0 m long, too narrow for both at once (their bodies are 0.50 m wide, or 0.70 m with a suitcase or a cane). Both start walking on the corridor's centre line, 8.0 m apart, before their own end of the stretch: 2.0 m before it each in the geometry symmetric_2m; in asymmetric_1m_3m, person p1 starts 1.0 m before its end and person p2 3.0 m before its end. Each must get through."
+    },
+    "gate": {
+      "require": true,
+      "extract_if_failed": "The user, 2026-12-09: extract the rules from RF-68's 33 resolved sessions although round 2 failed its gate (7 of 32 first runs), to see what the agents did when they did resolve the passage."
+    },
+    "held_out": {
+      "share": 0.25,
+      "seed": 76
+    },
+    "runs": {
+      "seeds": [
+        7601,
+        7602,
+        7603
+      ]
+    },
+    "sample": {
+      "size": 15
+    },
+    "matching": {
+      "agreement_min": 0.95,
+      "min_runs": 2
+    },
+    "template": "extract_v2",
+    "llm": {
+      "client": "mock",
+      "mock_policy": "extract_rehearsal_v1",
+      "model": "deepseek-flash",
+      "temperature": 1.0,
+      "max_tokens": 8000,
+      "thinking": "disabled",
+      "transport_retries": 0
+    },
+    "budget": {
+      "cap_usd": 0.1,
+      "ledger": "spend_ledger.jsonl"
+    },
+    "sessions": {
+      "repeats": "all"
+    }
+  },
+  "client_name": "deepseek",
+  "software": {
+    "negsim": "0.1.0"
+  },
+  "template": {
+    "key": "extract_v2",
+    "id": "extract",
+    "version": 2,
+    "sha256": "7e524c7c75e29c140afbe0be0776e34bd53bb93acf3f29007a457032f011bc91"
+  },
+  "sources": [
+    {
+      "folder": "runs/rf68_round2_passage_from_ends",
+      "client": "deepseek",
+      "outcomes_sha256": "6c4816fd1131de54cf3d60b2e336d280187cf60e031cd77befd5fd24171c4746",
+      "resolution_gate": {
+        "plan_only_resolved_min": 0.5,
+        "reason": "Step 1 asks whether LLM agents can resolve the conflict on their own plans, so the gate is the plan_only rate (ORCA does not steer the pair apart), pooled over the design's 128 sessions (16 cells x 2 geometries x 4 repeats, silent). 0.50 is round 1's and RF-19's threshold, kept so the rounds compare; it is a judgement, not a sourced number."
+      }
+    }
+  ],
+  "created_utc": "2026-12-09T14:02:34+00:00",
+  "git": {
+    "commit": "017ce4266f89db4c7235e8419228be9ca4ed80d8",
+    "dirty": false
+  }
+}

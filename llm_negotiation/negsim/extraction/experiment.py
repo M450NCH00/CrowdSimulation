@@ -10,6 +10,13 @@ tables, then ``runs`` extractions (three), each with its own seeded sample of se
 full; each rule checked, scored on the held-out rows, matched across the runs, and stored with
 provenance. A type that failed its gate is skipped, and the report says so.
 
+**A failed gate, by decision** (issue #76, RF-20): ``gate.extract_if_failed`` names who decided to
+extract from a type that failed its gate, and why. The type is then extracted, its gate status is
+``fails_extracted_anyway`` with the reason beside it, and the report says so. ``sessions.repeats:
+all`` pools every repeat of each cell (the gate still reads the first runs) and splits the held-out
+share by cell (``table.py``). Both are left out of the stored config unless set, so a config
+without them behaves, and is stored, exactly as before.
+
 **Money.** With a paid client nothing is sent without ``--confirm``; every call goes through the
 budget guard on this experiment's own calls (``budget.cap_usd``), which refuses a call whose worst
 case could take the recorded spend past the cap. A paid run needs the gate (``gate.require``), and
@@ -53,6 +60,7 @@ SCHEMA_VERSION = 1
 EXTRACTION_LOG_VERSION = 1
 CLIENTS = ("mock", "deepseek")
 DEFAULT_TEMPLATE = "extract_v1"
+STATUS_FAILS_EXTRACTED = "fails_extracted_anyway"  # gate.extract_if_failed (issue #76)
 RUNS_DIR, MOCK_RUNS_DIR = PACKAGE_ROOT / "runs", PACKAGE_ROOT / "runs_mock"
 #: Most attempts at one extraction: a first reply, and one retry if it cannot be read.
 MAX_ATTEMPTS = 2
@@ -106,6 +114,8 @@ class ExtractionConfig:
     template: str
     llm: Mapping[str, Any]
     budget: Mapping[str, Any]
+    gate_override: Optional[str] = None   # gate.extract_if_failed (issue #76): who decided, and why
+    all_repeats: bool = False             # sessions.repeats: all (issue #76)
 
     @classmethod
     def load(cls, path: Path | str) -> "ExtractionConfig":
@@ -116,7 +126,7 @@ class ExtractionConfig:
         where = f"rule-extraction config {source}"
         check_keys(raw, where, ("layer", "experiment_name", "sources", "encounter_descriptions", "llm"),
                    ("schema_version", "description", "encounter_types", "gate", "held_out", "runs", "sample", "matching",
-                    "template", "budget"))
+                    "template", "budget", "sessions"))
         if raw["layer"] != LAYER:
             raise ConfigError(f"{where}.layer: expected {LAYER!r}")
         if raw.get("schema_version", SCHEMA_VERSION) != SCHEMA_VERSION:
@@ -133,7 +143,12 @@ class ExtractionConfig:
         descriptions = raw["encounter_descriptions"]
         if not isinstance(descriptions, Mapping) or not descriptions or not all(isinstance(v, str) and v.strip() for v in descriptions.values()):
             raise ConfigError(f"{where}.encounter_descriptions: one line of text per encounter type")
-        gate_ = check_keys(raw.get("gate") or {}, f"{where}.gate", (), ("require",))
+        gate_ = check_keys(raw.get("gate") or {}, f"{where}.gate", (), ("require", "extract_if_failed"))
+        override = gate_.get("extract_if_failed")
+        if override is not None and (not isinstance(override, str) or not override.strip()):
+            raise ConfigError(f"{where}.gate.extract_if_failed: one line saying who decided to extract despite a failed gate, and why")
+        chosen = check_keys(raw.get("sessions") or {}, f"{where}.sessions", (), ("repeats",))
+        repeats = as_choice(chosen.get("repeats", "first"), f"{where}.sessions.repeats", ("first", "all"))
         held = check_keys(raw.get("held_out") or {}, f"{where}.held_out", (), ("share", "seed"))
         runs = check_keys(raw.get("runs") or {}, f"{where}.runs", ("seeds",), ())
         seeds = runs["seeds"]
@@ -183,17 +198,25 @@ class ExtractionConfig:
                 "cap_usd": as_number(budget.get("cap_usd", 0.05), f"{where}.budget.cap_usd", minimum=0.0),
                 "ledger": str(budget.get("ledger", "spend_ledger.jsonl")),
             },
+            gate_override=None if override is None else " ".join(override.split()),
+            all_repeats=repeats == "all",
         )
 
     def as_dict(self) -> dict[str, Any]:
-        return {
+        gate_: dict[str, Any] = {"require": self.gate_required}
+        if self.gate_override is not None:
+            gate_["extract_if_failed"] = self.gate_override
+        out = {
             "experiment_name": self.experiment_name, "description": self.description, "source": self.source,
             "sources": list(self.sources), "encounter_types": None if self.encounter_types is None else list(self.encounter_types),
-            "encounter_descriptions": dict(self.encounter_descriptions), "gate": {"require": self.gate_required},
+            "encounter_descriptions": dict(self.encounter_descriptions), "gate": gate_,
             "held_out": {"share": self.held_out_share, "seed": self.held_out_seed}, "runs": {"seeds": list(self.run_seeds)},
             "sample": {"size": self.sample_size}, "matching": {"agreement_min": self.agreement_min, "min_runs": self.min_runs},
             "template": self.template, "llm": dict(self.llm), "budget": dict(self.budget),
         }
+        if self.all_repeats:
+            out["sessions"] = {"repeats": "all"}
+        return out
 
 
 # --- the plan: what would be sent ----------------------------------------------------------------
@@ -250,7 +273,8 @@ def preview_cost(config: ExtractionConfig, types: Sequence[TypePlan], template: 
 
 def plan(config: ExtractionConfig) -> Plan:
     sources = [read_source(resolve_path(folder)) for folder in config.sources]
-    sessions = pooled_sessions(sources)
+    design = pooled_sessions(sources)  # the first runs: the gate reads these
+    sessions = pooled_sessions(sources, all_repeats=True) if config.all_repeats else design
     found = sorted({session.encounter_type for session in sessions})
     wanted = list(config.encounter_types) if config.encounter_types is not None else found
     unknown = [t for t in wanted if t not in found]
@@ -261,16 +285,19 @@ def plan(config: ExtractionConfig) -> Plan:
     for encounter_type in wanted:
         if encounter_type not in config.encounter_descriptions:
             raise ConfigError(f"encounter_descriptions: no line for {encounter_type!r}")
-        result = gate(sources, sessions, encounter_type, require=config.gate_required)
+        result = gate(sources, design, encounter_type, require=config.gate_required)
+        if result["status"] == "fails" and config.gate_override is not None:
+            result = {**result, "status": STATUS_FAILS_EXTRACTED, "extract_if_failed": config.gate_override}
         plan_ = TypePlan(encounter_type, result)
         if not result["passes"] and result["status"] == "no_gate_fixed":
             plan_.skipped = (f"{encounter_type}: no gate was fixed, and none of its {result['n']} design sessions resolved in "
                              "plan_only: there is nothing to extract")
-        elif not result["passes"]:
+        elif not result["passes"] and result["status"] != STATUS_FAILS_EXTRACTED:
             plan_.skipped = (f"{encounter_type} failed its resolution gate ({result['resolved']} of {result['n']} design sessions "
                              f"resolved in plan_only, threshold {result['threshold']}): no rule is extracted from it")
         else:
-            tables = build_tables(sessions, sources, encounter_type, config.held_out_share, config.held_out_seed, template.column_set)
+            tables = build_tables(sessions, sources, encounter_type, config.held_out_share, config.held_out_seed, template.column_set,
+                                  by_cell=config.all_repeats)
             if not tables.main_sessions:
                 plan_.skipped = f"{encounter_type}: no resolved session is left for the main table"
             else:
@@ -762,6 +789,10 @@ def report_markdown(config: ExtractionConfig, summary: Mapping[str, Any]) -> str
         rate = "n/a" if gate_["rate"] is None else f"{gate_['rate']:.2f} (95% CI {gate_['ci95'][0]:.2f} to {gate_['ci95'][1]:.2f})"
         lines.append(f"Gate: {gate_['resolved']} of {gate_['n']} design sessions resolved in `plan_only`, {rate}; "
                      f"threshold {gate_['threshold']}: **{gate_['status']}**.")
+        if gate_.get("extract_if_failed"):
+            lines += ["", f"Extracted although the gate failed: {gate_['extract_if_failed']}"]
+        if config.all_repeats:
+            lines += ["", "Every repeat of each cell is pooled (`sessions.repeats: all`); the held-out share is split by cell."]
         lines.append("")
         if entry.get("skipped"):
             lines += [f"Skipped: {entry['skipped']}.", ""]

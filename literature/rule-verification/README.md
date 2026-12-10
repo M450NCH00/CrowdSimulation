@@ -8,6 +8,7 @@ observed data is made here (the issue's task 8).
 | --- | --- |
 | `references-check.md` | Tasks 1 and 2: every extractor reference (27) and every debrief (2,681) checked |
 | `evidence/<rule>.md` | Task 5: one evidence file per rule (4 kept rules), the keep-right pattern, and the factor effects |
+| `evidence/rf20_round2_passage.md` | RF-20 (issue #76), round 2: the narrow passage's references, debriefs and rules graded; none promoted |
 | `sources.md` | Every source, how much of it was read, and its cached copy in `refs/rf14_*` |
 | `search-log.md` | The searches, and what could not be reached |
 

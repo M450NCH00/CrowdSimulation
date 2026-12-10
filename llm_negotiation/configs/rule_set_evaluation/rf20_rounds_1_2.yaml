@@ -1,0 +1,129 @@
+# Issue #76 (RF-20), task 5: round 1's and round 2's rules together. RF-18's method (rule-set evaluation, verdict
+# rule 2) on RF-67's five scenarios, unchanged (the comparison with round 1's rerun, configs/rule_set_evaluation/
+# rf67_realistic.yaml), and on a crowd at round 2's passage (10 + 10 through 0.8 m, realistic and stress), where round
+# 2's rules fire (the user's choices of 2026-12-10, WORK_LOG-76.md). In this config round 2's keep right outranks
+# round 1's keep left; configs/rule_set_evaluation/rf20_rounds_1_2_keep_left_wins.yaml runs the other order (the user:
+# "Test both ways").
+# No model is called, so it costs nothing.
+#
+#   python run_experiment.py configs/rule_set_evaluation/rf20_rounds_1_2.yaml
+schema_version: 1
+layer: rule_set_evaluation
+experiment_name: rf20_rounds_1_2
+description: >
+  Round 1's rules (RF-64's keep left, RF-59's right-hand sidestep) and round 2's two runnable kept rules (RF-20's
+  extra clearance for an older or aided person, and keep right in the passage), alone and together, and rule_db's
+  hand-written default set as a reference, against plain ORCA on RF-67's five scenarios and on a crowd of 10 + 10
+  meeting at round 2's 0.8 m passage, realistic and stress. Round 2's keep right outranks round 1's keep left here.
+
+rules:
+  ext_head_on_4fbf705e5f:    # round 1, RF-64: passage up to 1.8 m wide: both prefer the left and sidestep 0.4 m left from 9.8 m, at 1.15 m/s
+    from: runs/rf64_round1_head_on_thinking/rule_db_staging/extracted
+    version: 2
+  ext_head_on_47a47cc01b:    # round 1, RF-59: both step 0.45 m to their own right in every head-on until the other passes
+    from: runs/rf59_round1_head_on/rule_db_staging/extracted
+    version: 2
+  ext_single_file_segment_645ea73d35:  # round 2, RF-20: under 1.0 m, the one aged 70+ or with a cane, suitcase or phone goes first; the other steps 0.4 m right and slows to 0.6 m/s
+    from: runs/rf20_round2_passage_translation/rule_db_staging/extracted
+    version: 2
+    priority: 520
+    reason: >
+      [design, issue #76] Above round 2's keep right and round 1's keep left: it applies only when one of the two is
+      older or aided, and the more specific rule wins where both apply; elsewhere the general rule still does.
+  ext_single_file_segment_00c3ff905c:  # round 2, RF-20: under 1.0 m, both prefer the right and sidestep 0.35 m right from 8.0 m
+    from: runs/rf20_round2_passage_translation/rule_db_staging/extracted
+    version: 2
+    priority: 510
+    reason: >
+      [the user's decision of 2026-12-10, issue #76, "Test both ways"] Above round 1's keep left (500) in the passage,
+      where the two say opposite things; rf20_rounds_1_2_keep_left_wins.yaml runs the other order.
+
+left_out:
+  - rule: ext_single_file_segment_9bbc4b7bd9 (RF-20, no stop on the first plan)
+    reason: its sidestep was lost in translation (speed only); it resolved none of its own sessions in the identity check
+  - rule: ext_single_file_segment_a47cdbdbf9 (RF-20, no signal in the silent condition)
+    reason: not expressible in rule format 4 (communication); only restates the silent condition
+  - rule: hand_head_on_keep_left_no_speed (RF-67, keep left without its speed)
+    reason: hand-made in RF-67 to test the speed; not an extracted rule of either round
+  - rule: ext_head_on_ae7801a1cf, ext_head_on_b0351cd81f (RF-64), ext_head_on_01d05eb8ef (RF-59)
+    reason: left out of round 1's rerun (RF-67) for the reasons given there
+
+arms:                        # [design, issue #76] each round alone, round 2's rules alone and together, both rounds together
+  - name: keep_left
+    rules: [ext_head_on_4fbf705e5f]
+    description: Round 1's keep left (RF-64), as RF-67's arm.
+  - name: sidestep_right
+    rules: [ext_head_on_47a47cc01b]
+    description: Round 1's right-hand sidestep (RF-59), as RF-67's arm.
+  - name: r2_clearance
+    rules: [ext_single_file_segment_645ea73d35]
+    description: Round 2's extra clearance alone (RF-20).
+  - name: r2_keep_right
+    rules: [ext_single_file_segment_00c3ff905c]
+    description: Round 2's keep right in the passage alone (RF-20).
+  - name: round_2
+    rules: [ext_single_file_segment_645ea73d35, ext_single_file_segment_00c3ff905c]
+    description: Round 2's two runnable rules together; extra clearance outranks keep right.
+  - name: rounds_1_2
+    rules: [ext_head_on_4fbf705e5f, ext_single_file_segment_645ea73d35, ext_single_file_segment_00c3ff905c]
+    description: Round 1's keep left and round 2's two rules together; round 2's rules outrank keep left in the passage.
+  - name: reference_default
+    database: rule_db
+    ruleset: default
+    judged: false
+    description: rule_db's hand-written seed rules of issue #28 (keep left head-on and three more), numbers only.
+
+scenarios:                   # RF-67's five, unchanged, then round 2's passage crowd
+  - name: narrow_flow_10
+    seeds: 30
+    scenario: configs/scenarios/bidirectional_flow.yaml
+    scenario_overrides: {geometry: {width: 1.75, agents_per_direction: 10}}   # one start column a side: single file
+    population: configs/populations/singapore_street_v1.yaml
+    purpose: realistic
+    note: The two-way flow at 1.75 m wide (Moussaid et al. 2009's corridor), 10 + 10, people at sourced shares.
+  - name: narrow_flow_20
+    seeds: 30
+    scenario: configs/scenarios/bidirectional_flow.yaml
+    scenario_overrides: {geometry: {width: 1.75, agents_per_direction: 20}}
+    population: configs/populations/singapore_street_v1.yaml
+    purpose: realistic
+    note: The two-way flow at 1.75 m wide, 20 + 20, people at sourced shares.
+  - name: bottleneck_realistic
+    seeds: 30
+    scenario: configs/scenarios/corridor_to_bottleneck.yaml
+    population: configs/populations/singapore_street_v1.yaml
+    purpose: realistic
+    pool: 100                # the pair is the first two of a crowd of 100 at exact shares, a new pair on every seed (as RF-66's)
+    note: Two people from opposite ends of a single-file segment, drawn from a realistic crowd (as RF-66's).
+  - name: narrow_flow_20_stress
+    scenario: configs/scenarios/bidirectional_flow.yaml
+    scenario_overrides: {geometry: {width: 1.75, agents_per_direction: 20}}
+    population: configs/populations/stress_all_factors_v1.yaml
+    purpose: stress
+    note: The narrow flow, 20 + 20, RF-18's stress people (many with a cane, a suitcase, a phone).
+  - name: bottleneck_stress
+    scenario: configs/scenarios/corridor_to_bottleneck.yaml
+    population: configs/populations/stress_all_factors_v1.yaml
+    purpose: stress
+    rotate_people: true
+    note: RF-18's bottleneck, its people (as RF-66's).
+  - name: passage_crowd_realistic
+    seeds: 30
+    scenario: configs/scenarios/passage_crowd_v1.yaml
+    population: configs/populations/singapore_street_v1.yaml
+    purpose: realistic
+    note: "[issue #76] Round 2's passage (0.8 m wide, 4 m long) met by 10 people from each end, people at sourced shares."
+  - name: passage_crowd_stress
+    scenario: configs/scenarios/passage_crowd_v1.yaml
+    population: configs/populations/stress_all_factors_v1.yaml
+    purpose: stress
+    note: "[issue #76] The passage crowd with RF-18's stress people (many with a cane, a suitcase, a phone)."
+
+baseline: orca_perturbed_v1  # as RF-67
+seed: 30900                  # as RF-67, so that RF-67's five scenarios run on the same seeds and people
+seeds: 10                    # as RF-67; the realistic scenarios have 30 (above)
+alpha: 0.05                  # as RF-67
+verdict_rule: 2              # as RF-67
+
+logging:
+  trajectory_stride: 10      # as RF-67

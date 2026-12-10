@@ -26,6 +26,7 @@ from .intersection import IntersectionScenario
 from .open_crossing import OpenCrossingScenario
 from .overtaking import OvertakingScenario
 from .passage_meeting import PassageMeetingScenario
+from .passage_crowd import PassageCrowdScenario
 from .wide_corridor_head_on import WideCorridorHeadOnScenario
 
 SCENARIOS: dict[str, type[Scenario]] = {
@@ -42,6 +43,7 @@ CROWD_SCENARIOS: dict[str, type[CrowdScenario]] = {
         BidirectionalFlowScenario,
         PassageMeetingScenario,  # issue #32
         GroupHeadOnScenario,  # issue #110
+        PassageCrowdScenario,  # issue #76
     )
 }
 
