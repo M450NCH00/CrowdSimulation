@@ -30,6 +30,7 @@ from .open_crossing import OpenCrossingScenario
 from .overtaking import OvertakingScenario
 from .group_head_on import GroupHeadOnScenario
 from .passage_meeting import PassageMeetingScenario
+from .passage_crowd import PassageCrowdScenario
 from .registry import (
     CROWD_SCENARIOS,
     SCENARIOS,
@@ -58,6 +59,7 @@ __all__ = [
     "DoorwayScenario",
     "HallwayScenario",
     "IntersectionScenario",
+    "PassageCrowdScenario",
     "Layout",
     "MetricThresholds",
     "ObservationSettings",

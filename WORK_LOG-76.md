@@ -135,6 +135,21 @@ item 1). Tasks 2 to 6 follow in later sessions.
     RF-64's keep left. A passage crowd would be needed [open question for the user, task 5].
 - Screening logs (392 MB) ignored as RF-64's (`.gitignore`); config, outcome and events tracked.
 
+### 2026-12-10 04:53 UTC — Task 5 planned: the combined rerun, with a crowd at the passage
+- The user: "let's rerun the combined test with round 1 and round 2 rules together, and yes the combined rerun can use
+  a crowd at a narrow passage but not all of them, make it half of them so we can also compare". My reading: keep
+  RF-67's five scenarios unchanged (the like-for-like comparison task 5 asks for) and add passage scenarios where
+  round 2's rules fire (all three fire only under 1.0 m). Two findings put to the user:
+  - the passage scenario (`corridor_to_bottleneck`) takes exactly two people, so a passage crowd is new code;
+  - in the 0.8 m passage, round 1's keep left (up to 1.8 m; it fired in RF-67's passage) and round 2's keep right
+    (under 1.0 m) say opposite things at the same priority, which the rule-set evaluation refuses.
+- **The user's decisions:** "10 + 10, realistic + stress (Recommended)": a new scenario file (the old one unchanged), 10
+  people from each end through the 0.8 m passage, once with realistic people and once with the stress crowd, beside
+  RF-67's five; and "Test both ways (Recommended)": two combined arms, one where round 2's keep right wins under
+  1.0 m, one where round 1's keep left wins.
+- Left out, by my recommendation (stated to the user): round 2's no first stop (its sidestep was lost in translation)
+  and no signal (not expressible), as RF-67 left out rules damaged in translation.
+
 ## Open questions / risks
 - **The gate failed**: rules extracted from 33 resolved sessions of 128 describe the minority of meetings that
   resolved; the extractor also sees the 95 failed sessions, counted, so a rule can say where it does not hold.
