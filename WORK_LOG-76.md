@@ -113,6 +113,11 @@ item 1). Tasks 2 to 6 follow in later sessions.
 - **No paid call made.** Tomorrow: `ListAgents`, pricing check, balance, then `--client deepseek --confirm --limit 1`
   (one rule as a pilot), the rest, and the report.
 
+### 2026-12-10 01:17 UTC — Resumed; waiting for off-peak
+- The user: "ok now help me run it". `ListAgents`: no other session. 01:15 UTC on a Thursday is peak (01:00 to 04:00
+  UTC); the approval says off-peak, so I asked: the user chose "Wait for 04:00 UTC (Recommended)". A one-shot reminder
+  in this session resumes at 04:03 UTC (12:03 local): pricing check, balance, one rule as a pilot, the rest.
+
 ## Open questions / risks
 - **The gate failed**: rules extracted from 33 resolved sessions of 128 describe the minority of meetings that
   resolved; the extractor also sees the 95 failed sessions, counted, so a rule can say where it does not hold.
