@@ -185,6 +185,8 @@ Budget:
   (8.97 just before it).
   After issue #76's extraction with its pilot (USD 0.0162 in the ledger, cap 0.10): **USD 8.70**, checked 2026-12-09
   (the endpoint shows two decimals; 8.70 just before it too).
+  After issue #76's translation with its pilot (USD 0.0018 in the ledger, cap 0.05): **USD 8.69**, checked 2026-12-10
+  (the endpoint shows two decimals; 8.69 just before it too).
 
 ### Phase 1 (on hold): the behaviour dataset
 The task from the first supervisor meeting, on hold since the second meeting.

@@ -118,6 +118,23 @@ item 1). Tasks 2 to 6 follow in later sessions.
   UTC); the approval says off-peak, so I asked: the user chose "Wait for 04:00 UTC (Recommended)". A one-shot reminder
   in this session resumes at 04:03 UTC (12:03 local): pricing check, balance, one rule as a pilot, the rest.
 
+### 2026-12-10 04:14 UTC — Translation run (tasks 2 and 3), USD 0.0018
+- The reminder fired at 04:03 UTC (off-peak). `ListAgents`: no other session. Pricing check at 04:04 UTC (fetch tool):
+  no change; `date_checked` 2026-12-10 and its pin in `tests/test_llm.py` (45 passed); commit a89ffb1f1. Balance
+  USD 8.69. `--plan`: worst case USD 0.0439, cap 0.05.
+- Pilot (`--limit 1`, keep right): call 04:04:31 UTC, USD 0.0005, a valid rule (both sidestep 0.35 m right from 8.0 m
+  in a passage under 1.0 m); identity and crowd ran. Then the other three, calls 04:07:43 to 04:07:53 UTC, checks done
+  04:11:40 UTC. **4 calls, no retry, USD 0.0018** (cap 0.05). Balance after USD 8.69 (two decimals).
+- Results (`runs/rf20_round2_passage_translation/translation_report.md`):
+  - extra clearance (the older or aided one goes first, the other steps 0.4 m aside and slows to 0.6 m/s) **resolves
+    22 of 24** of the extractor's sessions in ORCA (all it matched), against 0 for plain ORCA; reproduces 0.67;
+  - keep right reproduces 0.67 but resolves 0: two 0.35 m sidesteps do not make room in a passage under 1.0 m;
+  - no first stop lost its sidestep in translation: speed only, reproduces 0.38, resolves 0;
+  - no signal is `not_expressible` (communication).
+  - The two-way crowd screen never fired any rule (its corridor is wider than 1.0 m): "passed" is vacuous, as for
+    RF-64's keep left. A passage crowd would be needed [open question for the user, task 5].
+- Screening logs (392 MB) ignored as RF-64's (`.gitignore`); config, outcome and events tracked.
+
 ## Open questions / risks
 - **The gate failed**: rules extracted from 33 resolved sessions of 128 describe the minority of meetings that
   resolved; the extractor also sees the 95 failed sessions, counted, so a rule can say where it does not hold.
@@ -132,5 +149,7 @@ item 1). Tasks 2 to 6 follow in later sessions.
 - **Result:** four rules kept in 2 or 3 of 3 runs. Two only restate the design or RF-68's first-plan finding. Keep
   right does no better than always "right" held out. Extra clearance for a slower or aided person beats its baseline
   (0.67 against 0.50). The best held-out scores (0.83) are for who passes first, found in one run only.
-- **Next (tasks 2 to 6):** translate the kept rules (RF-12's method; a paid call needing its own approval), screen
-  each alone, verify against published studies (RF-14), the RF-18 rerun with rounds 1 and 2, the round 2 summary.
+- **Tasks 2 and 3 (2026-12-10):** translated (USD 0.0018): only extra clearance resolves the passage in ORCA (22 of
+  24); keep right reproduces the agents but resolves none; the crowd screen never fired the rules.
+- **Next (tasks 4 to 6):** verify against published studies (RF-14), the RF-18 rerun with rounds 1 and 2 (a passage
+  crowd for round 2's rules), the round 2 summary.
