@@ -150,7 +150,7 @@ item 1). Tasks 2 to 6 follow in later sessions.
 - Left out, by my recommendation (stated to the user): round 2's no first stop (its sidestep was lost in translation)
   and no signal (not expressible), as RF-67 left out rules damaged in translation.
 
-### 2026-12-10 05:45 UTC — Task 5: the passage crowd, the trial, and the two runs started
+### 2026-12-10 05:37 UTC — Task 5: the passage crowd, the trial, and the two runs started
 - `negsim/scenarios/passage_crowd.py` (type `passage_crowd`, new file; registered in `registry.py` and `__init__.py`)
   and `configs/scenarios/passage_crowd_v1.yaml`: round 2's passage (0.8 m by 4.0 m, approaches 1.75 m), the two-person
   scenario's walls and segment, with a column of 10 at each end. `corridor_to_bottleneck` is unchanged.
