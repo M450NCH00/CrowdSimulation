@@ -170,6 +170,24 @@ item 1). Tasks 2 to 6 follow in later sessions.
 - Committed 52a5413f1, then both runs started at 05:35 UTC (1,200 and 160 runs, no model call). Tests: the new
   `tests/test_rf20_rounds_1_2.py` (14) and the scenario, rule-set, RF-67 and RF-68 tests pass (75 and 149).
 
+### 2026-12-10 07:52 UTC — Task 5 done: the combined rerun, read and compared
+- Both runs finished at about 07:45 UTC: 1,200 runs (`rf20_rounds_1_2`) and 160 (`rf20_rounds_1_2_keep_left_wins`),
+  USD 0, no model call. Their console logs were written to the folder above the repo by mistake; moved to the
+  session's scratchpad (not kept).
+- RF-67's five scenarios reproduce exactly (every mean and gridlock count, plain, keep left, sidestep right and the
+  reference; only ms per step differs).
+- The passage crowd: every rule arm harms. Plain completes 16 of 30 realistic seeds and 8 of 10 stress; extra
+  clearance 7 and 6 (and completes 4 and 2 seeds plain gridlocked on); every other arm, both combined orders
+  included, completes none.
+- The clash: round 2's two rules together log no cross-pair conflicts; with round 1's keep left, 41,371 (keep right
+  wins) and 46,026 (keep left wins). Neither order completes a run; keep right winning is slightly less bad.
+- Uncovered conflicts in the passage crowd: 1,475 (keep left alone) to 128 (rounds 1 and 2).
+- Written up by hand in `llm_negotiation/runs/rf20_rounds_1_2/comparison.md`, with my reading marked as such: no
+  extracted rule says "wait at the mouth", and ordering three or more people at one segment is out of the
+  simulator's scope, so the crowd result says the rules don't scale to a stream.
+- Left: task 4 (verify against published studies; should cover turn-taking at a single-file passage) and task 6
+  (round 2 summary).
+
 ## Open questions / risks
 - **The gate failed**: rules extracted from 33 resolved sessions of 128 describe the minority of meetings that
   resolved; the extractor also sees the 95 failed sessions, counted, so a rule can say where it does not hold.
