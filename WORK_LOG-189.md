@@ -1,0 +1,60 @@
+# Work Log — Issue #189: RF-69: round 2 (narrow passage, met from its ends) with thinking mode on
+
+**Issue:** https://github.com/M450NCH00/CrowdSimulation/issues/189
+**Branch:** feat/189-rf69-passage-thinking (cut from `feat/76-rf20-round2-extract`, since RF-20's PR #188 is not merged
+yet and holds the CLAUDE.md records this one follows; this branch's PR targets it)
+**Started:** 2026-12-10 11:44 UTC
+
+## Understanding the issue
+- **What thinking off did in round 2.** RF-68 (#185) ran the narrow passage (0.8 m by 4 m, met from its two ends)
+  with thinking off.
+  - It resolved 7 of 32 first runs, failing the gate (0.50).
+  - The agents stepped aside and walked on, as if two could share the stretch.
+  - RF-20 (#76) found no rule that says to wait or take turns, which is what people do at narrow passages in
+    published studies.
+- **Why thinking mode.** In round 1 it changed the agents' behaviour (RF-62, #171).
+- **The question.** The user chose on 2026-12-10 ("let's try with thinking mode on"): does thinking mode let the
+  agents wait and take turns at the passage?
+
+## Plan
+1. **Config:** RF-68's, with RF-62's `llm` block (thinking enabled, `max_tokens` 16000, `timeout_s` 240). Nothing
+   else changes, so every session pairs with RF-68's of the same id.
+2. **Mock rehearsal**, estimate, the user's approval and cap.
+3. **Before paying:** ListAgents, the pricing check, the balance check.
+4. **Pilot of 10 sessions**, with RF-68's stop rule; then the rest.
+5. **Analysis:**
+   - RF-8's analysis and the gate;
+   - the first-plan analysis;
+   - who passes first;
+   - what the reasoning says about waiting or taking turns;
+   - paired comparison with RF-68.
+6. **Report**, README row, PR.
+
+## Progress log
+### 2026-12-10 11:44 UTC — Issue, branch, config, rehearsal
+- Opened #189.
+- Config `llm_negotiation/configs/resolution/rf69_round2_passage_thinking.yaml`: a diff against RF-68's shows
+  only the experiment name, the description, the `llm` block (thinking, `max_tokens`, `timeout_s`) and the cap.
+- `--plan`: 128 sessions, at most 14 calls a session.
+- Mock rehearsal (`runs_mock/rf69`, about 12 minutes): 128 sessions, 828 decision points and 256 debriefs, 1,084
+  calls.
+- **Estimate `[inference]`:**
+  - per call: RF-62 cost USD 3.0514 for 2,005 calls (1,461 decision points and 544 debriefs) with thinking on,
+    USD 0.00152 a call;
+  - RF-68 made 1,359 calls (1,103 and 256), so about **USD 2.1**;
+  - by the thinking-on to thinking-off ratio of RF-62 and RF-61 (9.5 times), about USD 2.5;
+  - up to about 3.5 if sessions get longer (at most 14 calls).
+  - Time: about 14 s a call, so 5 to 7 hours.
+
+### 2026-12-10 12:26 UTC — Approval
+- The user chose "Approve, cap USD 3.50 (Recommended)" for #189 only. It is recorded in CLAUDE.md (pending item 1),
+  and the config's cap is 3.50.
+- The branch was first cut from `origin/main`. Main lacks #76's CLAUDE.md records (PR #188 not merged), so I re-cut
+  it from `feat/76-rf20-round2-extract`, before any commit.
+
+## Open questions / risks
+- **A long run.** The laptop can sleep mid-run (Modern Standby): check for Kernel-Power events if a call stalls.
+- **The peak-hours limit.** Peak starts 01:00 UTC, and the runner has no peak-hours guard. Starting by about 13:00
+  UTC leaves 12 hours.
+
+## Summary (fill in at the end)
