@@ -87,6 +87,19 @@ yet and holds the CLAUDE.md records this one follows; this branch's PR targets i
   to 4.50, 13:37:00 UTC), so the remaining 118 sessions are running.
 - **VS Code was closed by accident meanwhile.** Nothing was running then, so nothing was lost.
 
+### 2026-12-10 14:53 UTC - paused for the day (the user's choice)
+- **Stopped at 14:53 UTC** at the user's request ("can we pause for today and continue tomorrow"), by stopping
+  the background run; no Python process was left. Finished sessions are kept, and a resume skips them.
+- **Where it stands:** 21 of 128 sessions done (the pilot's 10 and 11 more), 307 paid calls, USD 0.7913 in the
+  ledger. The session in progress when it stopped is redone on resume; its calls already made stay in the ledger
+  and count against the cap.
+- **Slower and dearer than planned.** About 7 minutes a session since the pilot (the pilot: about 5), so the other
+  107 take about 12 to 13 hours. At the run's average so far (USD 0.0377 a session) all 128 come to about USD 4.8;
+  at the rate since the pilot (about USD 0.044), about USD 5.5. Either is past the USD 4.50 cap, which the budget
+  guard enforces: at these rates the run stops at about 105 to 115 sessions.
+- **To resume:** off-peak only, from an absolute path:
+  `cd /c/Users/chooz/Documents/GitHub/CrowdSimulation/llm_negotiation && python run_experiment.py configs/resolution/rf69_round2_passage_thinking.yaml --client deepseek --confirm`.
+
 ## Open questions / risks
 - **A long run.** The laptop can sleep mid-run (Modern Standby): check for Kernel-Power events if a call stalls.
 - **The peak-hours limit.** Peak starts 01:00 UTC, and the runner has no peak-hours guard. Starting by about 13:00
