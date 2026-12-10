@@ -188,6 +188,27 @@ item 1). Tasks 2 to 6 follow in later sessions.
 - Left: task 4 (verify against published studies; should cover turn-taking at a single-file passage) and task 6
   (round 2 summary).
 
+### 2026-12-10 10:33 UTC — Task 4 done: round 2 verified against published studies
+- No model call. RF-14's procedure and grades; written up in
+  `literature/rule-verification/evidence/rf20_round2_passage.md`; sources, search log and README of
+  `literature/rule-verification/` updated; six cached copies `refs/rf20_*`.
+- **References:**
+  - extractor: 17, of which 3 name a source. "Highway Code" keep-left is misattributed: Singapore's code
+    gives pedestrians no side. Fruin 1971 is real but its claim is unchecked. The Kindness Movement claim
+    is partly verified: LTA's seniors guidance is for public transport, not paths.
+  - debriefs: 0 of 256 name a source. Two debriefs state wrong Singapore rules: "drive on the right", and
+    walking on the right where there is no footway.
+- **Grades:**
+  - extra clearance: Partly supported. The young give way to the old and slow more (Rapos 2021), also at
+    a 90 cm aperture (Holloway 2024, a thesis, abstract only); no evidence for the cane, suitcase or phone.
+  - keep right: No evidence, leaning to Contradicted (ACME 2026; at this width people take turns, Kretz
+    2006 and Helbing).
+  - no first stop: Partly supported (indirect).
+  - no signal: not graded.
+  - the unkept "older passes first": Partly supported, for the record.
+- **Promotion:** none. No rule both is supported and helps in RF-18.
+- Left: task 6 (the round 2 summary), then the PR.
+
 ## Open questions / risks
 - **The gate failed**: rules extracted from 33 resolved sessions of 128 describe the minority of meetings that
   resolved; the extractor also sees the 95 failed sessions, counted, so a rule can say where it does not hold.

@@ -66,3 +66,20 @@ Not reached: Hulse et al. (2023), *Transportation Research Part F* 93, 34–54 (
 Greenwich repository answered HTTP 502 twice on 2026-12-07). A search summary says it cites an
 Australian observation of pedestrians keeping left (82% approached from behind, 88% head-on); neither
 the sentence nor its source was seen, so neither is used.
+
+## Added in RF-20 (issue #76, 2026-12-10): round 2, the narrow passage
+
+Used in `evidence/rf20_round2_passage.md`. Cached copies are in `refs/rf20_*`.
+
+| Key | Source | Read | Cached copy |
+| --- | --- | --- | --- |
+| [Holloway2024] | Holloway, T. (2024). *Mutual avoidance behaviours when passing through an aperture: A lifespan approach*. Theses and Dissertations (Comprehensive) 2687, Wilfrid Laurier University. https://scholars.wlu.ca/etd/2687. Laboratory, Canada: 15 older (69.9 years) and 15 young (23.1) adults meeting head-on at a 90 cm aperture. **A thesis; full text embargoed until 2027-08-28.** | abstract | `refs/rf20_wlu_etd2687.html` |
+| [Kretz2006] | Kretz, T., Grünebohm, A., Schreckenberg, M. (2006). Experimental study of pedestrian flow through a bottleneck. *J. Stat. Mech.* P10014. arXiv physics/0610077. One-directional flow through bottlenecks 40 to 160 cm wide, Germany. | full text | `refs/rf20_kretz2006_bottleneck.pdf`, `.txt` |
+| [Helbing2013] | Helbing, D., Johansson, A. (2013). Pedestrian, crowd, and evacuation dynamics. arXiv 1309.1609 (first in *Encyclopedia of Complexity and Systems Science*, Springer, 2009). A review; its bottleneck oscillations cite Helbing, Buzna, Johansson, Werner (2005), *Transportation Science* 39(1), 1–24, which was not reached (bot check). | full text | `refs/rf20_helbing_review2013.pdf`, `.txt` |
+| [Shi2024] | Shi, Z., Zhang, J., Shang, Z., Song, W. (2024). Collision avoidance behaviours of luggage-laden pedestrians. *Physica A* 639. Experiments, China, 168 trajectories. | abstract | `refs/rf20_shi2024_luggage_ideas.html` |
+| [SG-HighwayCode] | Highway Code (R 11), Road Traffic Act, Singapore, as revised to S 656/2024; rule 7 (walking along the road), rule 29 (ride on the left-hand edge). Copy from Singapore Statutes Online as archived by Legal Wires (sso.agc.gov.sg answered HTTP 403). **A code of conduct, not a study.** | page | `refs/rf20_sg_highway_code.html` |
+| [LTA-Seniors] | Land Transport Authority, Singapore. "3 ways our commute is getting kinder" (Connect e-newsletter; page as fetched 2026-12-10): "Make space … clear the way" for seniors on public transport. **Guidance, not a study.** | page | `refs/rf20_lta_kinder_commute.html` |
+
+Named by RF-20's extractor and not reached: Fruin, J. J. (1971), *Pedestrian Planning and Design*,
+Metropolitan Association of Urban Designers and Environmental Planners, New York (a book; its existence was
+confirmed in reference lists, its content was not read).
