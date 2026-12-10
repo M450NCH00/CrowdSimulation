@@ -150,6 +150,26 @@ item 1). Tasks 2 to 6 follow in later sessions.
 - Left out, by my recommendation (stated to the user): round 2's no first stop (its sidestep was lost in translation)
   and no signal (not expressible), as RF-67 left out rules damaged in translation.
 
+### 2026-12-10 05:45 UTC — Task 5: the passage crowd, the trial, and the two runs started
+- `negsim/scenarios/passage_crowd.py` (type `passage_crowd`, new file; registered in `registry.py` and `__init__.py`)
+  and `configs/scenarios/passage_crowd_v1.yaml`: round 2's passage (0.8 m by 4.0 m, approaches 1.75 m), the two-person
+  scenario's walls and segment, with a column of 10 at each end. `corridor_to_bottleneck` is unchanged.
+- **The clash, as the code sees it:** the rule set refuses two rules at one priority only within an encounter class.
+  Keep left is `head_on`, round 2's rules `single_file_segment`, so the load refused only extra clearance against
+  keep right (both 500). Keep left against keep right meets when a pair's class changes while a rule holds: only a
+  strictly higher priority replaces the held rule (`rule-matching.md`, section 2). So the order decides whether a pair
+  that met head-on in the approach keeps keep left at the mouth. Priorities [design]: extra clearance 520 (the
+  specific rule) in both; keep right 510 over keep left 500 (`rf20_rounds_1_2.yaml`), keep left 515 over keep right
+  510 (`rf20_rounds_1_2_keep_left_wins.yaml`, the combined arm on the four passage scenarios only, since round 2's
+  rules never fire in the 1.75 m flows).
+- **Trial** (runs_mock, 2 seeds): with the column packed 1 m apart, plain ORCA and every arm gridlocked on every seed
+  (12 to 15 of 20 arrived under plain): more than the passage can carry. Layouts tried (3 seeds, plain against extra
+  clearance): 3 m apart, plain gridlocked 3 of 3; 5 m apart, 1 of 3; 5 + 5 at 1 m, 2 of 3. **The user chose "10 + 10,
+  5 m apart (Recommended)"**; approach 50 m, time limit 300 s (completed trial runs took 165 to 190 s). Gridlock
+  counts will be reported beside the verdicts, which only count a new gridlock against a rule.
+- Committed 52a5413f1, then both runs started at 05:35 UTC (1,200 and 160 runs, no model call). Tests: the new
+  `tests/test_rf20_rounds_1_2.py` (14) and the scenario, rule-set, RF-67 and RF-68 tests pass (75 and 149).
+
 ## Open questions / risks
 - **The gate failed**: rules extracted from 33 resolved sessions of 128 describe the minority of meetings that
   resolved; the extractor also sees the 95 failed sessions, counted, so a rule can say where it does not hold.

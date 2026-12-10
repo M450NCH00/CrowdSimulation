@@ -113,6 +113,8 @@ PASSAGE_SCENARIOS = {
     # Issue #185 (RF-68): round 2's passage, the two starting before its two ends (corridor_to_bottleneck).
     "passage_from_ends_v1": "configs/scenarios/passage_from_ends_v1.yaml",
     "passage_from_ends_v2": "configs/scenarios/passage_from_ends_v2.yaml",
+    # Issue #76 (RF-20): round 2's passage met by a crowd from each end (scenario type passage_crowd).
+    "passage_crowd_v1": "configs/scenarios/passage_crowd_v1.yaml",
 }
 
 

@@ -43,6 +43,11 @@ per person (`start_setback: [west, east]`) and `passage_meet_middle_v1`'s `exit_
 `backing_speed`; version 2 starts each on the centre line (`start_lateral_offset` 0). Their widths and
 lengths are the bottleneck's (and the passage's) placeholders.
 
+`passage_crowd_v1` (issue #76, RF-20) is the same passage met by a crowd: scenario type `passage_crowd`, ten people
+from each end in a column 5 m apart (`spawn_spacing`, the user's choice after a trial in which a packed column of
+1 m gridlocked every arm, plain ORCA included), for the rule-set evaluation of rounds 1 and 2. Its width and length
+are the bottleneck's placeholders.
+
 ## 2. Cited and derived values
 
 | Parameter | Value | Status | Source and locator | What the source measured, and the caveat |
@@ -70,8 +75,8 @@ of issue #32. Nothing else is.
 
 | Scenario | Parameter | Value | Why it has no source, and what would replace it |
 |---|---|---|---|
-| `corridor_to_bottleneck`, `passage_from_ends_v1`, `passage_from_ends_v2` | `bottleneck_width` | 0.8 m `[placeholder]` | The scenario needs a width that only one agent can use at a time. For two discs 0.5 m across that is anything under 1.0 m, and 0.8 m is the hallway width of issue #24. **It is not a width at which real people cannot pass.** The one source read on this, Yamamoto et al. 2019, had pairs pass each other at widths down to 60 cm by turning their bodies (Sec 3, lines 344–345; "the males did not need to rotate for W = 100 cm in most cases", line 1282). Discs cannot turn sideways. A sourced value would need either a model of the body that can, or a segment narrow enough that people do not try. |
-| `corridor_to_bottleneck`, `passage_from_ends_v1`, `passage_from_ends_v2` | `bottleneck_length` | 4.0 m `[placeholder]` | The hallway length of issue #24, itself a placeholder. No source was looked for: any length makes the segment single-file. |
+| `corridor_to_bottleneck`, `passage_from_ends_v1`, `passage_from_ends_v2`, `passage_crowd_v1` | `bottleneck_width` | 0.8 m `[placeholder]` | The scenario needs a width that only one agent can use at a time. For two discs 0.5 m across that is anything under 1.0 m, and 0.8 m is the hallway width of issue #24. **It is not a width at which real people cannot pass.** The one source read on this, Yamamoto et al. 2019, had pairs pass each other at widths down to 60 cm by turning their bodies (Sec 3, lines 344–345; "the males did not need to rotate for W = 100 cm in most cases", line 1282). Discs cannot turn sideways. A sourced value would need either a model of the body that can, or a segment narrow enough that people do not try. |
+| `corridor_to_bottleneck`, `passage_from_ends_v1`, `passage_from_ends_v2`, `passage_crowd_v1` | `bottleneck_length` | 4.0 m `[placeholder]` | The hallway length of issue #24, itself a placeholder. No source was looked for: any length makes the segment single-file. |
 | `bidirectional_flow` | `spawn_spacing` | 1.0 m `[placeholder]` | The spacing of the lattice the two crowds start on, which sets their starting density (about one person per square metre). Round, and not taken from the street observation the corridor's size comes from, whose density was not read. |
 | `passage_meet_middle_v1`, `passage_meet_with_speeds_v1` | `passage_width` | 0.8 m `[placeholder]` | The bottleneck's width, for the same reason, with the same caveat: not a width at which real people cannot pass. |
 | `passage_meet_middle_v1`, `passage_meet_with_speeds_v1` | `passage_length` | 4.0 m `[placeholder]` | The bottleneck's length. It sets how far in two people can be when they meet, and so how far one has to back out. |
