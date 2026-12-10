@@ -69,6 +69,24 @@ yet and holds the CLAUDE.md records this one follows; this branch's PR targets i
 - **Cap raised:** asked the user, who chose "Raise cap to USD 4.50 (Recommended)". Recorded in CLAUDE.md and the
   config. Balance after the pilot: USD 8.38.
 
+### 2026-12-10 13:38 UTC — Resume refused for the raised cap; fixed; the rest started
+- **13:29 UTC, first try:** the resume was refused: "holds a run of another config". The run folder's
+  `config.json` compares the whole experiment, and `budget.cap_usd` had changed. No call was made.
+- **Fix (commit 82fb0a462):** in `negsim/resolution/experiment.py`, `_start_folder` now ignores only
+  `budget.cap_usd` when it compares configs.
+  - It writes the new cap into the folder's config and appends `cap_changed` (utc, git, from, to). The rule-set
+    evaluation's `seeds_changed` is the precedent.
+  - Every other change is still refused, the budget's ledger and over-cap rule included.
+  - The budget guard reads the config's cap as before.
+  - Tests: `tests/test_rf69_resume_cap.py` (4: a changed cap resumes and is recorded; the same cap records
+    nothing; another change is refused; RF-69's config is RF-68's but for the `llm` block and the cap). These and
+    `test_reexecute.py`: 11 passed.
+- **Second try failed, but not as it looked.** It began with `cd llm_negotiation` while the shell was already
+  there, so it stopped at once. The error I then read was the first try's log, still on disk.
+- **Third try, 13:37 UTC:** relaunched from an absolute path. The folder's config records the cap change (3.50
+  to 4.50, 13:37:00 UTC), so the remaining 118 sessions are running.
+- **VS Code was closed by accident meanwhile.** Nothing was running then, so nothing was lost.
+
 ## Open questions / risks
 - **A long run.** The laptop can sleep mid-run (Modern Standby): check for Kernel-Power events if a call stalls.
 - **The peak-hours limit.** Peak starts 01:00 UTC, and the runner has no peak-hours guard. Starting by about 13:00
