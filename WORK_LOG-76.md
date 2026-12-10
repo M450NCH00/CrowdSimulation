@@ -308,7 +308,8 @@ The balance is USD 8.69 (CLAUDE.md, Budget).
 - **Configs:** extraction, translation, and two rule-set evaluations (both orders of the clash).
 - **Tests:** RF-20's extraction tests, `tests/test_rf20_rounds_1_2.py` (14), and the scenario tests (75).
   - Earlier configs keep their exact case and run counts, and the two-person passage is unchanged (tested).
-  - The repo hygiene and pricing tests passed after the extraction (52); they are rerun before the PR.
+  - Before the PR (2026-12-10, 11:07 to 11:42 UTC), the repo hygiene, pricing and RF-20 tests passed: 79 in
+    35 minutes, with the combined runs' result files committed.
 - **Results:** the reports listed above, the evidence file and its sources (`refs/rf20_*`).
 
 ### What is not done
