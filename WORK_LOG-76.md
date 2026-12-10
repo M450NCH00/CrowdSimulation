@@ -215,15 +215,103 @@ item 1). Tasks 2 to 6 follow in later sessions.
 - **Position and person are confounded** (RF-68's report): p1 is always the west walker, and the nearer one in
   `asymmetric_1m_3m`. A rule "p1 goes first" and "the nearer one goes first" cannot be told apart in the symmetric
   layout's few resolved sessions.
+- **The passage crowd is near its capacity**: plain ORCA itself gridlocks on 14 of 30 seeds, and the simulator
+  does not order three or more people at one segment (`rule-matching.md`, section 7). The crowd verdicts say the rules
+  don't scale to a stream; they don't say the rules are wrong for two people.
+- **The best human evidence for round 2 is a thesis read as an abstract** (Holloway 2024, embargoed until 2027-08-28).
 
-## Summary (fill in at the end)
-- **Done so far (task 1):** two extraction options (a failed gate by decision; every repeat, split by cell), RF-20's
-  config, tests, a mock rehearsal, the user's approval (cap USD 0.10), a pricing check, a one-run pilot and the
-  extraction (USD 0.0162).
-- **Result:** four rules kept in 2 or 3 of 3 runs. Two only restate the design or RF-68's first-plan finding. Keep
-  right does no better than always "right" held out. Extra clearance for a slower or aided person beats its baseline
-  (0.67 against 0.50). The best held-out scores (0.83) are for who passes first, found in one run only.
-- **Tasks 2 and 3 (2026-12-10):** translated (USD 0.0018): only extra clearance resolves the passage in ORCA (22 of
-  24); keep right reproduces the agents but resolves none; the crowd screen never fired the rules.
-- **Next (tasks 4 to 6):** verify against published studies (RF-14), the RF-18 rerun with rounds 1 and 2 (a passage
-  crowd for round 2's rules), the round 2 summary.
+## Summary: round 2 (task 6)
+
+Round 2 is the narrow passage: 0.8 m wide and 4 m long, too narrow for two people side by side. Steps 1 to 4 of
+track #55 ran in RF-19 (#75), RF-68 (#185) and RF-20 (#76).
+
+### Step 1: can the agents resolve it? **No, not reliably.**
+- **RF-19, face to face inside the stretch:** 0 of 128 sessions resolved
+  (`llm_negotiation/runs/rf19_round2_passage_screening/comparison_report.md`).
+- **RF-68, met from the stretch's two ends:** 7 of 32 first runs resolved (0.22, 95% CI 0.11 to 0.39) against a
+  gate of 0.50; 33 of 128 sessions overall
+  (`llm_negotiation/runs/rf68_round2_passage_from_ends/comparison_report.md`, section 2).
+- **What goes wrong:**
+  - The model reads the passage as one two people can share: 236 of 256 first plans step aside and keep walking,
+    and none stops without moving aside.
+  - What resolves comes later, from someone stopping.
+  - Where one walker starts nearer the stretch, the nearer one passed first in 16 of 17 resolved sessions.
+- **Round 1, for comparison:** the head-on corridor on the same set-up resolved 232 of 256 (RF-61).
+
+### Step 2: the rules (RF-20, from the 33 resolved sessions, by the user's decision)
+
+| Rule | Runs | Held out (baseline) | Translation: reproduces / resolves its sessions | RF-18 of record | Grade |
+| --- | --- | --- | --- | --- | --- |
+| Extra clearance for someone older, slower, or with a cane, suitcase or phone (`645ea73d35`) | 2 of 3 | 0.67 (0.50) | 0.67 / **22 of 24** | harms | **Partly supported** |
+| Keep to your own right through the stretch (`00c3ff905c`) | 2 of 3 | 0.72 (0.72) | 0.67 / 0 of 24 | harms | **No evidence**, leaning to Contradicted |
+| No stop or back-up in the first plan (`9bbc4b7bd9`) | 2 of 3 | 1.00 (1.00) | 0.38 / 0 of 24 (sidestep lost) | not run | **Partly supported** (indirect) |
+| No signal in the silent condition (`a47cdbdbf9`) | 3 of 3 | 1.00 (1.00) | not expressible | – | not graded (restates the design) |
+| Who passes first: the older or aided one, or the one nearer the stretch (not kept) | 1 of 3 | 0.83 (0.50) | – | – | Partly supported (age only), for the record |
+
+Sources:
+- extraction: `llm_negotiation/runs/rf20_round2_passage/report.md`;
+- translation: `llm_negotiation/runs/rf20_round2_passage_translation/translation_report.md`;
+- RF-18: `llm_negotiation/runs/rf20_rounds_1_2/comparison.md`;
+- grades: `literature/rule-verification/evidence/rf20_round2_passage.md`.
+
+**References:**
+- the extractor's: 0 of 17 check out as sources;
+- the agents' debriefs: no source in 256.
+
+**Promoted: none.** No rule is both supported and helpful in RF-18.
+
+### Step 4: the factors that matter
+- **The suitcase is the only factor to survive Holm's correction** (RF-68, section 4). When person 1 pulls a large
+  suitcase, 4 of 64 sessions resolve against 29 of 64 (OR 0.07, 95% CI 0.02 to 0.23, Holm p 0.001), because both
+  give way and wait.
+- **Who passes first follows position, not a factor:** the walker nearer the stretch.
+- **Every other factor moves resolution by 5 sessions of 64 or fewer.**
+- **The extraction puts age and aids first** (extra clearance; who passes first). That matches the one human
+  result that fits round 2 best: at a 90 cm aperture the young give way to the old (Holloway 2024, abstract).
+
+### Against round 1
+
+| | Round 1 (head-on corridor, 1.75 m) | Round 2 (passage, 0.8 m) |
+| --- | --- | --- |
+| Step 1 gate | passes (RF-61: 232 of 256) | fails (RF-68: 7 of 32 first runs) |
+| Kept rules in RF-18 (of record) | keep left harms; sidestep right a trade-off (RF-67) | both judged rules harm (task 5) |
+| Grades | keep left, sidestep right: Partly supported (RF-63, RF-60) | extra clearance Partly supported; keep right No evidence |
+| References that check out | 0 of 27 (RF-14) | 0 of 17 |
+| What the rules miss | the side people keep (convention) | waiting and taking turns (Helbing 2013; Kretz 2006) |
+
+**Combining the rounds** (task 5):
+- RF-67's five scenarios reproduce exactly.
+- In a crowd at the passage, every rule set gridlocks more than plain ORCA. Plain gets everyone through on 16 of
+  30 seeds; extra clearance on 7; everything else on none.
+- Round 1's keep left and round 2's keep right clash: 41,371 cross-pair conflicts, and neither order helps.
+- Uncovered conflicts fall from 1,475 to 128.
+
+### Cost against the caps
+
+| Run | Spent (ledger) | Cap |
+| --- | --- | --- |
+| RF-19 screening (#75) | USD 0.0859 | USD 0.50 |
+| RF-68 run (#185) | USD 0.2666 | USD 0.50 |
+| RF-20 extraction (#76) | USD 0.0162 | USD 0.10 |
+| RF-20 translation (#76) | USD 0.0018 | USD 0.05 |
+| RF-20 tasks 4 and 5 | USD 0 (no model call) | – |
+| **Round 2** | **USD 0.3705** | |
+
+The balance is USD 8.69 (CLAUDE.md, Budget).
+
+### What changed in this issue, and how it was checked
+- **Code:**
+  - two extraction options (`gate.extract_if_failed`; `sessions.repeats: all`, with the held-out quarter split
+    by cell);
+  - a new crowd scenario, `passage_crowd` (`negsim/scenarios/passage_crowd.py`), registered beside the existing
+    ones, which are unchanged.
+- **Configs:** extraction, translation, and two rule-set evaluations (both orders of the clash).
+- **Tests:** RF-20's extraction tests, `tests/test_rf20_rounds_1_2.py` (14), and the scenario tests (75).
+  - Earlier configs keep their exact case and run counts, and the two-person passage is unchanged (tested).
+  - The repo hygiene and pricing tests passed after the extraction (52); they are rerun before the PR.
+- **Results:** the reports listed above, the evidence file and its sources (`refs/rf20_*`).
+
+### What is not done
+- Nothing on the issue's task list.
+- **Outside it:** the talk or non-verbal condition on the passage, or thinking mode on, which might let the agents
+  take turns. Each needs its own approval and cap.
