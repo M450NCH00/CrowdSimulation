@@ -568,6 +568,9 @@ used in this track). Numbers in brackets are the decisions of track issue #55.
      *The same day, after the pilot* (10 sessions, USD 0.3014, 0 of 20 first replies unreadable, projecting USD 3.86 for
      all 128), the user raised the cap to **USD 4.50**, choosing "Raise cap to USD 4.50 (Recommended)", to run all 128
      sessions.
+     *On 2026-12-11*, after the run was paused at 21 of 128 sessions (USD 0.79, about USD 0.04 a session, projecting
+     USD 4.8 to 5.5 for all 128), the user raised the cap to **USD 6.00**: "Yes help me raise RF-69's cap to USD6 and
+     help me continue #189 (Make sure it is not peak hours)".
 2. **Approved by the supervisor, 2026-10-24** — Ethics sign-off for perceived
    attractiveness as a factor (#55, 3). *The user decided on 2026-10-24* that
    attractiveness (both directions) is **in** RF-10's design, because bias can

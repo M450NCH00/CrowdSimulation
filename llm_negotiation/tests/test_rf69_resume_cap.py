@@ -59,7 +59,7 @@ def test_rf69s_config_is_rf68s_with_thinking_on_and_its_own_cap():
     rf69 = yaml.safe_load((folder / "rf69_round2_passage_thinking.yaml").read_text(encoding="utf-8"))
     assert rf69["llm"]["thinking"] == "enabled" and rf69["llm"]["max_tokens"] == 16000 and rf69["llm"]["timeout_s"] == 240
     assert rf68["llm"]["thinking"] == "disabled"
-    assert rf69["budget"]["cap_usd"] == 4.50
+    assert rf69["budget"]["cap_usd"] == 6.00  # raised from 3.50 to 4.50 on 2026-12-10, to 6.00 on 2026-12-11
     for key in ("experiment_name", "description", "llm", "budget"):
         rf68.pop(key), rf69.pop(key)
     assert rf69 == rf68

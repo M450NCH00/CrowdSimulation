@@ -100,6 +100,16 @@ yet and holds the CLAUDE.md records this one follows; this branch's PR targets i
 - **To resume:** off-peak only, from an absolute path:
   `cd /c/Users/chooz/Documents/GitHub/CrowdSimulation/llm_negotiation && python run_experiment.py configs/resolution/rf69_round2_passage_thinking.yaml --client deepseek --confirm`.
 
+### 2026-12-11 06:02 UTC - cap raised to USD 6.00; the resume waits for off-peak
+- **The user raised the cap to USD 6.00** ("Yes help me raise RF-69's cap to USD6 and help me continue #189 (Make
+  sure it is not peak hours)"), recorded in CLAUDE.md (pending item 1) and the config. `test_rf69_resume_cap.py`
+  now checks 6.00; it and `test_reexecute.py`: 11 passed. On resume the folder's `config.json` records a second
+  `cap_changed` entry (4.50 to 6.00) beside the first.
+- **Waiting for off-peak.** Friday 06:00 UTC is the start of peak (06:00 to 10:00 UTC), so the resume is scheduled
+  for 10:03 UTC, after ListAgents, the pricing check and the balance check. The other 107 sessions take about 12 to
+  13 hours, so it ends around 23:00 UTC; Saturday is off-peak all day (weekends are off-peak in full), so no
+  later peak can cut it short.
+
 ## Open questions / risks
 - **A long run.** The laptop can sleep mid-run (Modern Standby): check for Kernel-Power events if a call stalls.
 - **The peak-hours limit.** Peak starts 01:00 UTC, and the runner has no peak-hours guard. Starting by about 13:00
