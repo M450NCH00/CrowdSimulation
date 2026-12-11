@@ -110,6 +110,15 @@ yet and holds the CLAUDE.md records this one follows; this branch's PR targets i
   13 hours, so it ends around 23:00 UTC; Saturday is off-peak all day (weekends are off-peak in full), so no
   later peak can cut it short.
 
+### 2026-12-11 10:08 UTC - resumed off-peak
+- **Checks before paying, 10:07 UTC (Friday, off-peak since 10:00):** ListAgents showed one other session, idle and
+  unrelated, so nothing else is running RF-69. DeepSeek's pricing page is unchanged (a new row in
+  `docs/pricing-check.md`): weekends are off-peak in full, so no peak falls inside the run. Balance **USD 7.92**.
+- **Resumed at 10:08 UTC** from an absolute path, without `--limit`. At 10:08:04 UTC the folder's `config.json`
+  recorded a second `cap_changed` entry (4.50 to 6.00), and the first new paid call reached the ledger at 10:08 UTC.
+  The entry's git state reads dirty only because the pricing-check row was not yet committed.
+- **Still to run:** 107 sessions from 21 done, about 12 to 13 hours, so it should finish around 23:00 UTC.
+
 ## Open questions / risks
 - **A long run.** The laptop can sleep mid-run (Modern Standby): check for Kernel-Power events if a call stalls.
 - **The peak-hours limit.** Peak starts 01:00 UTC, and the runner has no peak-hours guard. Starting by about 13:00
