@@ -119,6 +119,14 @@ yet and holds the CLAUDE.md records this one follows; this branch's PR targets i
   The entry's git state reads dirty only because the pricing-check row was not yet committed.
 - **Still to run:** 107 sessions from 21 done, about 12 to 13 hours, so it should finish around 23:00 UTC.
 
+### 2026-12-11 15:24 UTC - paused again until Saturday (the user's choice)
+- **Stopped at 15:24 UTC** at the user's request; no Python process was left. **88 of 128 sessions** are done,
+  1,149 paid calls, **USD 2.8411** in the ledger. The session in progress is redone on resume.
+- **Faster and cheaper since the resume:** 67 sessions in 5 h 16 min (about 4.7 min each) at about USD 0.031 each.
+  The other 40 should take about 3 hours and about USD 1.25, so the whole run about USD 4.1, under the USD 6.00 cap.
+- **Saturday is off-peak all day** (DeepSeek's page: weekends are off-peak in full), so the resume can start any time
+  on 2026-12-12.
+
 ## Open questions / risks
 - **A long run.** The laptop can sleep mid-run (Modern Standby): check for Kernel-Power events if a call stalls.
 - **The peak-hours limit.** Peak starts 01:00 UTC, and the runner has no peak-hours guard. Starting by about 13:00
