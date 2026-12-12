@@ -55,6 +55,14 @@ this branch's PR targets #191's branch until those merge)
   `docs/pricing-check.md`). Balance **USD 4.66**.
 - Next: the 10-session pilot with RF-68's stop rule (more than 0.10 of first replies unreadable: stop and ask).
 
+### 2026-12-12 05:16 UTC - pilot; stop rule not met; the rest started
+- **Pilot** (`--limit 10`, 05:08 to 05:15 UTC): 10 sessions, 115 calls, **USD 0.021514**, projecting about USD 0.28 for
+  128 (cap 0.50). Run outcome: 5 passed, 5 collisions, no deadlock.
+- **Stop rule:** 0 of 20 first replies unreadable (8 of 94 decision points over the sessions), so no stop.
+- **`standoff` fired** in 2 of 10 sessions (both agents at once, at 3.0 to 4.0 s), and both passed. One is
+  `S_bottleneck_717becf7_69e0f9de_r1`, the session whose RF-69 replies the tests replay.
+- The other 118 sessions started in the background (same command without `--limit`).
+
 ## Open questions / risks
 - The mock client's plans may rarely produce a mutual stand-off, so the rehearsal may show few `standoff` re-asks; the
   unit test builds one on purpose.
