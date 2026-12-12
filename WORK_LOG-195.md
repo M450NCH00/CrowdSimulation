@@ -59,5 +59,16 @@
   make room ("Excuse me, coming through" / "Of course, go ahead, I'll make room").
 - The other 118 sessions started in the background, no `--limit`.
 
+### 2026-12-12 14:30 UTC - run finished; analysis and report
+
+- The other 118 sessions (12:40 to about 14:25 UTC): all 128 completed, USD 0.341387 in all (the rest 0.313054), 1,869
+  calls, no failed call. Balance **USD 3.82** (the key not printed), recorded in `CLAUDE.md`, Budget.
+- `python -m analysis` (RF-8) and `python -m analysis.gate`: **the gate fails, 7 of 32** (0.22), the same as RF-70.
+  Holm: no effect on resolution; holding ground lowers planning to slow (OR 0.09); a load effect on 16 people not read.
+- `analysis/rf72_talk.py`: paired with RF-70, 3 lost and 3 gained on the design (p 1), 25 lost and 21 gained over all 128
+  (p 0.66). Someone spoke in 115 sessions; in 53 one asked to go and the other gave way, 14 resolved; the yielder planned
+  to keep walking in 26 of the 53. Keyword reading checked by hand on 21 first messages (20 agree, 1 ambiguous).
+- Report: `runs/rf72_round2_passage_talk/comparison_report.md`. README row added.
+
 ## Open questions / risks
 - Talk with `resolve_v12` has not had a paid run before (RF-40's talk used `resolve_v9`); the pilot checks it.
