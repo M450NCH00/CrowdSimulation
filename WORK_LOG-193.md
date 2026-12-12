@@ -28,6 +28,13 @@
   `test_rf65_stagger`: 23 passed.
 - Mock rehearsal started.
 
+### 2026-12-12 07:21 UTC - mock rehearsal
+
+- `python run_experiment.py configs/resolution/rf71_round2_passage_standoff_one_at_a_time.yaml --out runs_mock/rf71` (07:01 to 07:17 UTC): all 128 sessions completed, USD 0.
+- 777 decisions and 256 debriefs: 8.07 calls a session, against 8.47 in RF-70's rehearsal. The stand-off re-ask fired 8 times (the mock rarely stands still on both sides).
+- Estimate: RF-70's real run made 11.38 calls a session at USD 0.000169 a call (ledger, retries included), USD 0.276 in all. At RF-71's rehearsal ratio, about USD 0.26; allowing for more re-asks with the stagger, USD 0.25 to 0.35. A cap of USD 0.50 would match RF-70's.
+- No paid call: approval and cap not yet given.
+
 ## Open questions / risks
 
 ## Summary (fill in at the end)
