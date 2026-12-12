@@ -35,6 +35,13 @@
 - Estimate: RF-70's real run made 11.38 calls a session at USD 0.000169 a call (ledger, retries included), USD 0.276 in all. At RF-71's rehearsal ratio, about USD 0.26; allowing for more re-asks with the stagger, USD 0.25 to 0.35. A cap of USD 0.50 would match RF-70's.
 - No paid call: approval and cap not yet given.
 
+### 2026-12-12 08:09 UTC - approval; checks before paying
+
+- The user approved paid runs for #193 only, choosing "Approve, cap USD 0.50 (Recommended)". Recorded in `CLAUDE.md` (pending item 1, and the list of approved issues) and in the config (`cap_usd: 0.50`). RF-71's tests pass (3), with RF-70's and the ethnicity list (75 passed, 34 skipped; one failure before a line in `CLAUDE.md` was rewrapped so the experiment name sits on one line).
+- Saturday: off-peak all day. ListAgents: no other Claude session running.
+- Pricing check: no change (a new row in `llm_negotiation/docs/pricing-check.md`).
+- Balance: USD 4.39 (DeepSeek's balance endpoint; the key not printed).
+
 ## Open questions / risks
 
 ## Summary (fill in at the end)
