@@ -32,5 +32,14 @@
   RF-70's and RF-71's tests with it: 16 passed (one failure first: the gate's reason text, now compared by threshold).
 - Mock rehearsal started (`--out runs_mock/rf72`).
 
+### 2026-12-12 12:21 UTC - mock rehearsal
+
+- `--out runs_mock/rf72` (12:08 to 12:21 UTC): 128 sessions completed, USD 0. 994 decisions and 256 debriefs: 9.77
+  calls a session (RF-70's rehearsal: 8.47). 52 decision points carried a message; heard messages prompted again
+  (`signalled`, 324). The mock's outcomes (118 collisions) say nothing about the model.
+- Estimate: RF-70's real run cost USD 0.276; at 9.77 / 8.47 calls, about USD 0.32; with longer prompts once people
+  talk, USD 0.30 to 0.45.
+- No paid call: approval and cap not yet given.
+
 ## Open questions / risks
 - Talk with `resolve_v12` has not had a paid run before (RF-40's talk used `resolve_v9`); the pilot checks it.
