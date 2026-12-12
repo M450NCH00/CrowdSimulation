@@ -56,6 +56,11 @@
 - Unreadable: 21 of 256 first replies (0.08; 15 `other_passes`), 103 of 968 decision points.
 - Report: `llm_negotiation/runs/rf71_round2_passage_standoff_one_at_a_time/comparison_report.md`. README row added.
 
+### 2026-12-12 10:55 UTC - repo checks
+
+- 10:05 to 10:54 UTC (`test_rf71_standoff_one_at_a_time`, `test_rf70_standoff_reask`, `test_resolution`, `test_encounter_protocol`, `test_rf65_stagger`, `test_ethnicity`, `test_llm`, `test_repo_hygiene`): **1 failed, 251 passed, 34 skipped**. The failure: `test_only_pinned_third_party_packages_are_imported` took `test_rf70_standoff_reask` (imported by RF-71's test) for a third-party package. Added it to the test's list of local modules, as the other test modules imported by tests are; the hygiene test's five fast checks rerun: 5 passed.
+- Results posted on #193.
+
 ## Open questions / risks
 
 ## Summary (fill in at the end)
