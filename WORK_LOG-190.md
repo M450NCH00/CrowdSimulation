@@ -47,7 +47,7 @@ this branch's PR targets #191's branch until those merge)
 - **Docs:** D5's amendment in `docs/resolution.md`; README row.
 
 
-### 2026-12-12 05:09 UTC - approval; checks before paying
+### 2026-12-12 05:07 UTC - approval; checks before paying
 - **The user approved** ("Yes I approve") the 1.0 s design and a paid run, choosing "Thinking off, cap USD 0.50": RF-68's
   128 silent sessions with the option on, for #190 only. Recorded in `CLAUDE.md` (pending item 1) and the config
   (cap 0.50); `test_the_cap_matches_claude_md` now checks the cap too. A thinking-on rerun is not approved.
