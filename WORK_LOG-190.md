@@ -26,7 +26,7 @@ this branch's PR targets #191's branch until those merge)
 4. Docs (`docs/resolution.md`, README), PR.
 
 ## Progress log
-### 2026-12-12 05:03 UTC - built and tested on the mock client
+### 2026-12-12 05:01 UTC - built and tested on the mock client
 - **Option** `protocol.standoff_reask_s` in `negsim/resolution/protocol.py`: settings field, validation (more than 0,
   or null), left out of the record when off; the session refuses a value not shorter than the scenario's deadlock
   window; `_after_step` tracks since when every member who has not arrived has been still (speed at most
