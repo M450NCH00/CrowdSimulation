@@ -49,5 +49,15 @@
 - Pricing check: no change (a new row in `llm_negotiation/docs/pricing-check.md`).
 - Balance: USD 4.16 (the key not printed).
 
+### 2026-12-12 12:40 UTC - pilot; the rest started
+
+- Pilot (`--client deepseek --confirm --limit 10`, 12:31 to 12:39 UTC): 10 sessions, USD 0.028333, projecting about
+  USD 0.36 for all 128 (cap 0.60). Run ends: 6 passed, 2 collisions, 1 deadlock, 1 ORCA took over.
+- Stop rule: **0 of 20** first replies unreadable; 11 of 106 decision points unreadable overall (mostly
+  `until_at_distance_with_nobody_in_view`, 2 `other_passes` starts, 2 `sidestep_standing_still`).
+- What was said: in 8 of 10 sessions someone spoke, mostly one person asking to come through and the other offering to
+  make room ("Excuse me, coming through" / "Of course, go ahead, I'll make room").
+- The other 118 sessions started in the background, no `--limit`.
+
 ## Open questions / risks
 - Talk with `resolve_v12` has not had a paid run before (RF-40's talk used `resolve_v9`); the pilot checks it.
