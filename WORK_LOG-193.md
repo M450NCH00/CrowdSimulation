@@ -42,6 +42,12 @@
 - Pricing check: no change (a new row in `llm_negotiation/docs/pricing-check.md`).
 - Balance: USD 4.39 (DeepSeek's balance endpoint; the key not printed).
 
+### 2026-12-12 08:20 UTC - pilot; the rest started
+
+- Pilot (`--client deepseek --confirm --limit 10`, 08:09 to 08:19 UTC): 10 sessions, USD 0.018981, projecting about USD 0.24 for all 128 (cap 0.50). Outcomes: 4 passed, 6 collisions.
+- Stop rule: 2 of 20 first replies unreadable, a share of **0.100**: not more than 0.10, so the run goes on, as the rule was approved. Both are `unknown_start: steps[2].start: got 'other_passes'`: a third step that starts when the other has passed, which the reply format (RF-19's, kept by the user's choice "Keep refused, check pilot") does not offer. 7 of 82 decision points unreadable overall; the other 4 are `until_at_distance_with_nobody_in_view`, as in RF-70. Flagged for the report: the share sits on the line.
+- The other 118 sessions started in the background, no `--limit`.
+
 ## Open questions / risks
 
 ## Summary (fill in at the end)
