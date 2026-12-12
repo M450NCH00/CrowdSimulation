@@ -48,6 +48,14 @@
 - Stop rule: 2 of 20 first replies unreadable, a share of **0.100**: not more than 0.10, so the run goes on, as the rule was approved. Both are `unknown_start: steps[2].start: got 'other_passes'`: a third step that starts when the other has passed, which the reply format (RF-19's, kept by the user's choice "Keep refused, check pilot") does not offer. 7 of 82 decision points unreadable overall; the other 4 are `until_at_distance_with_nobody_in_view`, as in RF-70. Flagged for the report: the share sits on the line.
 - The other 118 sessions started in the background, no `--limit`.
 
+### 2026-12-12 10:04 UTC - run finished; analysis and report
+
+- The other 118 sessions ran 08:20 to 10:00 UTC (runner: USD 0.223839; pilot 0.018981; measured USD 0.2428). The ledger holds USD 0.2534 over 1,385 calls: 9 calls failed with `LLMTransientError: network error: URLError` (Errno 11001, name lookup) in two sessions and are booked at an upper-bound peak price (USD 0.0296); they were retried, and 2 decision points were lost (`api_error`). Every returned call: fingerprint `bc19ba97cbe016479903222bb1578db6`. Balance **USD 4.16** (4.39 before), recorded in `CLAUDE.md`, Budget.
+- From the repository root: `python -m analysis` (RF-8; no term survives Holm), `python -m analysis.gate` (**gate fails, 5 of 32, 0.16**), `python -m analysis.compare` against RF-70 (5 lost, 3 gained, p 0.73) and against RF-68. (A first try from `llm_negotiation/` failed: `analysis/requirements.txt` is at the repository root.)
+- `analysis/rf71_one_at_a_time.py` (all 128 sessions, three runs): 23 resolved against RF-70's 34 (26 lost, 15 gained, p 0.12); run-level deadlocks 13 to 6, collisions 45 to 54; the stand-off re-ask in 7 sessions (RF-70: 28), 12 stand-offs, 2 with both going. Collisions with one person's last plan waiting rose from 8 to 18 (a hand check of the classes; the reading that the decision to wait comes too late is not checked against positions).
+- Unreadable: 21 of 256 first replies (0.08; 15 `other_passes`), 103 of 968 decision points.
+- Report: `llm_negotiation/runs/rf71_round2_passage_standoff_one_at_a_time/comparison_report.md`. README row added.
+
 ## Open questions / risks
 
 ## Summary (fill in at the end)
