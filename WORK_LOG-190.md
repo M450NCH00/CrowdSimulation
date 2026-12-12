@@ -47,6 +47,14 @@ this branch's PR targets #191's branch until those merge)
 - **Docs:** D5's amendment in `docs/resolution.md`; README row.
 
 
+### 2026-12-12 05:09 UTC - approval; checks before paying
+- **The user approved** ("Yes I approve") the 1.0 s design and a paid run, choosing "Thinking off, cap USD 0.50": RF-68's
+  128 silent sessions with the option on, for #190 only. Recorded in `CLAUDE.md` (pending item 1) and the config
+  (cap 0.50); `test_the_cap_matches_claude_md` now checks the cap too. A thinking-on rerun is not approved.
+- **Checks:** Saturday, off-peak all day. ListAgents: no other session. Pricing page unchanged (a new row in
+  `docs/pricing-check.md`). Balance **USD 4.66**.
+- Next: the 10-session pilot with RF-68's stop rule (more than 0.10 of first replies unreadable: stop and ask).
+
 ## Open questions / risks
 - The mock client's plans may rarely produce a mutual stand-off, so the rehearsal may show few `standoff` re-asks; the
   unit test builds one on purpose.

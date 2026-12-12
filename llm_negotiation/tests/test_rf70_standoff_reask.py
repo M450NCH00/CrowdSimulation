@@ -151,4 +151,5 @@ def test_the_cap_matches_claude_md():
     if "**Approved for issue #190 only" not in recorded:
         assert cap == 0.0  # no paid call before the approval is recorded
     else:
+        assert f"**USD {cap:.2f}** on that experiment's own calls" in recorded
         assert "`experiment_name: rf70_round2_passage_standoff`" in recorded

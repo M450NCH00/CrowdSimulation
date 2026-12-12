@@ -5,8 +5,10 @@
 #   python run_experiment.py configs/resolution/rf70_round2_passage_standoff.yaml --plan
 #   python run_experiment.py configs/resolution/rf70_round2_passage_standoff.yaml --out runs_mock/rf70   # mock rehearsal
 #
-# NOT APPROVED FOR A PAID RUN: cap USD 0.00 until the user records an approval and cap for #190 in CLAUDE.md. This
-# config is RF-68's (thinking off); a thinking-on rerun would take RF-69's llm block instead, in a config of its own.
+# PAID RUN: approved for issue #190 only, 2026-12-12 (CLAUDE.md, pending sign-offs, item 1): all 128 sessions, cap
+# USD 0.50 on this experiment's own calls, off-peak, a pilot (--limit 10) first; stop and ask the user if more than 0.10
+# of the pilot's first replies are unreadable. This config is RF-68's (thinking off); a thinking-on rerun is not
+# approved and would take RF-69's llm block, in a config of its own.
 #
 # Everything is RF-68's (configs/resolution/rf68_round2_passage_from_ends.yaml), so the two compare session for session,
 # except the experiment's name and description, the cap, and protocol.standoff_reask_s:
@@ -99,6 +101,6 @@ llm:
   transport_retries: 2
 
 budget:
-  cap_usd: 0.0            # not approved: no paid call until CLAUDE.md records an approval and cap for #190
+  cap_usd: 0.50           # the user's approval of 2026-12-12 for #190 only (CLAUDE.md, pending item 1)
   ledger: spend_ledger.jsonl
   over_cap: stop_at_cap
