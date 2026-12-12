@@ -63,8 +63,29 @@ this branch's PR targets #191's branch until those merge)
   `S_bottleneck_717becf7_69e0f9de_r1`, the session whose RF-69 replies the tests replay.
 - The other 118 sessions started in the background (same command without `--limit`).
 
+### 2026-12-12 06:45 UTC - run finished; analysis and report
+- **Finished at 06:37 UTC:** 128 of 128 sessions, **USD 0.2761** over 1,631 calls (the ledger agrees), all off-peak,
+  `stop`, fingerprint `bc19ba97...`. Balance **USD 4.39** (endpoint, 06:37 UTC), recorded in `CLAUDE.md`'s Budget.
+- Repo checks (05:02 to 05:46 UTC; `test_rf70_standoff_reask`, `test_resolution`, `test_encounter_protocol`,
+  `test_rf65_stagger`, `test_ethnicity`, `test_llm`, `test_repo_hygiene`): **249 passed, 33 skipped**. They started
+  before the approval was recorded; the two cap tests were run again after it: 2 passed.
+- `python -m analysis`, `analysis.gate`, `analysis.compare` (against RF-68): **gate 7 of 32 (0.22)**, as RF-68; 4 lost,
+  4 gained. Holm: `load[p1]` (OR 0.12, p 0.028) as in RF-68; `assertiveness[p1]` fewer decision points.
+- `analysis/rf70_standoff.py`: `standoff` at 92 decision points in 28 sessions (90 alone); 0 of 13 run-level deadlocks
+  unasked; at the 46 stand-offs both agents asked at once, both walk on in 28, one walks on and the other is unreadable
+  in 16. Deadlocks fall (run 21 to 13), collisions rise (37 to 45); resolved 34 against 33.
+- I first described the example session wrongly in the report (both set off, met, one went); the record shows them
+  still again at 4.0 s, one reply unreadable and the other going. Corrected before committing.
+- `comparison_report.md`, README row.
+
 ## Open questions / risks
 - The mock client's plans may rarely produce a mutual stand-off, so the rehearsal may show few `standoff` re-asks; the
   unit test builds one on purpose.
 
-## Summary (fill in at the end)
+## Summary
+- **Done:** `protocol.standoff_reask_s` (off by default), tests built on RF-69's own replies, and a paid run of RF-68's
+  128 sessions with it on, thinking off (USD 0.2761 of a USD 0.50 cap).
+- **Result:** the gap RF-69 found is closed (no stand-off ends unasked), but the gate is unchanged (7 of 32): asked at
+  the same moment, both agents go, so deadlocks become collisions.
+- **Next, the user's choice:** the stand-off re-ask with RF-65's re-asks one at a time, thinking off (about USD 0.3)
+  or on (about USD 4); each needs its own approval.
