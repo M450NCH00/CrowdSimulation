@@ -70,5 +70,11 @@
   to keep walking in 26 of the 53. Keyword reading checked by hand on 21 first messages (20 agree, 1 ambiguous).
 - Report: `runs/rf72_round2_passage_talk/comparison_report.md`. README row added.
 
+### 2026-12-12 15:23 UTC - repo checks; PR
+
+- RF-72's tests with RF-71's, RF-70's, `test_resolution`, `test_encounter_protocol`, `test_rf65_stagger`,
+  `test_ethnicity`, `test_llm` and `test_repo_hygiene` (14:31 to 15:23 UTC): **255 passed, 35 skipped**, none failed.
+- PR opened into `feat/193-rf71-standoff-one-at-a-time` (stacked on #194).
+
 ## Open questions / risks
 - Talk with `resolve_v12` has not had a paid run before (RF-40's talk used `resolve_v9`); the pilot checks it.
