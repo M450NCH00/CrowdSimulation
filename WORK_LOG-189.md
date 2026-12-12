@@ -134,9 +134,36 @@ yet and holds the CLAUDE.md records this one follows; this branch's PR targets i
   reached the ledger at 00:48 UTC. The cap is still USD 6.00 (no `cap_changed` entry this time).
 - **Still to run:** 40 sessions, about 3 hours, so it should finish around 04:00 UTC.
 
+### 2026-12-12 03:58 UTC - run finished; analysis and report
+- **Finished at 03:50 UTC:** 128 of 128 sessions (exit 0). Ledger **USD 4.0448** over 1,656 calls (1,400 decision,
+  256 debrief), all `off_peak`, no API error; `cost.json` USD 3.9751 for the finished sessions, so USD 0.0697 went to
+  the two sessions cut off by the pauses and run again. Fingerprint `bc19ba97...` on all 1,643 recorded calls (RF-61's,
+  RF-62's, RF-68's); `finish_reason` stop 1,638, length 5. Balance (endpoint, 03:50 UTC): **USD 4.66**; recorded in
+  `CLAUDE.md`'s Budget.
+- `python -m analysis` and `python -m analysis.gate`: **gate fails, 3 of 32 (0.09)**; no term survives Holm.
+  `python -m analysis.compare` against RF-68 (its own `compare_rf68_..._silent.md`): 7 lost, 3 gained, p 0.34.
+- `analysis/rf69_first_plans.py` (RF-68's script, paths and titles only): 231 of 256 first plans move aside and wait.
+- `analysis/rf69_vs_rf68.py` (new): all 128 sessions (16 against 33 resolved), who passes first, keyword counts of the
+  first reasoning, the both-wait sessions, reply-cap hits. The first keyword pattern for "the other may wait too" was
+  too loose (a hand check of 8 matches found "she will reach us", "Wait, his left"); tightened and re-checked on 10.
+- **A protocol gap found:** 12 of the 48 run-level deadlocks had no decision point after the first two. Both stood
+  still waiting `until: other_passes`, so no conflict is predicted and D5's re-ask never fires before the 3 s window.
+  Reported, not changed (a protocol option would be the user's decision).
+- `comparison_report.md`, the README row.
+
 ## Open questions / risks
 - **A long run.** The laptop can sleep mid-run (Modern Standby): check for Kernel-Power events if a call stalls.
 - **The peak-hours limit.** Peak starts 01:00 UTC, and the runner has no peak-hours guard. Starting by about 13:00
   UTC leaves 12 hours.
 
-## Summary (fill in at the end)
+## Summary
+- **Done:** RF-68's 128 silent passage sessions with thinking mode on, paid (USD 4.0448 of a USD 6.00 cap, raised
+  twice by the user; paused twice), analysed against RF-68.
+- **Result:** the gate fails lower than with thinking off: 3 of 32 first runs (0.09) against 7 of 32; 16 of 128
+  against 33. With thinking on the agents see that only one can pass, and both give way (231 of 256 first plans step
+  aside and wait; in 104 sessions both do, and 45 deadlock, 46 collide). They keep left, as in RF-62. No factor
+  survives Holm. In 12 deadlocks nobody was asked again: a gap in D5 when both stand still.
+- **Changed code:** a resolution run resumes when only its budget cap changed, and records the change
+  (`negsim/resolution/experiment.py`, `tests/test_rf69_resume_cap.py`).
+- **Next, the user's choice:** talk or non-verbal on the same cases, re-asks one at a time, or a stand-off re-ask
+  option; each needs its own approval.
