@@ -151,6 +151,13 @@ yet and holds the CLAUDE.md records this one follows; this branch's PR targets i
   Reported, not changed (a protocol option would be the user's decision).
 - `comparison_report.md`, the README row.
 
+### 2026-12-12 04:42 UTC - repo checks; PR
+- `test_llm.py`, `test_resolution.py`, `test_rf69_resume_cap.py`, `test_reexecute.py`, `test_rf68_passage_from_ends.py`,
+  `test_ethnicity.py`, `test_repo_hygiene.py` (03:59 to 04:38 UTC): 215 passed, 31 skipped, **1 failed**:
+  `test_ethnicity` did not list RF-69's config among those written before ethnicity's design (as RF-19's in #186).
+  Added; `test_ethnicity.py` again: 63 passed, 32 skipped.
+- PR opened against `feat/76-rf20-round2-extract` (PR #188 is still open).
+
 ## Open questions / risks
 - **A long run.** The laptop can sleep mid-run (Modern Standby): check for Kernel-Power events if a call stalls.
 - **The peak-hours limit.** Peak starts 01:00 UTC, and the runner has no peak-hours guard. Starting by about 13:00
