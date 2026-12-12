@@ -369,6 +369,17 @@ def _comparable(experiment: Mapping[str, Any]) -> dict[str, Any]:
     return {key: value for key, value in experiment.items() if key != "source"}
 
 
+def _cap_of(experiment: Mapping[str, Any]) -> Any:
+    return (experiment.get("budget") or {}).get("cap_usd")
+
+
+def _without_cap(experiment: Mapping[str, Any]) -> dict[str, Any]:
+    """The experiment without its budget cap (issue #189): every other field, the budget's ledger and over-cap rule
+    included, must still match for a run to resume."""
+    budget = {key: value for key, value in (experiment.get("budget") or {}).items() if key != "cap_usd"}
+    return {**experiment, "budget": budget}
+
+
 def selected_cases(config: ResolutionConfig) -> list[dict[str, Any]]:
     """The cases, in case-id order: a case set's, and/or the ids listed (``id`` or ``id@version``;
     an id of the set without a version takes the set's version, else the latest)."""
@@ -1136,13 +1147,21 @@ def _start_folder(experiment_dir: Path, config: ResolutionConfig, client_name: s
     started = any((experiment_dir / SESSIONS_DIR).glob("*.json"))
     if path.is_file() and started:
         existing = json.loads(path.read_text(encoding="utf-8"))
-        if _comparable(existing.get("experiment", {})) != _comparable(config.as_dict()):
+        if _without_cap(_comparable(existing.get("experiment", {}))) != _without_cap(_comparable(config.as_dict())):
             raise ConfigError(
                 f"{experiment_dir} holds a run of another config of {config.experiment_name}; give the changed config a new "
                 "experiment_name, or another --out"
             )
         if existing.get("client_name") != client_name:
             raise ConfigError(f"{experiment_dir} was run with the {existing.get('client_name')} client, not {client_name}")
+        # Issue #189: a raised (or lowered) cap may resume a run: the cap limits spending, it is not part of the design,
+        # and the budget guard reads the config's cap. The folder's config takes the new cap, and each change is recorded.
+        before, after = _cap_of(existing.get("experiment", {})), _cap_of(config.as_dict())
+        if before != after:
+            existing.setdefault("experiment", {}).setdefault("budget", {})["cap_usd"] = after
+            existing["cap_changed"] = [*(existing.get("cap_changed") or []),
+                                       {"utc": _utc_now(), "git": dict(git), "from": before, "to": after}]
+            _write_json(path, existing)
         return
     _write_json(path, {
         "resolution_log_version": RESOLUTION_LOG_VERSION, "layer": LAYER_RESOLUTION, "experiment": config.as_dict(),
