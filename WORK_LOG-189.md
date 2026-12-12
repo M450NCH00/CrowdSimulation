@@ -127,6 +127,13 @@ yet and holds the CLAUDE.md records this one follows; this branch's PR targets i
 - **Saturday is off-peak all day** (DeepSeek's page: weekends are off-peak in full), so the resume can start any time
   on 2026-12-12.
 
+### 2026-12-12 00:48 UTC - resumed on Saturday
+- **Checks, 00:46 UTC (Saturday, off-peak all day):** ListAgents showed no other session; DeepSeek's pricing page is
+  unchanged (a new row in `docs/pricing-check.md`); balance **USD 5.87**.
+- **Resumed at 00:47 UTC** from an absolute path, without `--limit`, from 88 of 128 sessions. The first new paid call
+  reached the ledger at 00:48 UTC. The cap is still USD 6.00 (no `cap_changed` entry this time).
+- **Still to run:** 40 sessions, about 3 hours, so it should finish around 04:00 UTC.
+
 ## Open questions / risks
 - **A long run.** The laptop can sleep mid-run (Modern Standby): check for Kernel-Power events if a call stalls.
 - **The peak-hours limit.** Peak starts 01:00 UTC, and the runner has no peak-hours guard. Starting by about 13:00
