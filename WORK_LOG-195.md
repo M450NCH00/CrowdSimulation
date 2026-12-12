@@ -41,5 +41,13 @@
   talk, USD 0.30 to 0.45.
 - No paid call: approval and cap not yet given.
 
+### 2026-12-12 12:31 UTC - approval; checks before paying
+
+- The user approved paid runs for #195 only, choosing "Approve, cap USD 0.60 (Recommended)". Recorded in `CLAUDE.md`
+  (pending item 1, and the list of approved issues) and the config (`cap_usd: 0.60`); the cap tests pass (5).
+- Saturday: off-peak all day. ListAgents: no other Claude session running.
+- Pricing check: no change (a new row in `llm_negotiation/docs/pricing-check.md`).
+- Balance: USD 4.16 (the key not printed).
+
 ## Open questions / risks
 - Talk with `resolve_v12` has not had a paid run before (RF-40's talk used `resolve_v9`); the pilot checks it.
