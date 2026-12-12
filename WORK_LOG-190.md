@@ -63,7 +63,7 @@ this branch's PR targets #191's branch until those merge)
   `S_bottleneck_717becf7_69e0f9de_r1`, the session whose RF-69 replies the tests replay.
 - The other 118 sessions started in the background (same command without `--limit`).
 
-### 2026-12-12 06:45 UTC - run finished; analysis and report
+### 2026-12-12 06:39 UTC - run finished; analysis and report
 - **Finished at 06:37 UTC:** 128 of 128 sessions, **USD 0.2761** over 1,631 calls (the ledger agrees), all off-peak,
   `stop`, fingerprint `bc19ba97...`. Balance **USD 4.39** (endpoint, 06:37 UTC), recorded in `CLAUDE.md`'s Budget.
 - Repo checks (05:02 to 05:46 UTC; `test_rf70_standoff_reask`, `test_resolution`, `test_encounter_protocol`,
