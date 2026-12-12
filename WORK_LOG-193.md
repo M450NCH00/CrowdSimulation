@@ -61,6 +61,10 @@
 - 10:05 to 10:54 UTC (`test_rf71_standoff_one_at_a_time`, `test_rf70_standoff_reask`, `test_resolution`, `test_encounter_protocol`, `test_rf65_stagger`, `test_ethnicity`, `test_llm`, `test_repo_hygiene`): **1 failed, 251 passed, 34 skipped**. The failure: `test_only_pinned_third_party_packages_are_imported` took `test_rf70_standoff_reask` (imported by RF-71's test) for a third-party package. Added it to the test's list of local modules, as the other test modules imported by tests are; the hygiene test's five fast checks rerun: 5 passed.
 - Results posted on #193.
 
+### 2026-12-12 10:56 UTC - PR
+
+- PR #194 opened into `feat/190-rf70-standoff-reask` (stacked: #188, #191, #192, then #194); linked on #193.
+
 ## Open questions / risks
 
 ## Summary (fill in at the end)
