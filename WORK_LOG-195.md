@@ -1,0 +1,36 @@
+# Work Log — Issue #195: RF-72: round 2's passage in the talk condition (thinking off)
+
+**Issue:** https://github.com/M450NCH00/CrowdSimulation/issues/195
+**Branch:** feat/195-rf72-passage-talk (cut from `feat/193-rf71-standoff-one-at-a-time`, PR #194, stacked on #192,
+#191 and #188; this branch's PR targets #194's branch until those merge)
+**Started:** 2026-12-12 12:09 UTC
+
+## Understanding the issue
+- RF-68 to RF-71 (silent): the gate stayed between 3 and 7 of 32 at the passage; no change to the re-asks gave
+  turn-taking (thinking off both squeeze past, thinking on both wait).
+- I first recommended a reply format accepting a step that starts at `other_passes`. Before building it I read the 71
+  refused replies (RF-68, RF-70, RF-71): in all 71 the start only repeated the previous step's `until`, and 59 kept
+  walking (squeezing past); 12 waited first. So it would mostly not add waiting. The user then chose talk instead
+  ("Talk instead (Recommended)", 2026-12-12).
+
+## Plan
+1. Config `configs/resolution/rf72_round2_passage_talk.yaml`: RF-70's config in the talk condition (cap 0.0 until
+   approved); tests; mock rehearsal; estimate.
+2. The user's approval and cap; checks; a 10-session pilot with RF-68's stop rule; the rest.
+3. Analysis against RF-70 (paired by session id without its condition prefix); what was said; report; PR.
+
+## Progress log
+### 2026-12-12 12:09 UTC - config and tests
+- Config as planned. Base RF-70 (the stand-off re-ask on, re-asks together), not RF-71 (whose stagger did worse), so
+  that RF-72 against RF-70 isolates talk. The template, `resolve_v12`, already has a talk section written for the
+  turn-taking exchange; no code change.
+- Session ids are RF-70's with `T_` in place of `S_` (checked with `E.plan`).
+- `tests/test_rf72_passage_talk.py` (3): RF-72 is RF-70 but for name, description, cap and condition (the gate's
+  threshold the same; its reason's wording says talk); the 128 sessions pair one to one with RF-70's (case, cell,
+  repeat, geometry, personas); the cap matches `CLAUDE.md`. RF-72 added to `test_ethnicity`'s list of configs
+  written before ethnicity's design and to RF-70's list of configs that may use the stand-off re-ask. 3 passed;
+  RF-70's and RF-71's tests with it: 16 passed (one failure first: the gate's reason text, now compared by threshold).
+- Mock rehearsal started (`--out runs_mock/rf72`).
+
+## Open questions / risks
+- Talk with `resolve_v12` has not had a paid run before (RF-40's talk used `resolve_v9`); the pilot checks it.

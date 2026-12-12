@@ -75,7 +75,8 @@ def test_every_earlier_resolution_config_leaves_it_off():
     for path in sorted((PACKAGE_ROOT / "configs" / "resolution").glob("*.yaml")):
         raw = load_yaml(path)
         if not E.is_resolution_config(raw) or path.name in ("rf70_round2_passage_standoff.yaml",  # issue #193: RF-71 uses it too
-                                                         "rf71_round2_passage_standoff_one_at_a_time.yaml"):
+                                                         "rf71_round2_passage_standoff_one_at_a_time.yaml",
+                                                         "rf72_round2_passage_talk.yaml"):  # issue #195: RF-70's, talk
             continue
         assert E.ResolutionConfig.load(path).protocol.standoff_reask_s is None, path.name
 
