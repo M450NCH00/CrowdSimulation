@@ -23,6 +23,12 @@ condition, and records everything they were told and replied:
    plan has ended. Guards: only the agent who noticed is prompted, at least ``min_gap_s``
    between two prompts of one agent, at most ``max_decision_points`` per agent, and every
    decision point logs why it fired.
+3a. **The stand-off re-ask** (issue #190, RF-70; off by default). With ``standoff_reask_s``, once every
+   member who has not arrived has been still (below the scenario's ``deadlock.speed_eps``) that long, each
+   is prompted again whatever is predicted (``standoff``), if at least that long has passed since its own
+   last prompt; D5's other guards hold. RF-69: two people waiting for each other predict no conflict,
+   so (a) above never held and the deadlock window ended the encounter. It must be shorter than that
+   window.
 4. **Between decision points** the simulator carries out the plans in ``plan_only`` (RF-4's
    driver): ORCA does not steer the encounter's members apart.
 5. **The conditions** (D3): *independent*, one decision point per agent, no message, no signal;
@@ -125,6 +131,7 @@ REASON_SIGNALLED = "signalled"
 REASON_CAME_INTO_VIEW = "came_into_view"
 REASON_PLAN_FAILING = "plan_failing"
 REASON_PLAN_ENDED = "plan_ended"
+REASON_STANDOFF = "standoff"  # issue #190: every member still for ``standoff_reask_s``, whatever is predicted
 REASON_OTHER = "other_"  # prefix of a change of someone in the encounter: other_stopped, other_moved_left, ...
 
 _EPS = 1e-9
@@ -180,11 +187,14 @@ class ProtocolSettings:
     #: asked again at the same step on the same state, changed side together (0.68 of the time).
     reask_one_at_a_time: bool = False
     reask_delay_s: float = 1.0  # the user's choice: D5's least gap
+    #: Issue #190 (RF-70; off by default): point 3a. RF-69: in 12 of 48 deadlocks both stood still waiting for the
+    #: other, no conflict was predicted at zero speed, and nobody was asked again before the deadlock window.
+    standoff_reask_s: Optional[float] = None
 
     KEYS = (
         "max_decision_points", "min_gap_s", "no_conflict_end_s", "max_prompted", "speech_words_per_second", "execution",
         "no_conflict_waits_for_plans", "orca_within_groups", "distance_to_partner", "exchange", "always_heard",
-        "reask_one_at_a_time", "reask_delay_s",
+        "reask_one_at_a_time", "reask_delay_s", "standoff_reask_s",
     )
 
     def __post_init__(self) -> None:
@@ -212,6 +222,9 @@ class ProtocolSettings:
             raise ConfigError(f"protocol.reask_one_at_a_time: true or false, got {self.reask_one_at_a_time!r}")
         if self.reask_delay_s <= 0.0:
             raise ConfigError("protocol.reask_delay_s: more than 0")
+        if self.standoff_reask_s is not None and (isinstance(self.standoff_reask_s, bool) or not isinstance(self.standoff_reask_s, (int, float))
+                                                  or not self.standoff_reask_s > 0.0):
+            raise ConfigError(f"protocol.standoff_reask_s: more than 0 seconds, or null, got {self.standoff_reask_s!r}")
 
     @classmethod
     def from_mapping(cls, raw: Any, where: str = "protocol") -> "ProtocolSettings":
@@ -231,6 +244,8 @@ class ProtocolSettings:
             always_heard=block.get("always_heard", default.always_heard),
             reask_one_at_a_time=block.get("reask_one_at_a_time", default.reask_one_at_a_time),
             reask_delay_s=as_number(block.get("reask_delay_s", default.reask_delay_s), f"{where}.reask_delay_s", minimum=0.0, strict_minimum=True),
+            standoff_reask_s=(None if block.get("standoff_reask_s") is None else
+                              as_number(block["standoff_reask_s"], f"{where}.standoff_reask_s", minimum=0.0, strict_minimum=True)),
         )
 
     def decision_points_for(self, condition: str) -> int:
@@ -253,6 +268,8 @@ class ProtocolSettings:
             del described["always_heard"]
         if not self.reask_one_at_a_time:  # issue #178: likewise, with its delay
             del described["reask_one_at_a_time"], described["reask_delay_s"]
+        if self.standoff_reask_s is None:  # issue #190: likewise
+            del described["standoff_reask_s"]
         return described
 
     @property
@@ -394,6 +411,12 @@ class EncounterSession:
         self._last_conflict_s = -math.inf
         self._not_prompted_after_release: set[int] = set()
         self._waited: dict[int, tuple[int, float]] = {}  # issue #178: agent -> (step, seconds it was put off)
+        #: Issue #190: since when every encounter member who has not arrived has been still (None: someone moves).
+        self._still_since: Optional[float] = None
+        standoff = self.settings.standoff_reask_s
+        if standoff is not None and standoff >= simulation.spec.deadlock.window_s - _EPS:
+            raise ConfigError(f"protocol.standoff_reask_s ({standoff} s) must be shorter than the scenario's deadlock window "
+                              f"({simulation.spec.deadlock.window_s} s), or the encounter ends before anyone is asked")
 
     # --- the run ----------------------------------------------------------------------------
 
@@ -506,7 +529,7 @@ class EncounterSession:
             if member.deferred_at_s is None or now < member.deferred_until_s - _EPS:
                 continue
             still = (member.prompts < self.max_dp and not self.sim.world.agents[agent].done
-                     and (self._plan_ended(member) or self._conflict_with_others(agent)))
+                     and (self._plan_ended(member) or self._standoff_due(member) or self._conflict_with_others(agent)))
             if not still:  # the conflict no longer matters for it, or it has no decision point left
                 member.deferred_at_s, member.deferred_until_s, member.deferred_reasons = None, math.inf, []
                 reasks.pop(agent, None)
@@ -593,7 +616,8 @@ class EncounterSession:
         if self.max_dp <= 1:
             return []
         ended = self._plan_ended(member)
-        if not (ended or self._conflict_with_others(member.agent_id)):
+        standoff = self._standoff_due(member)
+        if not (ended or standoff or self._conflict_with_others(member.agent_id)):
             return []
         sim, settings = self.sim, self.view_settings
         agent = member.agent_id
@@ -620,7 +644,18 @@ class EncounterSession:
             reasons.append(REASON_PLAN_FAILING)
         if ended:
             reasons.append(REASON_PLAN_ENDED)
+        if standoff:
+            reasons.append(REASON_STANDOFF)
         return list(dict.fromkeys(reasons))
+
+    def _standoff_due(self, member: _Member) -> bool:
+        """Issue #190, point 3a: every member who has not arrived has been still for ``standoff_reask_s``, and so long
+        since this member was last asked. Off (False) unless the option is set."""
+        wait = self.settings.standoff_reask_s
+        if wait is None or self._still_since is None:
+            return False
+        now = self.sim.world.time
+        return now - self._still_since >= wait - _EPS and now - member.last_prompt_s >= wait - _EPS
 
     def _failing(self, member: _Member) -> bool:
         """The closest approach to its partner at the present velocities is below the safety distance."""
@@ -899,6 +934,14 @@ class EncounterSession:
                     member.smallest_gap_m = min(member.smallest_gap_m, gap)
         if self._conflict_now():
             self._last_conflict_s = sim.world.time
+        if self.settings.standoff_reask_s is not None:  # issue #190
+            eps = sim.spec.deadlock.speed_eps
+            moving = [agent for agent in self.order if not agents[agent].done]
+            if moving and all(math.hypot(*agents[agent].velocity) <= eps for agent in moving):
+                if self._still_since is None:
+                    self._still_since = sim.world.time - sim.world.dt
+            else:
+                self._still_since = None
 
     # --- the end ----------------------------------------------------------------------------
 

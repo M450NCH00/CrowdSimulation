@@ -253,6 +253,30 @@ steps never "ends". A signal is made during the step after its decision point; a
 heard when it has been said, at 2.5 words a second `[placeholder]`
 (`encounter-protocol.md`, section 3).
 
+**Amendment: the stand-off re-ask (issue #190, RF-70; proposed, off by default).** RF-69 (#189)
+found a gap in (a). When both people step aside and stand still waiting for the other
+(`until: other_passes`), no conflict is predicted at zero speed and neither plan has ended, so
+(a) is false and nobody is asked again. In 12 of its 48 deadlocks, the scenario's deadlock window
+(3 s) ended the encounter with only the first two decision points. A person in that stand-off
+would notice that the other is waiting too.
+
+`protocol.standoff_reask_s` (seconds; absent or `null`, off) adds a third case to (a) and a
+reason to (b):
+
+- **When:** every member of the encounter who has not arrived has moved slower than the scenario's
+  `deadlock.speed_eps` for at least this long.
+- **Who is asked:** each such member, whatever is predicted, logged as `standoff`.
+- **The guards still apply:** decision points left, `min_gap_s`, and at least `standoff_reask_s`
+  since its own last prompt, so one stand-off does not prompt the same agent again at once.
+- **What the agent sees:** nothing is added to the prompt (reasons are logged, not shown). The
+  agent sees the other standing still, as anyone would.
+- **The limit:** it must be shorter than the scenario's deadlock window, or the encounter ends
+  first. The run refuses a value that is not.
+
+With 1.0 s (RF-70's config, the design value proposed in the issue) and a 3 s window, each
+stand-off gives every member up to two chances before it counts as a deadlock. Earlier configs
+leave it off and behave as before (tested).
+
 ## D6. Who moves the agents
 
 - **Live loop: plan only (`plan_only`).** The encounter's agents follow their plans; ORCA does
