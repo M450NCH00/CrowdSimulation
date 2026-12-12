@@ -463,7 +463,8 @@ def test_configs_written_before_have_no_ethnicity_anywhere(path):
                       "round2_passage_screening.yaml",
                       "rf68_round2_passage_from_ends.yaml",  # issue #185: RF-19's design on the passage from its ends
                       "rf69_round2_passage_thinking.yaml",  # issue #189: RF-68's sessions, thinking on
-                      "rf70_round2_passage_standoff.yaml")):  # issue #190: RF-68's sessions, the stand-off re-ask
+                      "rf70_round2_passage_standoff.yaml",  # issue #190: RF-68's sessions, the stand-off re-ask
+                      "rf71_round2_passage_standoff_one_at_a_time.yaml")):  # issue #193: RF-70's, re-asks one at a time
         pytest.skip("not an experiment config written before issue #92")
     c = E.ResolutionConfig.load(path)
     assert not c.design.uses_ethnicity and c.design.ethnicity_shares is None and "ethnicity_shares" not in c.design.as_dict()
