@@ -1,0 +1,23 @@
+# Issue #77 (RF-21): the baseline runs that round 3's cases are taken from. A faster walker comes up
+# behind a slower one in a corridor 1.2 m wide (configs/scenarios/corridor_overtaking_v1.yaml), both on
+# the centre line, the one behind 4.0 m back. No model is called.
+#
+#   python run_experiment.py configs/cases/rf21_source_corridor_overtaking.yaml
+#
+# One layout [design] (the user's choice of one width, 2026-12-13); two repeats, as the earlier case
+# sources.
+schema_version: 1
+layer: avoidance
+experiment_name: rf21_source_corridor_overtaking
+description: Conflict-case source for round 3. A faster walker behind a slower one in a corridor 1.2 m wide, both on the centre line; primary baseline, plain ORCA.
+scenario: configs/scenarios/corridor_overtaking_v1.yaml
+baseline: orca_perturbed_v1
+
+design:
+  seed: 77200
+  seeding: paired
+  repeats: 2
+  factors:
+    layout:
+      - name: in_line_1_2m
+        scenario_overrides: {}

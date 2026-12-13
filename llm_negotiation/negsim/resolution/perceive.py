@@ -61,7 +61,7 @@ from .prompt import SIMULATION_CORE_TEMPLATE, CoreTemplate
 from .scenario import Scenario
 from .view import (
     CHANGES, DETAIL_FULL, DETAIL_SHORT, FRAME_FACING, FRAME_SAME_WAY, MOTION_BACKING, MOTION_STILL, MOTION_WALKING,
-    OUTCOMES, SIGNALS, WALL_A, WALL_B, Block, Done, Frame, Heard, Me, SeenPerson, Sideways, TimeToMeet, View,
+    OUTCOMES, SIGNALS, WALL_A, WALL_B, Block, Done, Footsteps, Frame, Heard, Me, SeenPerson, Sideways, TimeToMeet, View,
 )
 
 LLM_VIEW_CONFIG = PACKAGE_ROOT / "configs" / "resolution" / "llm_view_v1.yaml"
@@ -98,6 +98,10 @@ class LLMViewSettings:
     change_speed_fraction: float
     change_direction_deg: float
     max_people: Optional[int] = None
+    #: Issue #77 (RF-21; off unless set): how far footsteps are heard from someone not in view, and the
+    #: hearing range of a person wearing headphones (for speech and footsteps). Both placeholders.
+    footsteps_range_m: Optional[float] = None
+    headphones_hearing_m: Optional[float] = None
 
     def __post_init__(self) -> None:
         if not 0.0 < self.half_angle_deg <= 180.0:
@@ -108,13 +112,18 @@ class LLMViewSettings:
             raise ConfigError("llm_view.eye_contact_range_m: must not exceed range_m (a signal is seen only in view)")
         if self.heard_close_m > self.hearing_range_m:
             raise ConfigError("llm_view.heard_close_m: must not exceed hearing_range_m")
+        for name in ("footsteps_range_m", "headphones_hearing_m"):
+            value = getattr(self, name)
+            if value is not None and (isinstance(value, bool) or not isinstance(value, (int, float)) or value <= 0.0):
+                raise ConfigError(f"llm_view.{name}: a distance above 0, or left out, got {value!r}")
         if self.max_people is not None and (isinstance(self.max_people, bool) or not isinstance(self.max_people, int) or self.max_people < 1):
             raise ConfigError(f"llm_view.max_people: a whole number of at least 1, or null, got {self.max_people!r}")
 
     @classmethod
     def from_mapping(cls, block: Any, where: str = "llm_view") -> "LLMViewSettings":
         numbers = ("half_angle_deg", "range_m", "detail_range_m", "hearing_range_m", "heard_close_m", "eye_contact_range_m")
-        check_keys(block, where, (*numbers, "occlusion", "walls_block_sight", "change_thresholds"), ("max_people",))
+        optional = ("footsteps_range_m", "headphones_hearing_m")  # issue #77
+        check_keys(block, where, (*numbers, "occlusion", "walls_block_sight", "change_thresholds"), ("max_people", *optional))
         changes = check_keys(block["change_thresholds"], f"{where}.change_thresholds", ("speed_fraction", "direction_deg"))
         values = {name: as_number(block[name], f"{where}.{name}", minimum=0.0, strict_minimum=True) for name in numbers}
         return cls(
@@ -124,6 +133,7 @@ class LLMViewSettings:
             change_speed_fraction=as_number(changes["speed_fraction"], f"{where}.change_thresholds.speed_fraction", minimum=0.0, strict_minimum=True),
             change_direction_deg=as_number(changes["direction_deg"], f"{where}.change_thresholds.direction_deg", minimum=0.0, strict_minimum=True),
             max_people=block.get("max_people"),
+            **{name: as_number(block[name], f"{where}.{name}", minimum=0.0, strict_minimum=True) for name in optional if block.get(name) is not None},
         )
 
     @classmethod
@@ -134,7 +144,15 @@ class LLMViewSettings:
         return cls.from_mapping(data["llm_view"], f"{Path(path).name}: llm_view")
 
     def as_dict(self) -> dict[str, Any]:
-        return asdict(self)
+        described = asdict(self)
+        for name in ("footsteps_range_m", "headphones_hearing_m"):  # issue #77: only when set, so earlier records read as before
+            if described[name] is None:
+                del described[name]
+        return described
+
+    def hearing_of(self, headphones: bool) -> float:
+        """Issue #77: how far a person hears, with or without headphones."""
+        return self.headphones_hearing_m if headphones and self.headphones_hearing_m is not None else self.hearing_range_m
 
 
 # --- bodies and sight ---------------------------------------------------------------------------
@@ -227,6 +245,21 @@ def voice_from(listener: Body, speaker: Body, settings: LLMViewSettings) -> tupl
     return direction, ("close" if distance <= settings.heard_close_m + _EPS else "far")
 
 
+#: Issue #77: someone slower than this is not walking, so makes no footsteps (m/s). **[design]**
+FOOTSTEPS_MIN_MPS = 0.3
+
+
+def footsteps_heard(listener: Body, walker: Body, settings: LLMViewSettings, hearing_m: float) -> Optional[tuple[str, str]]:
+    """Issue #77 (RF-21): whether ``listener`` hears ``walker``'s footsteps, and if so where they come from
+    and how far (as :func:`voice_from`): with ``footsteps_range_m`` set, the walker is walking (at least
+    ``FOOTSTEPS_MIN_MPS``) and within the smaller of that range and the listener's hearing."""
+    if settings.footsteps_range_m is None or walker.speed_mps < FOOTSTEPS_MIN_MPS:
+        return None
+    if math.dist(listener.position, walker.position) > min(settings.footsteps_range_m, hearing_m) + _EPS:
+        return None
+    return voice_from(listener, walker, settings)
+
+
 def closest_approach(observer: Body, other: Body) -> Optional[tuple[float, float]]:
     """``(seconds, metres)``: when, at the present velocities, the two are nearest, and how near;
     ``None`` if they are not getting closer."""
@@ -272,6 +305,12 @@ class Exchange:
         self.settings = settings
         self.utterances: list[Utterance] = []
         self.signals: list[SignalMade] = []
+        #: Issue #77 (RF-21): who wears headphones, and so hears only within ``headphones_hearing_m``.
+        self.headphones: frozenset[int] = frozenset()
+
+    def hearing_m(self, listener: int) -> float:
+        """How far ``listener`` hears speech and footsteps (issue #77)."""
+        return self.settings.hearing_of(listener in self.headphones)
 
     def say(self, time_s: float, speaker: int, message: str, bodies: Sequence[Body], always: Collection[int] = ()) -> Optional[Utterance]:
         """``always`` (issue #129): those who hear it whatever the distance; everyone else within
@@ -284,7 +323,7 @@ class Exchange:
             b.agent_id: voice_from(b, voice, self.settings)
             for b in bodies
             if b.agent_id != speaker
-            and (b.agent_id in always or math.dist(b.position, voice.position) <= self.settings.hearing_range_m + _EPS)
+            and (b.agent_id in always or math.dist(b.position, voice.position) <= self.hearing_m(b.agent_id) + _EPS)
         }
         utterance = Utterance(time_s, speaker, message, heard_by)
         self.utterances.append(utterance)
@@ -432,6 +471,13 @@ class Perceiver:
             self._seen_person(observer, body, time_s, last, since, exchange, factor_lines, pairwise_lines) for body in visible
         )
         heard = self._heard(time_s, since, exchange, {b.agent_id: b for b in visible}, observer)
+        footsteps = None
+        if self.settings.footsteps_range_m is not None:  # issue #77: the nearest walker not in view who is heard
+            hearing = exchange.hearing_m(self.agent_id) if exchange is not None else self.settings.hearing_range_m
+            unseen = sorted((math.dist(observer.position, b.position), b.agent_id, b) for b in bodies
+                            if b.agent_id != self.agent_id and b.agent_id not in {v.agent_id for v in visible})
+            found = next((f for _, _, b in unseen if (f := footsteps_heard(observer, b, self.settings, hearing)) is not None), None)
+            footsteps = Footsteps(*found) if found is not None else None
         meet = None
         partner = by_id.get(self.partner_id)
         if partner is not None and partner in visible and safety_distance_m is not None:
@@ -462,6 +508,7 @@ class Perceiver:
             extra_blocks=tuple(extra_blocks),
             time_to_meet=meet,
             frame=frame,
+            footsteps=footsteps,
             labels={
                 **dict(labels or {}),
                 "time_s": time_s,

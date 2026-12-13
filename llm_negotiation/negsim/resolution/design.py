@@ -138,8 +138,12 @@ PAIRWISE_SWITCH_FACTORS = tuple(PAIRWISE_SWITCHES.values())
 #: issue #58 keep their order among themselves.
 ALL_FACTORS = (
     "age_pair", "gender_pair", "task", *PERSON_FACTORS, PAIR_FACTOR, "demographics_visible", *SWITCH_FACTORS, SWITCH_FACTOR,
-    *SITUATION_FACTORS, *PAIRWISE_FACTORS, *PAIRWISE_SWITCH_FACTORS, "mapping",
+    *SITUATION_FACTORS, *PAIRWISE_FACTORS, *PAIRWISE_SWITCH_FACTORS, "mapping", "headphones",
 )
+#: Issue #77 (RF-21): who wears headphones, and so hears only within ``llm_view.headphones_hearing_m``:
+#: no one, or the one of the two who starts ahead (the one overtaken). Not told to either of them, and
+#: not seen. Last in :data:`ALL_FACTORS`, so that an earlier design's cells and ids are unchanged.
+HEADPHONES, HEADPHONES_AHEAD = "headphones", "ahead"
 FACTOR_LEVELS: dict[str, tuple[Any, ...]] = {
     **{name: RULEGEN_LEVELS[name] for name in FACTORS},
     **{name: (NEITHER, P1) for name in PERSON_FACTORS},
@@ -149,6 +153,7 @@ FACTOR_LEVELS: dict[str, tuple[Any, ...]] = {
     **{name: (True, False) for name in PAIRWISE_SWITCH_FACTORS},
     PAIR_FACTOR: PAIR_LEVELS,  # issue #92
     SWITCH_FACTOR: (True, False),
+    "headphones": (NEITHER, "ahead"),  # issue #77
 }
 REQUIRED = ("age_pair", "gender_pair", "demographics_visible", "mapping")
 CONDITION_LETTER = {"independent": "I", "non_verbal": "N", "talk": "T", "silent": "S"}  # silent: issue #129

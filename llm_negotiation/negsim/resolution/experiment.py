@@ -84,7 +84,7 @@ from ..rulegen.protocol import LLMSettings
 from ..rulegen.replay import source_plan
 from ..runlog.schema import OUTCOME_FILE
 from ..scenarios.registry import build_crowd_scenario
-from .design import ALL_FACTORS, KIND_FRACTIONAL, KIND_SAMPLE, PERSON_FACTORS, ResolutionDesign, Session, cell_code, sessions_for
+from .design import ALL_FACTORS, HEADPHONES, HEADPHONES_AHEAD, KIND_FRACTIONAL, KIND_SAMPLE, PERSON_FACTORS, ResolutionDesign, Session, cell_code, sessions_for
 from .execute import MODES, MODE_PLAN_ONLY, MODE_PLAN_ORCA, steps_from_dicts
 from .ethnicity import DIFFERENT, PAIR_FACTOR, SAME, pair_table
 from .factors import FACTOR_VALUES_CONFIG, FactorTemplate, FactorValues, SessionFactors, default_factor_template, with_bodies
@@ -102,7 +102,7 @@ from .screening import base_count, resolution
 from .scenarios import load_scenario, plugin_for
 from .transcript import render as render_transcript
 from .view import (
-    ALL_CONDITIONS, CHANGES, CONDITION_TALK, DETAIL_FULL, DETAIL_SHORT, MOTION_WALKING, WALL_A, WALL_B, Done, Frame, Heard, Me,
+    ALL_CONDITIONS, CHANGES, CONDITION_TALK, DETAIL_FULL, DETAIL_SHORT, MOTION_WALKING, WALL_A, WALL_B, Done, Footsteps, Frame, Heard, Me,
     SeenPerson, TimeToMeet, View,
 )
 
@@ -420,7 +420,26 @@ def plan(config: ResolutionConfig) -> Plan:
     )
     if config.design.uses_factors:
         check_bodies(config, sessions, cases)
+    check_hearing(config)
     return Plan(cases, scenarios, sessions, preview_cost(config, sessions, cases, PriceTable.from_yaml()))
+
+
+def check_hearing(config: ResolutionConfig) -> None:
+    """Issue #77 (RF-21): footsteps need a core template with wording for them, and the ``headphones``
+    factor needs a hearing range for whoever wears them."""
+    view = LLMViewSettings.load(resolve_path(config.llm_view))
+    if view.footsteps_range_m is not None and not CoreTemplate.load(config.templates["core"]).hears_footsteps:
+        raise ConfigError(f"llm_view {config.llm_view} hears footsteps, but templates.core {config.templates['core']!r} has no wording for them (resolve_v13 on)")
+    if HEADPHONES in config.design.levels and view.headphones_hearing_m is None:
+        raise ConfigError(f"design.factors.{HEADPHONES}: llm_view {config.llm_view} sets no headphones_hearing_m")
+
+
+def ahead_of(simulation: Any, agents: Sequence[int]) -> int:
+    """Issue #77: of two people walking the same way, the one further along it (ties: the lower id)."""
+    first = simulation.world.agents[agents[0]].spec
+    dx, dy = first.goal[0] - first.start.x, first.goal[1] - first.start.y
+    along = {a: simulation.world.agents[a].pose.x * dx + simulation.world.agents[a].pose.y * dy for a in agents}
+    return max(agents, key=lambda a: (along[a], -a))
 
 
 def others_in(cases: Mapping[str, Mapping[str, Any]]) -> dict[str, dict[int, Optional[int]]]:
@@ -501,6 +520,8 @@ def worst_view(
         extra_blocks=tuple(scenario.extra_blocks(case, record)),
         time_to_meet=TimeToMeet(1, 99.9) if seen else None,
         frame=frame,
+        # Issue #77: a footsteps line, when the template has wording for it (printed only when heard).
+        footsteps=Footsteps("behind", "close") if core.hears_footsteps else None,
     )
 
 
@@ -661,6 +682,9 @@ def run_session(
         **({"first_asked": first_asked(session)} if config.protocol.turn_taking else {}),
         **({"reask_first": reask_first(session)} if config.protocol.reask_one_at_a_time else {}),
     )
+    wearer = ahead_of(protocol.sim, session.agents) if session.cell.get(HEADPHONES) == HEADPHONES_AHEAD else None
+    if wearer is not None:  # issue #77 (RF-21)
+        protocol.exchange.headphones = frozenset({wearer})
     started = _utc_now()
     try:
         protocol.run_session()
@@ -681,6 +705,8 @@ def run_session(
         record["factors"] = {**factors.as_dict(), "hearing_range_m": view_settings.hearing_range_m}
         if bodies:
             record["bodies"] = bodies
+    if wearer is not None:  # issue #77: only when someone wears them, so that earlier records read as before
+        record["headphones"] = {"wearer": wearer, "hearing_m": protocol.exchange.hearing_m(wearer)}
     if pairwise is not None:  # issue #61: only a design that varies a pairwise perception factor
         record["templates"]["pairwise"] = pairwise.template.identity()
         record["pairwise"] = pairwise.as_dict()

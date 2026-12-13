@@ -7,6 +7,7 @@ from typing import Any, Mapping, Optional
 
 from ...configutil import ConfigError
 from ..scenario import Scenario
+from .overtaking import OvertakingScenario
 from .passing import PassingScenario
 from .passing_crowd import PassingCrowdScenario
 from .passing_group import PassingGroupScenario
@@ -15,6 +16,7 @@ PLUGINS: dict[str, type[Scenario]] = {
     "passing": PassingScenario,
     "passing_crowd": PassingCrowdScenario,
     "passing_group": PassingGroupScenario,  # issue #110
+    "overtaking": OvertakingScenario,  # issue #77
 }
 
 
@@ -42,4 +44,4 @@ def plugin_for(case: Mapping[str, Any], named: Optional[str] = None) -> str:
     return found[0]
 
 
-__all__ = ["PLUGINS", "PassingCrowdScenario", "PassingGroupScenario", "PassingScenario", "load_scenario", "plugin_for"]
+__all__ = ["PLUGINS", "OvertakingScenario", "PassingCrowdScenario", "PassingGroupScenario", "PassingScenario", "load_scenario", "plugin_for"]
