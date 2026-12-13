@@ -171,4 +171,12 @@ Re-testing a scripted pass at 1.4 m found two more faults, both in what "until o
   placeholders, to be reported as such.
 - Checks: Sunday, off-peak all day; no other Claude session running (ListAgents); DeepSeek's prices unchanged (new
   row in `docs/pricing-check.md`); balance USD 3.82.
+- 04:49 to 04:55 UTC: **paid pilot**, 10 sessions, USD 0.0103 (projects about USD 0.20 for 192). 6 passed, 4 collided
+  (the session's own end). **Stop rule: 2 of 18 first replies unreadable (0.111), over 0.10**, both in session
+  `S_overtake_4d03a367_b8ed9870_r2`, each the same after its retry: the one behind planned "once past, step back
+  right" with a step starting at `other_passes` (`unknown_start`, round 2's familiar failure); the one in front,
+  hearing footsteps close behind and seeing no one, planned "until they are 1.0 m away" (`until_at_distance_with_nobody_in_view`,
+  new with footsteps). The person in front was not seen in 2 of the 10 sessions' first replies (18 agents asked).
+- 05:14 UTC: asked the user; answer "Run the rest as is (Recommended)": the other 182 sessions unchanged; the report gives
+  the full run's unreadable share and both kinds of failure.
 
