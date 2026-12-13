@@ -172,6 +172,21 @@ class SeenPerson:
 
 
 @dataclass(frozen=True)
+class Footsteps:
+    """Issue #77 (RF-21): footsteps heard from someone not in view, with where they came from, roughly
+    (``HEARD_DIRECTIONS``), and a distance band (``HEARD_BANDS``)."""
+
+    direction: str
+    band: str
+
+    def __post_init__(self) -> None:
+        if self.direction not in HEARD_DIRECTIONS:
+            raise ValueError(f"footsteps direction: one of {HEARD_DIRECTIONS}, got {self.direction!r}")
+        if self.band not in HEARD_BANDS:
+            raise ValueError(f"footsteps band: one of {HEARD_BANDS}, got {self.band!r}")
+
+
+@dataclass(frozen=True)
 class Heard:
     """Something said within hearing range. ``label`` is ``None`` for a speaker not in view;
     then ``direction`` and ``band`` say roughly where the voice came from (RF-17), or are
@@ -251,6 +266,9 @@ class View:
     #: Issue #137: the corridor's own frame, under a core template with walls; else None (left out
     #: of the record, as are the frame's fields on each person and earlier decision).
     frame: Optional[Frame] = None
+    #: Issue #77 (RF-21): footsteps heard from someone not in view, under a view setting with
+    #: ``footsteps_range_m``; else None (left out of the record).
+    footsteps: Optional[Footsteps] = None
 
     def __post_init__(self) -> None:
         if self.decision_point < 1:
@@ -278,6 +296,8 @@ class View:
         # Issue #137: the absolute frame's fields, likewise only when set.
         if described["frame"] is None:
             del described["frame"]
+        if described["footsteps"] is None:  # issue #77, likewise only when set
+            del described["footsteps"]
         for person in described["seen"]:
             if person["from_a_m"] is None:
                 del person["from_a_m"]

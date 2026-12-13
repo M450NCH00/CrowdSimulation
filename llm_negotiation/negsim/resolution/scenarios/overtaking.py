@@ -23,7 +23,7 @@ import math
 from typing import Any, Mapping, Optional, Sequence
 
 from ..scenario import EventContext
-from .passing import PassingScenario
+from .passing import PassingScenario, closest_gap, desired_velocity
 
 #: How far to each side of the partner the room test looks for a wall (m). Beyond it a side counts as open.
 #: **[design]** Twice the 1.75 m corridor of round 1, so any corridor of the rounds so far is seen whole.
@@ -57,6 +57,10 @@ def side_room(simulation: Any, agent: Any) -> tuple[float, float]:
     return out[0], out[1]
 
 
+#: Issue #77: closer to the centre line than this, nobody has moved to a side (m). **[design]**
+ASIDE_MIN_M = 0.05
+
+
 class OvertakingScenario(PassingScenario):
     TEMPLATE = "scenario_overtaking_v1"
     CASE_TYPES = ("corridor_overtaking",)
@@ -70,9 +74,42 @@ class OvertakingScenario(PassingScenario):
             return max(side_room(context.simulation, other)) >= need
         return super().happened(event, context)
 
+    def conflict_predicted(self, simulation: Any, i: int, j: int) -> bool:
+        """The passing plug-in's prediction, and one more case (issue #77): two people walking the same way
+        who are separating only because the one behind has slowed down have not passed each other. While
+        their own paces, from where they are, would still bring them within touching distance (the two radii
+        and the safety margin), the conflict stays. Without this, the one behind slowing to follow ends the
+        encounter as passed after one step, before anyone has overtaken."""
+        if super().conflict_predicted(simulation, i, j):
+            return True
+        a, b = simulation.world.agents[i], simulation.world.agents[j]
+        if a.done or b.done:
+            return False
+        reach = a.spec.radius + b.spec.radius + simulation.spec.single_file_safety_margin
+        gap = closest_gap(a.pose.xy, desired_velocity(a), b.pose.xy, desired_velocity(b))
+        return gap is not None and gap < reach
+
     def outcome_columns(self, simulation: Any, track: Sequence[Any], agents: Sequence[int], start_step: int, general: Mapping[str, Any]) -> dict[str, Any]:
         columns = super().outcome_columns(simulation, track, agents, start_step, general)
         rows = [row for row in track if row.step >= start_step]
         for agent in agents:
             columns[f"max_aside_m_{agent}"] = round(max((abs(row.bodies[agent].xy[1]) for row in rows), default=0.0), 3)
+            # Issue #77: the side they moved to, facing the way they walk (+x): y > 0 is their left. None
+            # within 0.05 m of the centre line. **[design]**
+            far = max(rows, key=lambda row: abs(row.bodies[agent].xy[1]), default=None)
+            y = far.bodies[agent].xy[1] if far is not None else 0.0
+            columns[f"aside_side_{agent}"] = None if abs(y) < ASIDE_MIN_M else ("left" if y > 0.0 else "right")
+        # Issue #77: whether the one who started behind got past, and when: their centre ahead of the other's
+        # along the corridor (+x) by the two radii, before the other has arrived.
+        behind, ahead = sorted(agents, key=lambda agent: (rows[0].bodies[agent].xy[0], agent)) if rows else tuple(agents)
+        radii = simulation.world.agents[behind].spec.radius + simulation.world.agents[ahead].spec.radius
+        past = next((row for row in rows if not row.bodies[ahead].done and (
+            row.bodies[behind].done or row.bodies[behind].xy[0] - row.bodies[ahead].xy[0] >= radii)), None)
+        columns["behind"] = behind
+        columns["got_past"] = past is not None
+        columns["got_past_s"] = round(past.step * simulation.world.dt - start_step * simulation.world.dt, 3) if past is not None else None
         return columns
+
+    def resolved(self, columns: Mapping[str, Any]) -> bool:
+        """Issue #77: the one behind got past within the time limit, with no collision, near miss or deadlock."""
+        return bool(columns["got_past"]) and not (columns["collision"] or columns["near_miss"] or columns["deadlock"])

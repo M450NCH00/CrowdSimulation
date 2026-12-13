@@ -85,3 +85,43 @@ Plan for stage 2 (each off by default, so earlier configs behave as before):
 6. Tests: earlier configs plan and run as before; footsteps trigger the person in front at 2.0 m, at 1.0 m with
    headphones, never beyond; speech is not heard beyond 1.0 m with headphones; `they_have_moved_aside` and
    `max_aside_m` on hand-made states. Then the screening config and the mock rehearsal.
+
+### 2026-12-13 03:32 UTC - stage 2 built: footsteps, headphones, the screening config
+
+Built as planned, each off by default:
+- `perceive.py`: `LLMViewSettings.footsteps_range_m` and `headphones_hearing_m` (optional, left out of the record when
+  unset); `footsteps_heard` (a walker, at least 0.3 m/s [design], within the smaller of the footsteps range and the
+  listener's hearing); `Exchange.headphones` and `hearing_m` (speech is heard within the listener's own range); the
+  view's `footsteps` (the nearest unseen walker heard).
+- `protocol.py`: D4 counts footsteps as perceiving the other (first prompts and re-asks alike).
+- `resolve_v13` (frozen): resolve_v12 plus `footsteps_heard`, "- You hear footsteps {direction}, {band}.", under WHAT
+  YOU CAN HEAR. `llm_view_v3.yaml`: v2 plus the two placeholders (2.0 m, 1.0 m).
+- `design.py`: factor `headphones`, levels `neither` and `ahead` (the one who starts ahead; worked out from positions,
+  `experiment.ahead_of`), last in `ALL_FACTORS`, so earlier cells keep their ids. Unseen and not told to the wearer
+  (an assumption: a person knows they wear headphones, but resolve_v13 has no line for it). The session records
+  `headphones: {wearer, hearing_m}` only when someone wears them.
+- `experiment.check_hearing`: refuses footsteps with a core template that has no wording for them, and the factor
+  without `headphones_hearing_m`. The cost bound counts the footsteps line (RF-72's preview unchanged, USD 26.794).
+- **Two fixes to the overtaking plug-in found by the tests:**
+  1. The one behind slowing to the other's pace read as "separating", so the passing plug-in's prediction ended the
+     encounter as passed after 0.1 s, before anyone overtook. The plug-in now keeps the conflict while the two's own
+     paces, from where they are, would bring them within touching distance.
+  2. `resolved` is now issue #77's: the one behind got past within the time limit with no collision, near miss or
+     deadlock (round 2's "cleared" said nothing about getting past). New columns: `behind`, `got_past`, `got_past_s`
+     (centre ahead of the other's by the two radii, before the other arrives), `aside_side_<agent>` (left or right
+     facing +x, none within 0.05 m [design]); delays and passing sides were already there.
+- **Found while testing: the 1.2 m corridor leaves at most 0.2 m between two bodies, both against a wall** (0.7 m
+  between centres less 0.5 m of radii), against the 0.1 m near-miss line. A scripted pass (follow until they move
+  aside, then step right and walk on) got past at 12.6 s with a 0.03 m near miss: not resolved. To raise with the
+  user before the paid run.
+- `configs/resolution/rf21_round3_overtaking_screening.yaml`: RF-68's 16-cell fraction with `headphones` in place of
+  `residence`, 4 repeats, the three conditions: 192 sessions; `resolve_v13`, `llm_view_v3`, `always_heard: false`,
+  otherwise RF-72's set-up; gate 0.50 fixed before the run; cap 0.0 (not approved).
+- Tests: `tests/test_rf21_overtaking.py`, 20 passed.
+- Existing tests: 390 of 394 passed in the related modules; the 4 failures were 3 lists and counts that needed the new
+  case, plug-in and config (updated) and one slip of mine, caught by `test_factors`: the line recording widened
+  bodies had moved inside the headphones block, which would have dropped `bodies` from every record of a design with
+  `load` (fixed before any rehearsal was kept). After the fixes the four modules pass (156).
+- Mock rehearsal (before the two plug-in fixes): 192 sessions completed, 2.35 calls a session; the person in front was
+  first asked on footsteps in every condition ("further away"; "close by" with headphones), and on speech first in 4
+  talk sessions. To be run again with the fixes.
