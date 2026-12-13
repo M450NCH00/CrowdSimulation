@@ -180,3 +180,22 @@ Re-testing a scripted pass at 1.4 m found two more faults, both in what "until o
 - 05:14 UTC: asked the user; answer "Run the rest as is (Recommended)": the other 182 sessions unchanged; the report gives
   the full run's unreadable share and both kinds of failure.
 
+
+### 2026-12-13 06:32 UTC - run finished; analysis and report
+
+- The other 182 sessions (05:14 to 06:25 UTC): all 192 completed, USD 0.1976 for 1,282 calls (cap 0.50), no failed
+  call. Balance **USD 3.62** (the key not printed), recorded in `CLAUDE.md`, Budget.
+- Unreadable first replies over the full run: **15 of 348 (0.043)**; all decision points 52 of 870 (0.060). Both of the
+  pilot's kinds recur (a distance to someone heard but not seen: 4 first replies; a step starting at "the other
+  passes": 3), plus "after N seconds" (3) and field errors (5).
+- `python -m analysis` (RF-8) and `python -m analysis.gate`: **the gate fails, 10 of 48** (0.21); silent 3, non-verbal 1,
+  talk 6 of 16. 32 of 192 overall; `plan_orca` 32; plain ORCA 0 (it always gets past with a near miss). Holm: no effect
+  on resolution; urgency raises speaking up (OR 12.5) and planning left; assertiveness lowers slowing.
+- `analysis/rf21_overtaking.py` (no model call): 98 collisions, 49 never got past, 13 near misses, 32 resolved. The one in
+  front never moved 0.05 m in 105; their first plan had no sidestep in 94 of 149 readable ("keep walking and let them
+  pass"). Front moved at least 0.3 m: 29 of 57 resolved; less: 3 of 135. Talk 21 of 64, by warning the one in front at
+  0.1 s; with headphones the warning waits to 8.5 s and talk resolves 3 of 32 against 18 of 32. RF-8 does not know
+  `headphones`, so that comparison is the script's (Fisher, all 192 p < 0.01; design only p 0.29).
+- In the 49 never-got-past sessions the one behind fell in behind, by choice from the start or after trying; the one in
+  front was never asked in 32 of them.
+- Report: `runs/rf21_round3_overtaking_screening/comparison_report.md`. README row updated. Committed 730a4ddaf.
