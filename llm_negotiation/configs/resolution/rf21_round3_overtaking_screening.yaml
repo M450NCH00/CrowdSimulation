@@ -2,9 +2,11 @@
 # overtaking case, in the silent, non-verbal and talk conditions.
 #
 # A faster walker (agent 0, 1.48 m/s) comes up 4.0 m behind a slower one (agent 1, 1.10 m/s) in a
-# 1.2 m corridor between walls (case overtake_30b75d35, case set rf21_overtaking_v1): too narrow to
-# pass unless the one in front moves to one side. The user's choices of 2026-12-13 (WORK_LOG-77.md):
-# the 1.2 m corridor only; footsteps heard within 2.0 m and headphones cutting hearing to 1.0 m (both
+# 1.4 m corridor between walls (case overtake_4d03a367, case set rf21_overtaking_v2): too narrow to
+# pass without a near miss unless the one in front moves well over. (First built at 1.2 m, case
+# overtake_30b75d35: at most 0.2 m between two bodies against the walls, against the 0.1 m near-miss line;
+# widened to 1.4 m by the user's choice of 2026-12-13.) The user's choices of 2026-12-13 (WORK_LOG-77.md):
+# one corridor width (1.4 m, from 1.2 m); footsteps heard within 2.0 m and headphones cutting hearing to 1.0 m (both
 # placeholders, llm_view_v3); the event "until the other person has moved to one side"
 # (scenario_overtaking_v1). Set-up otherwise round 2's last (RF-72): thinking off, keep_line_replan,
 # the turn-taking exchange, the stand-off re-ask at 1.0 s, resolve_factors_v3.
@@ -16,12 +18,12 @@ schema_version: 1
 layer: resolution
 experiment_name: rf21_round3_overtaking_screening
 description: >-
-  RF-21 (issue #77), round 3 (someone behind says "excuse me"): the corridor overtaking case, 1.2 m wide, in the
+  RF-21 (issue #77), round 3 (someone behind says "excuse me"): the corridor overtaking case, 1.4 m wide, in the
   silent, non-verbal and talk conditions; 8 factors in 16 cells (headphones on the one in front among them), 4
   repeats; thinking off; footsteps and headphones from llm_view_v3 (placeholders).
 # The case's type, corridor_overtaking, is the overtaking plug-in's; named here so the choice is explicit.
 scenarios:
-  overtake_30b75d35: overtaking
+  overtake_4d03a367: overtaking
 conditions: [silent, non_verbal, talk]
 
 design:
@@ -32,7 +34,7 @@ design:
   age_difference: 45
   ethnicity_draw: balanced
   geometries:
-    - overtake_30b75d35@1   # in_line_1_2m: both on the centre line, agent 0 4.0 m behind
+    - overtake_4d03a367@1   # in_line_1_4m: both on the centre line, agent 0 4.0 m behind
   repeats: 4
   factors:
     age_pair: [same, p1_older]

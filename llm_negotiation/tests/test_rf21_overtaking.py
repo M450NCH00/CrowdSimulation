@@ -27,7 +27,7 @@ from negsim.rulegen.replay import source_plan
 from negsim.scenarios.registry import build_crowd_scenario
 from test_encounter_protocol import LLM, STORE, policy, reply
 
-CASE = STORE.get("overtake_30b75d35", 1)
+CASE = STORE.get("overtake_4d03a367", 1)  # 1.4 m (overtake_30b75d35 was the 1.2 m version)
 CONFIG = PACKAGE_ROOT / "configs" / "resolution" / "rf21_round3_overtaking_screening.yaml"
 V2 = LLMViewSettings.load(resolve_path("configs/resolution/llm_view_v2.yaml"))
 V3 = LLMViewSettings.load(resolve_path("configs/resolution/llm_view_v3.yaml"))
@@ -137,16 +137,20 @@ def test_they_have_moved_aside_reads_the_room_beside_the_partner():
     plugin = S.load_scenario("overtaking")
     front = sim.world.agents[1]
     context = EventContext(sim, 0, 1, 0.0, {})
-    assert not plugin.happened("they_have_moved_aside", context)  # 0.35 m free either side
-    front.pose = replace(front.pose, y=0.3)  # 0.65 m free on one side: enough for a 0.5 m body and its 0.1 m margin
+    assert not plugin.happened("they_have_moved_aside", context)  # 1.4 m corridor: 0.45 m free either side
+    front.pose = replace(front.pose, y=0.2)  # 0.65 m free on one side: enough for a 0.5 m body and its 0.1 m margin
     assert plugin.happened("they_have_moved_aside", context)
-    front.pose = replace(front.pose, y=0.2)  # 0.55 m: not enough
+    front.pose = replace(front.pose, y=0.1)  # 0.55 m: not enough
     assert not plugin.happened("they_have_moved_aside", context)
 
 
+# A sidestep step ends once that far aside, whatever its until says; the plain step after it keeps the new line
+# (keep_line_replan) until the other has passed.
 FOLLOW = [{"speed_mps": 1.48, "until": {"at_distance_m": 1.5}}, {"speed_mps": 1.1, "until": "they_have_moved_aside"},
-          {"sidestep": {"to": "right", "metres": 0.35}, "speed_mps": 1.48, "until": "other_passes"}]
-STEP_LEFT = [{"sidestep": {"to": "left", "metres": 0.35}, "speed_mps": 1.1, "until": "other_passes"}]
+          {"sidestep": {"to": "right", "metres": 0.4}, "speed_mps": 1.1, "until": "other_passes"},
+          {"speed_mps": 1.48, "until": "other_passes"}]
+STEP_LEFT = [{"sidestep": {"to": "left", "metres": 0.4}, "speed_mps": 1.1, "until": "other_passes"},
+             {"speed_mps": 1.1, "until": "other_passes"}]
 EVENTS = ("other_passes", "other_stops", "they_have_moved_aside")
 
 
@@ -166,7 +170,8 @@ def test_the_follower_waits_until_they_have_moved_aside_then_gets_past():
     row = replayed(FOLLOW, STEP_LEFT)
     assert row["behind"] == 0 and row["got_past"] and row["got_past_s"] is not None
     assert row["aside_side_1"] == "left" and row["aside_side_0"] == "right" and row["max_aside_m_1"] >= 0.3
-    assert row["resolved"] == (not (row["collision"] or row["near_miss"] or row["deadlock"]))
+    # At 1.4 m, both 0.4 m over leave 0.3 m between them: no near miss, so resolved.
+    assert row["resolved"] and not (row["collision"] or row["near_miss"] or row["deadlock"])
 
 
 def test_a_follower_who_never_sees_them_move_aside_never_gets_past_and_is_not_resolved():
@@ -181,12 +186,30 @@ def test_following_at_the_same_pace_does_not_end_the_encounter_as_passed():
     assert record["encounter"]["end"]["time_s"] > 10.0  # before issue #77's change: passed after 0.1 s
 
 
+def test_for_the_one_in_front_the_other_has_passed_only_once_clear_ahead():
+    sim = simulation_for(source_plan(CASE))
+    plugin = S.load_scenario("overtaking")
+    behind, front = sim.world.agents[0], sim.world.agents[1]
+    context = EventContext(sim, 1, 0, 0.0, {})  # the front's step, its partner the one behind
+    assert not plugin.happened("other_passes", context)
+    # Drifting apart sideways, the one behind still behind: not passed (the passing plug-in said it was).
+    front.pose, front.velocity = replace(front.pose, y=0.4), (1.1, 0.3)
+    behind.pose, behind.velocity = replace(behind.pose, x=front.pose.x - 1.0, y=-0.4), (1.48, -0.3)
+    assert not plugin.happened("other_passes", context)
+    # Level, centres crossed: not yet clear.
+    behind.pose = replace(behind.pose, x=front.pose.x + 0.3)
+    assert not plugin.happened("other_passes", context)
+    # Clear ahead by more than the two radii and the margin, and pulling away: passed.
+    behind.pose = replace(behind.pose, x=front.pose.x + 0.7)
+    assert plugin.happened("other_passes", context)
+
+
 def test_the_one_ahead_is_the_one_further_along_the_way():
     assert E.ahead_of(simulation_for(source_plan(CASE)), (0, 1)) == 1
 
 
 def test_the_corridor_refuses_a_slower_walker_behind_and_a_start_in_a_wall():
-    raw = load_yaml(resolve_path("configs/scenarios/corridor_overtaking_v1.yaml"))
+    raw = load_yaml(resolve_path("configs/scenarios/corridor_overtaking_v2.yaml"))
     assert build_crowd_scenario(raw).agents[0].preferred_speed == 1.48
     slow = copy.deepcopy(raw)
     overrides = slow["agents"]["overrides"]
@@ -194,7 +217,7 @@ def test_the_corridor_refuses_a_slower_walker_behind_and_a_start_in_a_wall():
     with pytest.raises(ConfigError, match="faster"):
         build_crowd_scenario(slow)
     wall = copy.deepcopy(raw)
-    wall["geometry"]["lateral_offsets"] = [0.0, 0.5]
+    wall["geometry"]["lateral_offsets"] = [0.0, 0.5]  # 0.5 + 0.25 > 0.7
     with pytest.raises(ConfigError, match="wall"):
         build_crowd_scenario(wall)
 

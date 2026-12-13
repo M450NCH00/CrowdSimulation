@@ -133,3 +133,24 @@ Built as planned, each off by default:
 - Mock rehearsal (before the two plug-in fixes): 192 sessions completed, 2.35 calls a session; the person in front was
   first asked on footsteps in every condition ("further away"; "close by" with headphones), and on speech first in 4
   talk sessions. To be run again with the fixes.
+
+### 2026-12-13 04:22 UTC - the corridor widened to 1.4 m; two more fixes to the overtaking plug-in
+
+The user's choice (asked after the rehearsal above): "Widen to 1.4 m (Recommended)". New files, version 1 kept as a
+record: `configs/scenarios/corridor_overtaking_v2.yaml` (width 1.4 m, otherwise v1), source
+`configs/cases/rf21_source_corridor_overtaking_v2.yaml` (plain ORCA, 2 repeats, no collision), case set
+`rf21_overtaking_v2` with case `overtake_4d03a367`. The screening config now uses it.
+
+Re-testing a scripted pass at 1.4 m found two more faults, both in what "until one of you has passed the other"
+(`other_passes`) meant in an overtake; the plug-in now overrides it:
+1. Inherited from the passing plug-in (head-on): "the other is behind me and moving away". For the one in front the
+   other is behind from the start, so the front's step ended as soon as the two drifted apart sideways, with the one
+   behind still behind (the front stopped at 0.275 m of a 0.4 m sidestep).
+2. With the centres just level counted as passed, both stepped back to the centre line side by side: a 0.08 m near
+   miss. Now the one who started behind must be clear ahead, by the two radii and the 0.1 m margin [design], and the
+   two moving apart. `got_past` (outcomes) still uses the two radii.
+- Also learnt (not a fault): a sidestep step ends once that far aside, whatever its until says (RF-29's lesson); a
+  scripted plan needs a plain step after it to keep the new line.
+- After the fixes, the scripted pass (the front 0.4 m left; the follower waits for them to move aside, steps 0.4 m
+  right at their pace, then walks on) gets past at 13.0 s with 0.30 m between them: resolved.
+- Tests: `test_rf21_overtaking.py` 21 and `test_resolution.py` pass (92).

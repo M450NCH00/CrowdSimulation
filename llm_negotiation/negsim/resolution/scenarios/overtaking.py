@@ -23,7 +23,7 @@ import math
 from typing import Any, Mapping, Optional, Sequence
 
 from ..scenario import EventContext
-from .passing import PassingScenario, closest_gap, desired_velocity
+from .passing import PassingScenario, _along, _separating, closest_gap, desired_velocity
 
 #: How far to each side of the partner the room test looks for a wall (m). Beyond it a side counts as open.
 #: **[design]** Twice the 1.75 m corridor of round 1, so any corridor of the rounds so far is seen whole.
@@ -72,6 +72,21 @@ class OvertakingScenario(PassingScenario):
                 return True
             need = 2.0 * me.spec.radius + context.simulation.spec.single_file_safety_margin
             return max(side_room(context.simulation, other)) >= need
+        if event == "other_passes":
+            # Issue #77: one of the two has passed the other once the one who started behind is clear ahead (by the
+            # two radii and the safety margin, along the way) and the two are moving apart. The passing plug-in's
+            # reading (the other behind me and moving away), written for people meeting head-on, holds for the one
+            # in front from the start: there it ended the front's step as soon as the two drifted apart sideways,
+            # with the one behind still behind. And with only the centres level, both stepped back to the centre
+            # line side by side (a 0.08 m near miss in a scripted pass).
+            me, other, memory = context.agent, context.partner, context.memory
+            if other.goal_time is not None:
+                return True
+            along = _along(me, other)
+            memory.setdefault("behind_at_start", along < 0.0)  # the other started behind me
+            clear = me.spec.radius + other.spec.radius + context.simulation.spec.single_file_safety_margin
+            ahead_now = along > clear if memory["behind_at_start"] else along < -clear
+            return ahead_now and _separating(me, other)
         return super().happened(event, context)
 
     def conflict_predicted(self, simulation: Any, i: int, j: int) -> bool:
