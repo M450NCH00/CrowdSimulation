@@ -41,7 +41,7 @@ Chosen by the user on 2026-12-13 (AskUserQuestion, all four recommended options)
 
 ### 2026-12-13 02:43 UTC - decisions recorded; plan
 
-### 2026-12-13 03:32 UTC - stage 1: the corridor, the cases and the plug-in
+### 2026-12-13 02:53 UTC - stage 1: the corridor, the cases and the plug-in
 
 - New avoidance scenario `corridor_overtaking` (`negsim/scenarios/corridor_overtaking.py`): issue #26's overtaking with
   two walls; one line each in `scenarios/registry.py` and `rulegen/cases.py` (short name `overtake`).
@@ -59,3 +59,29 @@ Chosen by the user on 2026-12-13 (AskUserQuestion, all four recommended options)
   encounter hear a message whatever the distance; here hearing range is the point (headphones), so it is off.
 - Mock smoke test (48 sessions, the three conditions, `runs_mock/rf21_smoke`): every session completed. As expected
   before footsteps exist, the person in front is never asked in silent or non-verbal.
+
+### 2026-12-13 03:12 UTC - stage 2 planned: footsteps and headphones
+
+What the code has and lacks (read before building):
+- The person in front is already asked only once D4 holds for them (sees the other, or hears them speak to them);
+  hearing speech already has a range (`llm_view.hearing_range_m`, 3.2 m), and `surroundings` already sets it for a
+  whole session (`factors.hearing_range_m`). Footsteps do not exist, and hearing is the same for everyone.
+- **Headphones cannot be a core factor** without a new version of every factor template (they must list exactly the
+  core attributes) and of the persona schema. Scenario factors exist in scenario templates (`factor_lines`) but no
+  design passes their levels to a session. So headphones need their own small wiring.
+
+Plan for stage 2 (each off by default, so earlier configs behave as before):
+1. `LLMViewSettings`: optional `footsteps_range_m` and `headphones_hearing_m`, left out of `as_dict` when unset (so
+   earlier runs' recorded settings are unchanged). New `configs/resolution/llm_view_v3.yaml`: `llm_view_v2` plus
+   `footsteps_range_m: 2.0` [placeholder] and `headphones_hearing_m: 1.0` [placeholder].
+2. Per-listener hearing: the exchange takes a hearing range per person (the headphones wearer's
+   `headphones_hearing_m`), for speech and footsteps.
+3. Footsteps in D4: the other is within the listener's footsteps range (the smaller of `footsteps_range_m` and their
+   hearing) and walking; first prompts only.
+4. Footsteps in the description: a new core template version `resolve_v13` (resolve_v12 word for word plus one line,
+   "You hear footsteps {direction}, {band}."); a config with footsteps on and an older core template is refused.
+5. A design factor `headphones` (levels `neither`, `p1`: the one in front wears them), unseen, read by the session to
+   set that person's hearing; recorded in the session's factors.
+6. Tests: earlier configs plan and run as before; footsteps trigger the person in front at 2.0 m, at 1.0 m with
+   headphones, never beyond; speech is not heard beyond 1.0 m with headphones; `they_have_moved_aside` and
+   `max_aside_m` on hand-made states. Then the screening config and the mock rehearsal.
