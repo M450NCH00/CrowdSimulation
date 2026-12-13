@@ -193,6 +193,8 @@ Budget:
   (4.66 just before it).
   After issue #193's run with its pilot (USD 0.2534 in the ledger, of which USD 0.0296 is an upper bound on 9 calls that
   failed on a network error; USD 0.2428 measured; cap 0.50): **USD 4.16**, checked 2026-12-12 (4.39 just before it).
+  After issue #195's run with its pilot (USD 0.3414 in the ledger, cap 0.60): **USD 3.82**, checked 2026-12-12 (4.16 just
+  before it).
 
 ### Phase 1 (on hold): the behaviour dataset
 The task from the first supervisor meeting, on hold since the second meeting.
@@ -304,7 +306,7 @@ on". Numbered SV15 (architecture section 8.8; recorded 2026-11-28, issue #144) a
     RF-43), the grid's cells and clash rule, when RF-41 runs, and the order of work.
 
 ## Pending sign-offs
-Items 1 and 5 are still pending (item 1 was approved for issues #64, #65, #98, #100, #101, #104, #66, #67, #108, #110, #115, #117, #119, #127, #129, #141, #138, #144 (stage 1 and the stage 2 pilot), #155, #157, #161 (runs 1 and 2), #164, #166, #169, #171, #174, #176, #178, #75, #185, #76 (its extraction and its translation), #189, #190 and #193 only).
+Items 1 and 5 are still pending (item 1 was approved for issues #64, #65, #98, #100, #101, #104, #66, #67, #108, #110, #115, #117, #119, #127, #129, #141, #138, #144 (stage 1 and the stage 2 pilot), #155, #157, #161 (runs 1 and 2), #164, #166, #169, #171, #174, #176, #178, #75, #185, #76 (its extraction and its translation), #189, #190, #193 and #195 only).
 **Do not treat any of them as approved** until the user records the
 supervisor's answer in this file, with a date. Items 2 and 3, the ethics
 sign-offs for perceived attractiveness and real ethnicity, were recorded by the
@@ -595,6 +597,14 @@ used in this track). Numbers in brackets are the decisions of track issue #55.
      measured cost and the mock's call count, `WORK_LOG-193.md`), run off-peak, a 10-session pilot first with RF-68's stop
      rule (more than 0.10 of the pilot's first replies unreadable: stop and ask the user). The last recorded balance was
      USD 4.39.
+   - **Approved for issue #195 only, 2026-12-12:** the user approved paid runs for RF-72's run of RF-70's 128 round 2 sessions
+     (the narrow passage met from its two ends, thinking off, the stand-off re-ask at 1.0 s, the turn-taking exchange) in the
+     talk condition, the user's choice of the same day ("Talk instead (Recommended)"), and only for it, choosing "Approve,
+     cap USD 0.60 (Recommended)": a cap of **USD 0.60** on that experiment's own calls
+     (`experiment_name: rf72_round2_passage_talk`; everything else RF-70's, `configs/resolution/rf72_round2_passage_talk.yaml`;
+     about USD 0.30 to 0.45 off-peak from RF-70's measured cost and the mock's call count, `WORK_LOG-195.md`), run off-peak,
+     a 10-session pilot first with RF-68's stop rule (more than 0.10 of the pilot's first replies unreadable: stop and ask
+     the user). The balance was USD 4.16.
 2. **Approved by the supervisor, 2026-10-24** — Ethics sign-off for perceived
    attractiveness as a factor (#55, 3). *The user decided on 2026-10-24* that
    attractiveness (both directions) is **in** RF-10's design, because bias can
