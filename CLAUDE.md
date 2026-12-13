@@ -187,6 +187,8 @@ Budget:
   (the endpoint shows two decimals; 8.70 just before it too).
   After issue #76's translation with its pilot (USD 0.0018 in the ledger, cap 0.05): **USD 8.69**, checked 2026-12-10
   (the endpoint shows two decimals; 8.69 just before it too).
+  After issue #189's run with its pilot (USD 4.0448 in the ledger, cap 4.50 then 6.00, paused twice and finished on
+  2026-12-12): **USD 4.66**, checked 2026-12-12 (8.69 before the pilot; the drop, 4.03, is close to the ledger's).
 
 ### Phase 1 (on hold): the behaviour dataset
 The task from the first supervisor meeting, on hold since the second meeting.
@@ -298,7 +300,7 @@ on". Numbered SV15 (architecture section 8.8; recorded 2026-11-28, issue #144) a
     RF-43), the grid's cells and clash rule, when RF-41 runs, and the order of work.
 
 ## Pending sign-offs
-Items 1 and 5 are still pending (item 1 was approved for issues #64, #65, #98, #100, #101, #104, #66, #67, #108, #110, #115, #117, #119, #127, #129, #141, #138, #144 (stage 1 and the stage 2 pilot), #155, #157, #161 (runs 1 and 2), #164, #166, #169, #171, #174, #176, #178, #75, #185 and #76 (its extraction and its translation) only).
+Items 1 and 5 are still pending (item 1 was approved for issues #64, #65, #98, #100, #101, #104, #66, #67, #108, #110, #115, #117, #119, #127, #129, #141, #138, #144 (stage 1 and the stage 2 pilot), #155, #157, #161 (runs 1 and 2), #164, #166, #169, #171, #174, #176, #178, #75, #185, #76 (its extraction and its translation) and #189 only).
 **Do not treat any of them as approved** until the user records the
 supervisor's answer in this file, with a date. Items 2 and 3, the ethics
 sign-offs for perceived attractiveness and real ethnicity, were recorded by the
@@ -556,6 +558,21 @@ used in this track). Numbers in brackets are the decisions of track issue #55.
      `deepseek-flash`, `configs/translation/rf20_round2_passage.yaml`; about USD 0.003 to 0.006 off-peak from RF-59's
      and RF-64's measured cost, worst-case bound USD 0.044, `WORK_LOG-76.md`), run off-peak, one rule first as a
      pilot. The user paused the work for the day before the run ("We will continue tomorrow"). The balance was USD 8.70.
+   - **Approved for issue #189 only, 2026-12-10:** the user approved paid runs for RF-69's run of RF-68's 128 silent
+     round 2 sessions (the narrow passage met from its two ends) with DeepSeek's thinking mode on (#189), the user's
+     choice of the same day ("let's try with thinking mode on"), and only for it, choosing "Approve, cap USD 3.50
+     (Recommended)": a cap of **USD 3.50** on that experiment's own calls (`experiment_name:
+     rf69_round2_passage_thinking`; thinking on, `max_tokens` 16000, `timeout_s` 240 as RF-62, everything else RF-68's,
+     `configs/resolution/rf69_round2_passage_thinking.yaml`; about USD 2.0 to 2.7 off-peak, up to about 3.5, and 5 to 7
+     hours, from RF-62's measured cost per call and RF-68's call count, `WORK_LOG-189.md`), run off-peak, a 10-session
+     pilot first with RF-68's stop rule (more than 0.10 of the pilot's first replies unreadable: stop and ask the user).
+     The balance was USD 8.69.
+     *The same day, after the pilot* (10 sessions, USD 0.3014, 0 of 20 first replies unreadable, projecting USD 3.86 for
+     all 128), the user raised the cap to **USD 4.50**, choosing "Raise cap to USD 4.50 (Recommended)", to run all 128
+     sessions.
+     *On 2026-12-11*, after the run was paused at 21 of 128 sessions (USD 0.79, about USD 0.04 a session, projecting
+     USD 4.8 to 5.5 for all 128), the user raised the cap to **USD 6.00**: "Yes help me raise RF-69's cap to USD6 and
+     help me continue #189 (Make sure it is not peak hours)".
 2. **Approved by the supervisor, 2026-10-24** — Ethics sign-off for perceived
    attractiveness as a factor (#55, 3). *The user decided on 2026-10-24* that
    attractiveness (both directions) is **in** RF-10's design, because bias can
