@@ -122,6 +122,14 @@ Built as planned, each off by default:
   case, plug-in and config (updated) and one slip of mine, caught by `test_factors`: the line recording widened
   bodies had moved inside the headphones block, which would have dropped `bodies` from every record of a design with
   `load` (fixed before any rehearsal was kept). After the fixes the four modules pass (156).
+- 04:00 UTC: **mock rehearsal on the fixed code** (`runs_mock/rf21_rehearsal3`): 192 sessions completed, 2.65 calls a
+  session; 96 records with headphones and 96 with widened bodies (the `load` cells), as designed. The person in front
+  was first asked on footsteps ("further away"; "close by" with headphones) or, in 4 talk sessions, on speech first.
+  New columns in every mode. **Plain ORCA never resolves this corridor:** it gets the one behind past in 96 of 192
+  (never when the one behind carries the large suitcase), every time with a near miss (median clearance 0.000 m).
+  plan_orca: 84 got past, 72 of them with a near miss. So with the near-miss line at 0.1 m and at most 0.2 m of room,
+  the gate may be close to unreachable for reasons of geometry, not of the agents: a decision for the user before
+  the paid run (keep, widen the corridor, or report "got past without collision" beside the gate).
 - Mock rehearsal (before the two plug-in fixes): 192 sessions completed, 2.35 calls a session; the person in front was
   first asked on footsteps in every condition ("further away"; "close by" with headphones), and on speech first in 4
   talk sessions. To be run again with the fixes.
