@@ -76,7 +76,7 @@
   `test_ethnicity`, `test_llm` and `test_repo_hygiene` (14:31 to 15:23 UTC): **255 passed, 35 skipped**, none failed.
 - PR opened into `feat/193-rf71-standoff-one-at-a-time` (stacked on #194).
 
-### 2026-12-13 - where they wait, checked against positions
+### 2026-12-13 02:14 UTC - where they wait, checked against positions
 
 - `analysis/where_they_wait.py` (no model call) on the `plan_only` replays of RF-68 to RF-72. The report's unchecked
   reading ("the yielder waits inside the stretch") was **wrong**: almost every wait is just before the stretch (RF-72:
