@@ -154,3 +154,11 @@ Re-testing a scripted pass at 1.4 m found two more faults, both in what "until o
 - After the fixes, the scripted pass (the front 0.4 m left; the follower waits for them to move aside, steps 0.4 m
   right at their pace, then walks on) gets past at 13.0 s with 0.30 m between them: resolved.
 - Tests: `test_rf21_overtaking.py` 21 and `test_resolution.py` pass (92).
+- 04:43 UTC: **mock rehearsal at 1.4 m** (`runs_mock/rf21_rehearsal_1_4m`): 192 sessions completed, 2.92 calls a
+  session. The person in front was first asked on footsteps ("further away"; "close by" with headphones), on speech
+  first in 4 talk sessions, or not at all where the mock's follower never closed in. Plain ORCA now gets the one
+  behind past in all 192 (the large suitcase included) but still with zero clearance, a near miss every time: ORCA
+  never moves the one in front over, it squeezes past. plan_orca: 144 got past, 12 resolved. So the gate is now
+  reachable by geometry (the scripted pass cleared by 0.30 m), but only if the agents make room; plain ORCA's 0 of
+  192 is the baseline the agents are compared with.
+
