@@ -17,10 +17,14 @@ nothing booked at an upper bound. The ledger records no fingerprint for these ca
   ahead, I'll make room").
 - **The words were not carried out.** Of those 53 sessions only **14 resolved**. In 26 of them the one who said "go
   ahead" planned, at that same decision point, to move aside and keep walking, not to wait. In the other 27 the yielder
-  did plan to wait, yet only 8 resolved (7 collisions, 7 near misses, 5 deadlocks). One reading, not checked against
-  positions: the yielder steps aside and slows *inside* the passage, where a 0.8 m width leaves no room to pass.
+  did plan to wait, yet only 8 resolved (7 collisions, 7 near misses, 5 deadlocks).
+- **Checked against positions (section 6), the waiting happens before the passage, not inside it.** I had guessed the
+  yielders wait inside the 0.8 m stretch; the replays show the opposite. In all five round 2 runs (RF-68 to RF-72),
+  almost every wait is just before the stretch (RF-72: 132 of 145; median 0.3 m before its end). What decides the
+  outcome is whether the one who waits **steps out of the other's way**. Where exactly one person waited, before the
+  stretch: if they got at least 0.6 m off the centre line, 22 of 55 resolved; if they stayed nearer, 1 of 22.
 - **The one who asked usually went first**: 34 of the 53, against 4 where the yielder did. So talk settles who should go
-  first; it does not make the other person stop clear of the passage.
+  first; it does not make the other person stand clear of the way out.
 - **No factor changes whether the pair resolves** after Holm's correction (RF-70's suitcase effect does not reach
   significance here). Two per-person effects do: someone described as holding their ground is far less likely to
   plan to slow down (OR 0.09, Holm p 0.004, 256 people), and a large suitcase moves the distance at which a step starts
@@ -106,17 +110,50 @@ answered 1 s later by "No problem, go ahead.", with the second person's plan a 0
 ## 5. What this means, and what next
 
 - **The model can say the right thing; its plans do not follow.** The talk is what people say at a narrow passage, and
-  the one who asks to go usually does go first. But "go ahead, I'll make room" is planned as making room beside the
-  other, as in round 1's 1.8 m corridor, which does not exist in a 0.8 m passage. Half the yielders did not even plan
-  to stop.
+  the one who asks to go usually does go first. But half the yielders did not plan to stop, and those who did usually
+  stopped at the mouth of the passage, too near the line the other walks out along.
+- **Waiting before the narrowing is not what is missing.** The agents already stop before the stretch in every run.
+  What fails is the step aside: a 0.3 to 0.5 m sidestep from the centre leaves them in the way, although the corridor at
+  each end is 1.75 m wide. Even standing clear is not enough on its own: of the 33 such sessions in RF-72 that did not
+  resolve, 13 passed with a near miss (closer than 0.1 m), 8 collided and 12 ended stuck.
 - **Across RF-68 to RF-72, no change in the protocol or the condition lifts the gate above 7 of 32**: thinking on
   (RF-69, 3), the stand-off re-ask (RF-70, 7), re-asks one at a time (RF-71, 5), and talk (RF-72, 7).
 - **Possible next steps,** each a new decision for the user:
-  1. Close round 2 here: silent or talking, LLM agents do not take turns at a narrow passage in this set-up, because
-     their plans make room beside the other instead of waiting clear of the passage. That is an answer to Step 1.
-  2. Test whether the reply format is the obstacle: a menu option "wait before the narrowing until the other has come
-     out" (a new template version and a paid run, about USD 0.3).
-  3. Talk with thinking on (about USD 4): RF-69's agents did plan to wait, so talk might decide which one.
+  1. Close round 2 here: silent or talking, LLM agents do not take turns at a narrow passage in this set-up. One of
+     them usually waits before the passage, but stands in the way of the one coming out. That is an answer to Step 1.
+  2. A menu option "wait before the narrowing until the other has come out" would add little as worded, since they
+     already wait there. One that also says "stand aside, clear of the way out" (or a sidestep amount that reaches the
+     wall) would test whether the step aside is the obstacle: a new template version and a paid run, about USD 0.3.
+  3. Talk with thinking on (about USD 4): RF-69's agents did plan to wait, but in RF-69 the lone waiters stood clear
+     in only 2 of 43 sessions, so talk would decide who waits without fixing where.
 - **Limits.** One run at temperature 1.0; between two runs of the same sessions about a quarter change outcome either
-  way. The reading in section 4 (waiting inside the passage) is not checked against positions. The message classes come
-  from a keyword reading checked by hand on 21 messages only.
+  way. The message classes come from a keyword reading checked by hand on 21 messages only. Section 6's 0.6 m line is
+  a geometric choice (two body radii and the 0.1 m margin), not a measured threshold.
+
+## 6. Where they wait (checked against positions)
+
+From the `plan_only` replays of RF-68 to RF-72 (`analysis/where_they_wait.py`, written to `analysis/where_they_wait.md`;
+no model call). A person waits from the first step their speed stays below 0.3 m/s for at least 1.0 s before the pair
+has passed; where they are then is measured along their own path from the stretch's near end. In `plan_only` the
+simulation's single-file arbiter does not cap speeds (`negsim/resolution/execute.py`), so the stops are the agents' own.
+
+| Run | Sessions where someone waited | Waits before the stretch | Waits inside it | Median position |
+| --- | --- | --- | --- | --- |
+| RF-68 (silent) | 110 | 135 | 13 | 0.3 m before |
+| RF-69 (silent, thinking on) | 100 | 152 | 5 | 1.1 m before |
+| RF-70 (silent, stand-off re-ask) | 107 | 132 | 14 | 0.3 m before |
+| RF-71 (silent, one at a time) | 104 | 115 | 7 | 0.3 m before |
+| RF-72 (talk) | 113 | 132 | 13 | 0.3 m before |
+
+Sessions where exactly one person waited, by whether they got at least 0.6 m off the centre line while waiting:
+
+| Run | Waited before, stood clear: resolved | Waited before, in the way: resolved | Waited inside: resolved |
+| --- | --- | --- | --- |
+| RF-68 | 24 / 58 | 3 / 12 | 0 / 2 |
+| RF-69 | 1 / 2 | 10 / 41 | 0 / 0 |
+| RF-70 | 25 / 52 | 1 / 15 | 0 / 1 |
+| RF-71 | 18 / 59 | 1 / 23 | 0 / 4 |
+| RF-72 | 22 / 55 | 1 / 22 | 0 / 4 |
+
+RF-69 differs (10 of 41 resolved with the waiter in the way). Its waiters stopped further back (median 1.1 m before the
+stretch), which may leave the one coming out room to get round them; that is not checked.

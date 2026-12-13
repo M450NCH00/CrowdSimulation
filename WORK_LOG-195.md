@@ -76,5 +76,13 @@
   `test_ethnicity`, `test_llm` and `test_repo_hygiene` (14:31 to 15:23 UTC): **255 passed, 35 skipped**, none failed.
 - PR opened into `feat/193-rf71-standoff-one-at-a-time` (stacked on #194).
 
+### 2026-12-13 - where they wait, checked against positions
+
+- `analysis/where_they_wait.py` (no model call) on the `plan_only` replays of RF-68 to RF-72. The report's unchecked
+  reading ("the yielder waits inside the stretch") was **wrong**: almost every wait is just before the stretch (RF-72:
+  132 of 145, median 0.3 m before its end). What matters is the step aside: with one waiter, 22 of 55 resolved when they
+  got at least 0.6 m off the centre line, 1 of 22 when not. In `plan_only` the arbiter does not cap speeds, so the
+  stops are the agents' own. Report (new section 6, corrected bullets and next steps) and README row updated.
+
 ## Open questions / risks
 - Talk with `resolve_v12` has not had a paid run before (RF-40's talk used `resolve_v9`); the pilot checks it.
