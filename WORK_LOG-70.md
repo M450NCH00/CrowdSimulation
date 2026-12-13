@@ -206,3 +206,11 @@ planned work; the summary will need a third version if round 2 finishes before J
 - **Tests (11:49 UTC):** `test_repo_hygiene.py` and `test_avoidance_runs.py` (the tests that scan the whole package
   or count run folders, as in the first version): 88 collected, the run exited 0 (its summary line was lost from the
   background output; the count is from `--co`). The full suite was not run: no code changed.
+
+### 2026-12-13 02:45 UTC - round 2 version
+
+- The user closed round 2 after RF-72 ("ok I guess we should close round 2") and asked for the round 2 write-up, RF-13
+  closed, and round 3 started. PRs #188, #191, #192, #194 and #196 merged into `main` first (the user's request).
+- New `llm_negotiation/docs/round2-results.md`: round 2's Step 1 to Step 4 results, the full simulation, limits and
+  cost (USD 5.2863 over 8,607 calls, from the ledger by experiment name), every number with its source file. No model
+  call. README rows for RF-15, RF-13 (closed as not planned) and RF-20 (done) updated.
