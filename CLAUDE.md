@@ -195,6 +195,8 @@ Budget:
   failed on a network error; USD 0.2428 measured; cap 0.50): **USD 4.16**, checked 2026-12-12 (4.39 just before it).
   After issue #195's run with its pilot (USD 0.3414 in the ledger, cap 0.60): **USD 3.82**, checked 2026-12-12 (4.16 just
   before it).
+  After issue #77's run with its pilot (USD 0.1976 in the ledger, cap 0.50): **USD 3.62**, checked 2026-12-13 (3.82 just
+  before it).
 
 ### Phase 1 (on hold): the behaviour dataset
 The task from the first supervisor meeting, on hold since the second meeting.

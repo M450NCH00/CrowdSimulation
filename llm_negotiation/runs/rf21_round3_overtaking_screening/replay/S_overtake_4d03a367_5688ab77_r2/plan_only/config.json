@@ -1,0 +1,240 @@
+{
+  "log_schema_version": 5,
+  "run_kind": "avoidance",
+  "experiment_name": "rf21_round3_overtaking_screening",
+  "run_id": "S_overtake_4d03a367_5688ab77_r2_plan_only",
+  "run_index": 1,
+  "seed": 77201,
+  "seeding": "paired",
+  "repeat": 1,
+  "created_utc": "2026-12-13T06:18:45+00:00",
+  "git": {
+    "commit": "94c794d8a01db49657dd1cb79ab2a44e571bc64a",
+    "dirty": false
+  },
+  "software": {
+    "negsim_version": "0.1.0",
+    "python": "3.13.3"
+  },
+  "scenario_file": "configs/scenarios/corridor_overtaking_v2.yaml",
+  "variant": {
+    "layout": "in_line_1_4m"
+  },
+  "scenario": {
+    "schema_version": 2,
+    "type": "corridor_overtaking",
+    "description": "Two people walk the same way along a corridor 1.4 m wide. The one behind walks faster than the one in front, and can get past only if the one in front moves over.",
+    "dt_s": 0.1,
+    "max_time_s": 80.0,
+    "goal_tolerance_m": 0.2,
+    "arrival": "path_end",
+    "dynamics": "holonomic",
+    "seed": 0,
+    "on_collision": "stop",
+    "geometry": {
+      "width": 1.4,
+      "headway": 4.0,
+      "travel_distance": 40.0,
+      "wall_thickness": 0.5,
+      "wall_margin": 2.0,
+      "lateral_offsets": [
+        0.0,
+        0.0
+      ]
+    },
+    "agent_types": {
+      "pedestrian": {
+        "radius": 0.25,
+        "preferred_speed": 1.3,
+        "max_speed": 2.0,
+        "sensing_radius": 12.5,
+        "max_neighbours": 40,
+        "time_horizon": 3.0,
+        "time_horizon_obst": 0.15
+      }
+    },
+    "orca": {
+      "tie_break": "brake"
+    },
+    "navigation": {
+      "lookahead_m": 2.0
+    },
+    "neighbour_search": {
+      "cell_size_m": 2.0
+    },
+    "single_file": {
+      "safety_margin_m": 0.1,
+      "segments": []
+    },
+    "deadlock": {
+      "window_s": 3.0,
+      "speed_eps_mps": 0.01
+    },
+    "metrics": {
+      "near_miss_distance_m": 0.1,
+      "yield_speed_fraction": 0.5,
+      "yield_min_duration_s": 1.0,
+      "exposure_eps_mps": 1e-06,
+      "pair_exposure_eps_mps": 0.001,
+      "collision_course_min_s": 0.0
+    },
+    "n_agents": 2,
+    "agents": [
+      {
+        "agent_id": 0,
+        "agent_type": "pedestrian",
+        "group": "behind",
+        "side": "behind",
+        "radius_m": 0.25,
+        "preferred_speed_mps": 1.48,
+        "max_speed_mps": 2.0,
+        "initial_speed_mps": 1.48,
+        "sensing_radius_m": 12.5,
+        "max_neighbours": 40,
+        "time_horizon_s": 3.0,
+        "time_horizon_obst_s": 0.15,
+        "start": {
+          "x": 0.0,
+          "y": 0.0,
+          "theta_rad": 0.0
+        },
+        "goal": {
+          "x": 40.0,
+          "y": 0.0
+        },
+        "path": [
+          [
+            0.0,
+            0.0
+          ],
+          [
+            40.0,
+            0.0
+          ]
+        ],
+        "path_length_m": 40.0,
+        "single_file_stretches": []
+      },
+      {
+        "agent_id": 1,
+        "agent_type": "pedestrian",
+        "group": "ahead",
+        "side": "ahead",
+        "radius_m": 0.25,
+        "preferred_speed_mps": 1.1,
+        "max_speed_mps": 2.0,
+        "initial_speed_mps": 1.1,
+        "sensing_radius_m": 12.5,
+        "max_neighbours": 40,
+        "time_horizon_s": 3.0,
+        "time_horizon_obst_s": 0.15,
+        "start": {
+          "x": 4.0,
+          "y": 0.0,
+          "theta_rad": 0.0
+        },
+        "goal": {
+          "x": 40.0,
+          "y": 0.0
+        },
+        "path": [
+          [
+            4.0,
+            0.0
+          ],
+          [
+            40.0,
+            0.0
+          ]
+        ],
+        "path_length_m": 36.0,
+        "single_file_stretches": []
+      }
+    ],
+    "obstacles": [
+      {
+        "xmin": -2.0,
+        "ymin": 0.7,
+        "xmax": 42.0,
+        "ymax": 1.2
+      },
+      {
+        "xmin": -2.0,
+        "ymin": -1.2,
+        "xmax": 42.0,
+        "ymax": -0.7
+      }
+    ]
+  },
+  "population": [
+    {
+      "agent_id": 0,
+      "group": "behind",
+      "persona_id": null,
+      "attributes": null
+    },
+    {
+      "agent_id": 1,
+      "group": "ahead",
+      "persona_id": null,
+      "attributes": null
+    }
+  ],
+  "visibility": {
+    "age": true,
+    "gender": true,
+    "backstory": false,
+    "task": false,
+    "ethnic_group": false,
+    "speed": true,
+    "size": true
+  },
+  "directives": {
+    "provider": "null",
+    "share_policy": "proportional"
+  },
+  "arbitration": {
+    "enabled": true,
+    "policy": "strategy1",
+    "tie_break": "lower_index"
+  },
+  "logging": {
+    "trajectory_stride": 1,
+    "interactions": true
+  },
+  "perception_schema_version": 3,
+  "baseline": {
+    "name": "orca_perturbed_v1",
+    "version": 1,
+    "role": "primary",
+    "file": "configs/baselines/orca_perturbed_v1.yaml",
+    "sha256": "de04642a958527900f0ba9cd2b79bccd0350fae5c9585960a002eac81a4fac87",
+    "perturbation": {
+      "kind": "rvo2_uniform",
+      "magnitude_mps": 0.0001
+    },
+    "orca": {
+      "tie_break": "brake"
+    },
+    "agent_types": {
+      "max_neighbours": 40,
+      "sensing_radius": 12.5
+    },
+    "sign_off": "Values set by the user in issue #28. Supervisor sign-off: pending unless WORK_LOG-28.md records otherwise."
+  },
+  "perturbation": {
+    "kind": "rvo2_uniform",
+    "magnitude_mps": 0.0001
+  },
+  "plans": {
+    "session_id": "S_overtake_4d03a367_5688ab77_r2",
+    "case": {
+      "case_id": "overtake_4d03a367",
+      "version": 1
+    },
+    "mode": "plan_only",
+    "seed": 77201,
+    "scenario_sha256": "8cd8f7361e5e8ee2f746380cb11394cd7d5a557c83dfe9dbb4cd493ded6f061b",
+    "plans_sha256": "0758b9b74748643c76b3b2cac740fe873c9a77b395abf28efe99d24626daa26d"
+  }
+}

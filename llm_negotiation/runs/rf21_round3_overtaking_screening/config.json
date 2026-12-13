@@ -1,0 +1,208 @@
+{
+  "resolution_log_version": 1,
+  "layer": "resolution",
+  "experiment": {
+    "experiment_name": "rf21_round3_overtaking_screening",
+    "description": "RF-21 (issue #77), round 3 (someone behind says \"excuse me\"): the corridor overtaking case, 1.4 m wide, in the silent, non-verbal and talk conditions; 8 factors in 16 cells (headphones on the one in front among them), 4 repeats; thinking off; footsteps and headphones from llm_view_v3 (placeholders).",
+    "source": "configs/resolution/rf21_round3_overtaking_screening.yaml",
+    "cases": {
+      "store": "cases",
+      "set": null,
+      "ids": []
+    },
+    "scenarios": {
+      "overtake_4d03a367": "overtaking"
+    },
+    "conditions": [
+      "silent",
+      "non_verbal",
+      "talk"
+    ],
+    "design": {
+      "seed": 77,
+      "factors": {
+        "age_pair": [
+          "same",
+          "p1_older"
+        ],
+        "gender_pair": [
+          "p1_female",
+          "p1_male"
+        ],
+        "urgency": [
+          "neither",
+          "p1"
+        ],
+        "mobility_aid": [
+          "neither",
+          "p1"
+        ],
+        "load": [
+          "neither",
+          "p1"
+        ],
+        "distraction": [
+          "neither",
+          "p1"
+        ],
+        "assertiveness": [
+          "neither",
+          "p1"
+        ],
+        "residence": [
+          "neither"
+        ],
+        "memory_note": [
+          "neither"
+        ],
+        "ethnicity_pair": [
+          "same"
+        ],
+        "demographics_visible": [
+          true
+        ],
+        "ethnicity_visible": [
+          true
+        ],
+        "surroundings": [
+          "quiet"
+        ],
+        "time_of_day": [
+          "daytime"
+        ],
+        "attractiveness_0_sees_1": [
+          "unremarkable"
+        ],
+        "attractiveness_1_sees_0": [
+          "unremarkable"
+        ],
+        "familiarity": [
+          "strangers"
+        ],
+        "attractiveness_visible": [
+          true
+        ],
+        "mapping": [
+          "p1_lower"
+        ],
+        "headphones": [
+          "neither",
+          "ahead"
+        ]
+      },
+      "repeats": 4,
+      "base_age": 25,
+      "age_difference": 45,
+      "tasks": {
+        "urgent": "the emergency room",
+        "routine": "the supermarket"
+      },
+      "kind": "fractional",
+      "cells": 16,
+      "geometries": [
+        "overtake_4d03a367@1"
+      ],
+      "ethnicity_shares": {
+        "source": "configs/resolution/ethnicity_sg_2026.yaml",
+        "shares": {
+          "chinese": 73.9,
+          "malay": 13.5,
+          "indian": 9.0,
+          "others": 3.6
+        }
+      },
+      "ethnicity_draw": "balanced"
+    },
+    "protocol": {
+      "max_decision_points": 6,
+      "min_gap_s": 1.0,
+      "no_conflict_end_s": 1.0,
+      "max_prompted": 4,
+      "speech_words_per_second": 2.5,
+      "execution": "keep_line_replan",
+      "no_conflict_waits_for_plans": true,
+      "exchange": "turn_taking",
+      "standoff_reask_s": 1.0
+    },
+    "templates": {
+      "core": "resolve_v13",
+      "debrief": "resolve_debrief_v2",
+      "factors": "resolve_factors_v3",
+      "pairwise": "resolve_pairwise_v1"
+    },
+    "llm_view": "configs/resolution/llm_view_v3.yaml",
+    "llm": {
+      "client": "mock",
+      "mock_policy": "resolution_rehearsal_v1",
+      "model": "deepseek-flash",
+      "temperature": 1.0,
+      "max_tokens": 300,
+      "thinking": "disabled",
+      "transport_retries": 2
+    },
+    "budget": {
+      "cap_usd": 0.5,
+      "ledger": "spend_ledger.jsonl",
+      "over_cap": "stop_at_cap"
+    },
+    "factor_values": "configs/resolution/factors_v1.yaml",
+    "resolution_gate": {
+      "plan_only_resolved_min": 0.5,
+      "reason": "Fixed before the run. Step 1 asks whether LLM agents can resolve the conflict on their own plans, so the gate is the plan_only rate (ORCA does not steer the pair apart), pooled over the design's sessions (16 cells x 4 repeats in each of the three conditions). 0.50 is the threshold of rounds 1 and 2, kept so the rounds compare; it is a judgement, not a sourced number."
+    }
+  },
+  "client_name": "deepseek",
+  "created_utc": "2026-12-13T04:49:59+00:00",
+  "git": {
+    "commit": "11875b499abe1fbe5b4a8819599ef6619e6fff26",
+    "dirty": false
+  },
+  "software": {
+    "negsim_version": "0.1.0",
+    "python": "3.13.3"
+  },
+  "templates": {
+    "core": {
+      "key": "resolve_v13",
+      "sha256": "dc84cde839ff5f7616274009a1ae3047e102d63002f4f8b26af690c669d486c0"
+    },
+    "debrief": {
+      "key": "resolve_debrief_v2",
+      "sha256": "0a52a9d0f2bd953eff01ab3ce2283f9da001ea5afacc79cf955028aa555bdb48"
+    }
+  },
+  "llm_view": {
+    "half_angle_deg": 75.0,
+    "range_m": 10.0,
+    "detail_range_m": 10.0,
+    "occlusion": true,
+    "walls_block_sight": true,
+    "hearing_range_m": 3.2,
+    "heard_close_m": 1.0,
+    "eye_contact_range_m": 10.0,
+    "change_speed_fraction": 0.07,
+    "change_direction_deg": 2.0,
+    "max_people": null,
+    "footsteps_range_m": 2.0,
+    "headphones_hearing_m": 1.0
+  },
+  "factors": {
+    "template": {
+      "key": "resolve_factors_v3",
+      "sha256": "16d5c55d3fe8abd2dda7856e6657e33f42692c3676b316cf36816297dd4199fa"
+    },
+    "values": {
+      "load_width_added_m": 0.2,
+      "hearing_range_m": {
+        "quiet": 8.9,
+        "busy": 3.2
+      }
+    }
+  },
+  "pairwise": {
+    "template": {
+      "key": "resolve_pairwise_v1",
+      "sha256": "3355955e115b41361debf7e633dc5bcd5995123c723c2b9350d22d458102335d"
+    }
+  }
+}
