@@ -162,3 +162,13 @@ Re-testing a scripted pass at 1.4 m found two more faults, both in what "until o
   reachable by geometry (the scripted pass cleared by 0.30 m), but only if the agents make room; plain ORCA's 0 of
   192 is the baseline the agents are compared with.
 
+### 2026-12-13 04:49 UTC - paid run approved; checks before paying
+
+- The user approved paid runs for #77 only, choosing "Approve, cap USD 0.50 (Recommended)": recorded in `CLAUDE.md`
+  (pending item 1) and the config (`cap_usd: 0.50`); a test checks the two match.
+- No published distance for hearing footsteps, or for hearing with headphones, was found before paying (a search
+  found ultrasonic and seismic footstep detection only, and news and vendor pages on headphones): both stay
+  placeholders, to be reported as such.
+- Checks: Sunday, off-peak all day; no other Claude session running (ListAgents); DeepSeek's prices unchanged (new
+  row in `docs/pricing-check.md`); balance USD 3.82.
+

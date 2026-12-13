@@ -243,9 +243,15 @@ def test_footsteps_need_a_template_with_wording_and_headphones_need_a_range(tmp_
         E.plan(E.ResolutionConfig.load(path))
 
 
-def test_the_screening_plans_192_sessions_in_three_conditions_and_no_paid_run_is_approved():
+def test_the_cap_matches_claude_md():
+    text = (PACKAGE_ROOT.parent / "CLAUDE.md").read_text(encoding="utf-8")
+    assert "**Approved for issue #77 only, 2026-12-13:**" in text and "a cap of **USD 0.50**" in text
+    assert E.ResolutionConfig.load(CONFIG).budget["cap_usd"] == 0.50
+
+
+def test_the_screening_plans_192_sessions_in_three_conditions():
     config = E.ResolutionConfig.load(CONFIG)
     sessions = E.plan(config).sessions
     assert len(sessions) == 192 and {s.condition for s in sessions} == {"silent", "non_verbal", "talk"}
     assert {s.cell[HEADPHONES] for s in sessions} == {"neither", "ahead"}
-    assert config.budget["cap_usd"] == 0.0 and config.protocol.always_heard is False
+    assert config.protocol.always_heard is False
