@@ -50,3 +50,31 @@ thesis repositories; Hong Kong and Indian observation studies; the ACME dataset 
 site could be computed from it).
 
 Search results are third-party content; none contained instructions.
+
+## RF-20 (issue #76), 2026-12-10: round 2, the narrow passage
+
+Searches run from about 09:55 to 10:30 UTC, after reading RF-14's and RF-63's evidence files so as not to
+repeat them.
+
+| # | Tool | Query | What it gave |
+| --- | --- | --- | --- |
+| P1 | Web search | experiment bidirectional pedestrian flow through narrow bottleneck alternating passing direction oscillation | Kretz2006 and a 2006 model of oscillations (a simulation, not used); Chinese experiments cited at second hand (not reached) |
+| P2 | Web search | counterflow narrow door experiment pedestrians wait turn-taking single file "bidirectional" bottleneck width 0.8 m | **Kretz2006** (hesitation at 70 cm); Nicolas 2017 (egress, not used); Zhang and Seyfried 2013 (wide corridors, not used) |
+| P3 | Web search | collision avoidance older adult walker cane or luggage who gives way young adult experiment | Rapos2021 again; **Holloway2024** |
+| P4 | Web search | Singapore Kindness Movement campaign give way seniors footpath graciousness | no footpath campaign; LTA's seniors page (**LTA-Seniors**) |
+| P5 | Web search | Helbing Buzna Johansson Werner 2005 "Self-organized pedestrian crowd dynamics" experiments bottleneck oscillations pdf | no open copy (INFORMS: bot check); **Helbing2013** |
+| P6 | Web search | controlled experiment bidirectional pedestrian flow bottleneck "counter flow" narrow exit … 2020 2022 | nothing on two-way flow through a narrow exit |
+| P7 | Web search | Fruin "Pedestrian Planning and Design" 1971 head-on conflict avoidance stopping sidestep speed adjustment | the book confirmed in reference lists; its content not found |
+| P8 | Web search | two walkers approaching aperture "passing order" inversion head-on who passes first through doorway experiment Cinelli | passing *between* two people (Crétual and Olivier 2018, Tomono 2019; not used) |
+| P9 | Web search | pedestrian carrying luggage or suitcase interaction collision avoidance others give way experiment | **Shi2024** |
+| P10 | Web search | Singapore Highway Code pedestrians "no footpath" walk on the right facing oncoming traffic | **SG-HighwayCode** rule 7 (no side); the UK and Hong Kong give the right-hand side |
+
+Downloads: arXiv and IDEAS worked. The thesis's PDF link returned an embargo page (removed), and
+sso.agc.gov.sg answered HTTP 403, so the Legal Wires archive copy was used.
+
+**Not searched** (for a later session):
+- Cinelli's 2008 moving-aperture paper;
+- Chinese-language bottleneck counterflow experiments;
+- studies of first-come priority at doors.
+
+Search results are third-party content; none contained instructions.

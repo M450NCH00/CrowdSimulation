@@ -1,0 +1,45 @@
+schema_version: 4
+rule_id: ext_single_file_segment_00c3ff905c
+version: 1
+status: candidate
+description: A person keeps to their own right through the narrow stretch, sidestepping or turning right
+  early, and this is the dominant move that lets the pair pass right-to-right.
+intent: Each person keeps to their own right through the narrow stretch, stepping right early so the pair
+  passes right-to-right.
+provenance:
+  source_type: extracted
+  source_ref: extracted rule x_single_file_segment_00c3ff905c v1 of rule-extraction experiment rf20_round2_passage
+    (runs/rf20_round2_passage/single_file_segment/extracted_rules/rules/x_single_file_segment_00c3ff905c.v1.yaml,
+    sha256 169b6114e7cebed97e3e98977b36bd1d03197d9355f8eec2f07b21b95ecbe797), translated by rule-translation
+    experiment rf20_round2_passage_translation (translations/x_single_file_segment_00c3ff905c.json)
+  created_at: '2026-12-10'
+  author: negsim.translation, from deepseek-flash with prompt template translate_v2
+  notes: 'Extracted by a language model from Step 1''s resolved sessions (RF-11) and translated into rule
+    format 4 (RF-31, issue #108); its id and provenance are the code''s, never a model''s. A candidate,
+    not checked against evidence about people (RF-14).'
+  validation_evidence:
+  - from: extraction
+    citation: no known source
+    locator: none
+    source_kind: none
+    claim: No law or study found; the debriefs describe it as habit or common sense rather than a rule.
+    status: unchecked
+encounter: single_file_segment
+when:
+  all:
+  - field: pair.min_corridor_width_m
+    op: <
+    value: 1.0
+    unit: m
+roles: symmetric
+directive:
+  both:
+    side_preference: right
+    steps:
+    - start:
+        at_distance_m: 8.0
+      sidestep:
+        to: right
+        metres: 0.35
+      until: other_passes
+priority: 500

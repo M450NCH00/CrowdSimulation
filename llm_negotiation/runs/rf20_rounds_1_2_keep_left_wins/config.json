@@ -1,0 +1,187 @@
+{
+  "layer": "rule_set_evaluation",
+  "schema_version": 1,
+  "experiment": {
+    "experiment_name": "rf20_rounds_1_2_keep_left_wins",
+    "description": "Round 1's keep left (RF-64) and round 2's two runnable kept rules (RF-20's extra clearance for an older or aided person, and keep right in the passage), alone and together, and rule_db's hand-written default set as a reference, against plain ORCA on RF-67's five scenarios and on a crowd of 10 + 10 meeting at round 2's 0.8 m passage, realistic and stress. Round 1's keep left outranks round 2's keep right here.\n",
+    "rules": {
+      "ext_head_on_4fbf705e5f": {
+        "from": "runs/rf64_round1_head_on_thinking/rule_db_staging/extracted",
+        "version": 2,
+        "priority": 515,
+        "reason": "[the user's decision of 2026-12-10, issue #76, \"Test both ways\"] Above round 2's keep right (510) where the two say opposite things, so a pair that met as a head-on keeps keep left in the passage; rf20_rounds_1_2.yaml runs the other order. Still below round 2's extra clearance (520)."
+      },
+      "ext_single_file_segment_645ea73d35": {
+        "from": "runs/rf20_round2_passage_translation/rule_db_staging/extracted",
+        "version": 2,
+        "priority": 520,
+        "reason": "[design, issue #76] Above round 2's keep right and round 1's keep left: it applies only when one of the two is older or aided, and the more specific rule wins where both apply; elsewhere the general rule still does."
+      },
+      "ext_single_file_segment_00c3ff905c": {
+        "from": "runs/rf20_round2_passage_translation/rule_db_staging/extracted",
+        "version": 2,
+        "priority": 510,
+        "reason": "[the user's decision of 2026-12-10, issue #76, \"Test both ways\"] Below round 1's keep left (515) in this config; rf20_rounds_1_2.yaml runs the other order (510 over keep left's 500)."
+      }
+    },
+    "left_out": [
+      {
+        "rule": "ext_single_file_segment_9bbc4b7bd9 (RF-20, no stop on the first plan)",
+        "reason": "its sidestep was lost in translation (speed only); it resolved none of its own sessions in the identity check"
+      },
+      {
+        "rule": "ext_single_file_segment_a47cdbdbf9 (RF-20, no signal in the silent condition)",
+        "reason": "not expressible in rule format 4 (communication); only restates the silent condition"
+      },
+      {
+        "rule": "hand_head_on_keep_left_no_speed (RF-67, keep left without its speed)",
+        "reason": "hand-made in RF-67 to test the speed; not an extracted rule of either round"
+      },
+      {
+        "rule": "ext_head_on_ae7801a1cf, ext_head_on_b0351cd81f (RF-64), ext_head_on_01d05eb8ef (RF-59)",
+        "reason": "left out of round 1's rerun (RF-67) for the reasons given there"
+      },
+      {
+        "rule": "ext_head_on_47a47cc01b (RF-59, the right-hand sidestep)",
+        "reason": "run alone in rf20_rounds_1_2.yaml; this config holds only the combined arm in the other order"
+      }
+    ],
+    "arms": [
+      {
+        "name": "rounds_1_2_keep_left_wins",
+        "rules": [
+          "ext_head_on_4fbf705e5f",
+          "ext_single_file_segment_645ea73d35",
+          "ext_single_file_segment_00c3ff905c"
+        ],
+        "database": null,
+        "ruleset": null,
+        "judged": true,
+        "description": "Round 1's keep left and round 2's two rules together; keep left outranks round 2's keep right."
+      }
+    ],
+    "scenarios": [
+      {
+        "name": "bottleneck_realistic",
+        "scenario": "configs/scenarios/corridor_to_bottleneck.yaml",
+        "rotate_people": false,
+        "note": "Two people from opposite ends of a single-file segment, drawn from a realistic crowd (as RF-66's).",
+        "population": "configs/populations/singapore_street_v1.yaml",
+        "population_sha256": "dfd92225553c999a2b5de0400489d100daba6d5fc88900e59860171bfe8b8045",
+        "purpose": "realistic",
+        "pool": 100,
+        "seeds": 30
+      },
+      {
+        "name": "bottleneck_stress",
+        "scenario": "configs/scenarios/corridor_to_bottleneck.yaml",
+        "rotate_people": true,
+        "note": "RF-18's bottleneck, its people (as RF-66's).",
+        "population": "configs/populations/stress_all_factors_v1.yaml",
+        "population_sha256": "1537734fdec24340ff11a4ebf428f7f6d0425cc0a7fef63b2da5f2cf92cf814b",
+        "purpose": "stress"
+      },
+      {
+        "name": "passage_crowd_realistic",
+        "scenario": "configs/scenarios/passage_crowd_v1.yaml",
+        "rotate_people": false,
+        "note": "[issue #76] Round 2's passage (0.8 m wide, 4 m long) met by 10 people from each end, people at sourced shares.",
+        "population": "configs/populations/singapore_street_v1.yaml",
+        "population_sha256": "dfd92225553c999a2b5de0400489d100daba6d5fc88900e59860171bfe8b8045",
+        "purpose": "realistic",
+        "seeds": 30
+      },
+      {
+        "name": "passage_crowd_stress",
+        "scenario": "configs/scenarios/passage_crowd_v1.yaml",
+        "rotate_people": false,
+        "note": "[issue #76] The passage crowd with RF-18's stress people (many with a cane, a suitcase, a phone).",
+        "population": "configs/populations/stress_all_factors_v1.yaml",
+        "population_sha256": "1537734fdec24340ff11a4ebf428f7f6d0425cc0a7fef63b2da5f2cf92cf814b",
+        "purpose": "stress"
+      }
+    ],
+    "baseline": "orca_perturbed_v1",
+    "seed": 30900,
+    "seeds": 10,
+    "people": {
+      "ages": [
+        25,
+        70
+      ],
+      "genders": [
+        "female",
+        "male"
+      ]
+    },
+    "trajectory_stride": 10,
+    "alpha": 0.05,
+    "verdict_rule": 2
+  },
+  "software": {
+    "negsim": "0.1.0"
+  },
+  "created_utc": "2026-12-10T07:30:23+00:00",
+  "git": {
+    "commit": "6604dd6cc2550778f8eb58eea9d12db99cfff341",
+    "dirty": false
+  },
+  "judged_utc": "2026-12-10T07:30:24+00:00",
+  "judged_git": {
+    "commit": "6604dd6cc2550778f8eb58eea9d12db99cfff341",
+    "dirty": false
+  },
+  "copied": [
+    {
+      "file": "rules/ext_head_on_4fbf705e5f.v1.yaml",
+      "from": "runs/rf64_round1_head_on_thinking/rule_db_staging/extracted/rules/ext_head_on_4fbf705e5f.v1.yaml",
+      "sha256": "5303164d34ae9809c964114fb41a059b3f7b085621f2dd1b68c00451589bd1af"
+    },
+    {
+      "file": "rules/ext_head_on_4fbf705e5f.v2.yaml",
+      "from": "runs/rf64_round1_head_on_thinking/rule_db_staging/extracted/rules/ext_head_on_4fbf705e5f.v2.yaml",
+      "sha256": "0f0e9a05ec8c89b7da8126362d1f9cf83fdd71229335c64fe25e995252c8da8b"
+    },
+    {
+      "file": "rules/ext_head_on_4fbf705e5f.v3.yaml",
+      "from": null,
+      "sha256": "668ee291a6df05a8270293d917dd8fadb32f824c1bff96f40182e446a3e45f35",
+      "new_version_of": 2,
+      "priority": 515
+    },
+    {
+      "file": "rules/ext_single_file_segment_645ea73d35.v1.yaml",
+      "from": "runs/rf20_round2_passage_translation/rule_db_staging/extracted/rules/ext_single_file_segment_645ea73d35.v1.yaml",
+      "sha256": "373efaf9b4f634a78ac3263fc532195bb0e514019b3ebda1e3f3f53b89b310fc"
+    },
+    {
+      "file": "rules/ext_single_file_segment_645ea73d35.v2.yaml",
+      "from": "runs/rf20_round2_passage_translation/rule_db_staging/extracted/rules/ext_single_file_segment_645ea73d35.v2.yaml",
+      "sha256": "59289664f52dee0f7178721e5ef5b5ce01e7f9faa72a23e10c81e71dc6e76108"
+    },
+    {
+      "file": "rules/ext_single_file_segment_645ea73d35.v3.yaml",
+      "from": null,
+      "sha256": "cd6fcfbb357cc9b225fc0ce6177732059165f7bd4a5a377408cb7e17f508a990",
+      "new_version_of": 2,
+      "priority": 520
+    },
+    {
+      "file": "rules/ext_single_file_segment_00c3ff905c.v1.yaml",
+      "from": "runs/rf20_round2_passage_translation/rule_db_staging/extracted/rules/ext_single_file_segment_00c3ff905c.v1.yaml",
+      "sha256": "d3f36effc6359ac33127a1e6518c70ab60853548e0ed841d2218ebc9c09ae035"
+    },
+    {
+      "file": "rules/ext_single_file_segment_00c3ff905c.v2.yaml",
+      "from": "runs/rf20_round2_passage_translation/rule_db_staging/extracted/rules/ext_single_file_segment_00c3ff905c.v2.yaml",
+      "sha256": "76df4b6e681ddd60cd6525752938316a05078d9ca8598116a3a3338c5abbe5f7"
+    },
+    {
+      "file": "rules/ext_single_file_segment_00c3ff905c.v3.yaml",
+      "from": null,
+      "sha256": "8e858543eaedd3528eee64de3d66bc1f32e9df708ca144c3c8ada9959b50fd60",
+      "new_version_of": 2,
+      "priority": 510
+    }
+  ]
+}

@@ -1,0 +1,45 @@
+schema_version: 4
+rule_id: ext_single_file_segment_9bbc4b7bd9
+version: 1
+status: candidate
+description: People do not stop or back up on their first plan; they slow (or keep their speed) and sidestep,
+  resolving the conflict by one of them giving way later in the encounter.
+intent: Neither person stops or backs up on the first plan; both slow down and sidestep so the conflict
+  is resolved later in the encounter.
+provenance:
+  source_type: extracted
+  source_ref: extracted rule x_single_file_segment_9bbc4b7bd9 v1 of rule-extraction experiment rf20_round2_passage
+    (runs/rf20_round2_passage/single_file_segment/extracted_rules/rules/x_single_file_segment_9bbc4b7bd9.v1.yaml,
+    sha256 a2ca1ad8921c2c3fe18f6bb39f5f86cdeedc0e83b36fdf2db6f3cb7ce76edd62), translated by rule-translation
+    experiment rf20_round2_passage_translation (translations/x_single_file_segment_9bbc4b7bd9.json)
+  created_at: '2026-12-10'
+  author: negsim.translation, from deepseek-flash with prompt template translate_v2
+  notes: 'Extracted by a language model from Step 1''s resolved sessions (RF-11) and translated into rule
+    format 4 (RF-31, issue #108); its id and provenance are the code''s, never a model''s. A candidate,
+    not checked against evidence about people (RF-14).'
+  validation_evidence:
+  - from: extraction
+    citation: Fruin, Pedestrian Planning and Design
+    locator: chapter on walking behaviour and conflict avoidance
+    source_kind: published_study
+    claim: Pedestrians avoid head-on conflict by lateral offset and speed adjustment before stopping;
+      stopping is a last resort.
+    status: unchecked
+encounter: single_file_segment
+when:
+  all:
+  - field: pair.min_corridor_width_m
+    op: <
+    value: 1.0
+    unit: m
+roles: symmetric
+directive:
+  both:
+    speed_scale: 0.9
+    steps:
+    - start:
+        at_distance_m: 3.0
+      speed_mps: 1.0
+      until:
+        at_distance_m: 0.5
+priority: 500

@@ -1,0 +1,58 @@
+# Issue #76 (RF-20), tasks 2 and 3: translate RF-20's kept rules (round 2, the narrow passage, extracted from RF-68's
+# 33 resolved sessions by the user's decision although the round failed its gate) into rule format 4, then replay
+# them on their Step 1 sessions (the identity check) and screen them in a crowd. RF-64's config
+# (configs/translation/rf64_round1_head_on_thinking.yaml), itself RF-59's and RF-31's, with only the extraction, the
+# experiment name and the cap changed, so that the runs compare. The experiment name differs from the extraction's
+# (rf20_round2_passage), so that the budget guard counts only the translation's own calls against its cap.
+#
+#   python run_experiment.py configs/translation/rf20_round2_passage.yaml --plan
+#   python run_experiment.py configs/translation/rf20_round2_passage.yaml --out runs_mock/rf20_translation   # mock rehearsal
+#
+# PAID RUN: approved by the user for issue #76's translation only, 2026-12-09, cap USD 0.05 (CLAUDE.md, pending
+# item 1), off-peak, one rule first as a pilot.
+# This config names the mock client; the paid run is (first with --limit 1, the pilot)
+#   python run_experiment.py configs/translation/rf20_round2_passage.yaml --client deepseek --confirm
+schema_version: 1
+layer: rule_translation
+experiment_name: rf20_round2_passage_translation
+description: >-
+  RF-20, round 2 (the narrow passage, met from its two ends): RF-20's kept rules (candidate, found in 2 or 3
+  of 3 extraction runs from RF-68's resolved sessions), each translated once into rule format 4, validated,
+  written with its references unchecked, run alone in ORCA (with its steps, if it has any) on the Step 1
+  sessions it was extracted from (the identity check), and screened alone in the two-way flow, whose people
+  are given canes, suitcases, phones and assertiveness in turn.
+
+extraction: runs/rf20_round2_passage
+statuses: [candidate]        # RF-20's four; RF-11's rule: no unstable rule is passed on
+
+template: translate_v2
+
+llm:
+  client: mock
+  mock_policy: translate_rehearsal_v2
+  model: deepseek-flash      # the extractor's and RF-12's translator's model
+  temperature: 0.0           # [placeholder] one translation per rule: the model's most likely, not a random sample (as RF-12)
+  max_tokens: 2500           # [placeholder] a format 4 rule with steps is longer than a format 3 one (RF-12: 1,500)
+  thinking: disabled
+  transport_retries: 0       # one send per attempt; a transport failure aborts the translation, which a rerun redoes
+
+budget:
+  cap_usd: 0.05              # the cap CLAUDE.md records for #76's translation (approved by the user, 2026-12-09); the worst case is 0.044
+  ledger: spend_ledger.jsonl
+
+identity:
+  enabled: true              # task 2: on the Step 1 sessions each rule was extracted from
+
+screening:
+  enabled: true              # task 3: one rule at a time, as RF-12
+  scenario: configs/scenarios/bidirectional_flow.yaml
+  baseline: orca_perturbed_v1
+  seed: 30900
+  repeats: 2
+  ages: [25, 70]             # round 1's two ages (RF-10's design), as RF-12
+  genders: [female, male]
+  factors:                   # [design] so that a format 4 rule reading them can apply in the crowd
+    mobility_aid: [none, cane]
+    load: [none, large_suitcase]
+    distraction: [none, phone]
+    assertiveness: [gives_way, holds_ground]

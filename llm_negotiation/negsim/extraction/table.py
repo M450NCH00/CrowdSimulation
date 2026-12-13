@@ -32,6 +32,12 @@ cell, so that a rule does not claim certainty there.
 anything is shown to the extractor. It is by session, so both people of a held-out session are
 held out.
 
+**Every repeat** (issue #76, RF-20): a config may pool every repeat of each cell, not only the
+first (``sessions.repeats: all``), so that a round whose first runs resolve few sessions still has
+enough to extract from. The gate is still computed on the first runs alone. The split is then by
+cell (``by_cell``): a seeded 25% of the cells with a resolved session is held out with every one of
+their repeats, so that no repeat of a held-out cell is shown to the extractor.
+
 Standard library only, as the rest of negsim.
 """
 
@@ -172,9 +178,10 @@ def read_source(folder: Path | str) -> Source:
     return Source(folder, config, rows)
 
 
-def is_design_row(row: Mapping[str, str]) -> bool:
-    """The first run of a cell, not in a counterfactual pair (``analysis.gate.design_rows``)."""
-    return str(row.get("repeat", "1")) == "1" and not row.get("pair_id")
+def is_design_row(row: Mapping[str, str], all_repeats: bool = False) -> bool:
+    """The first run of a cell, not in a counterfactual pair (``analysis.gate.design_rows``); with
+    ``all_repeats`` (issue #76), every run of a cell, still not in a counterfactual pair."""
+    return (all_repeats or str(row.get("repeat", "1")) == "1") and not row.get("pair_id")
 
 
 @dataclass(frozen=True)
@@ -202,12 +209,13 @@ class Session:
         return self.completed and self.row["resolved_plan_only"] == "True"
 
 
-def pooled_sessions(sources: Sequence[Source]) -> list[Session]:
-    """Every design session of every source, refusing a session id found twice."""
+def pooled_sessions(sources: Sequence[Source], all_repeats: bool = False) -> list[Session]:
+    """Every design session of every source (every repeat with ``all_repeats``), refusing a session
+    id found twice."""
     sessions, seen = [], {}
     for source in sources:
         for row in source.rows:
-            if not is_design_row(row):
+            if not is_design_row(row, all_repeats):
                 continue
             if row["session_id"] in seen:
                 raise ExtractionInputError(f"session {row['session_id']} is in both {seen[row['session_id']]} and {source.folder}")
@@ -475,25 +483,32 @@ class Tables:
         return column_set(self.column_set)[1]
 
 
-def held_out_split(sessions: Sequence[Session], share: float, seed: int) -> tuple[list[Session], list[Session]]:
-    """The seeded split of resolved sessions into (main, held out), by session id order."""
+def held_out_split(sessions: Sequence[Session], share: float, seed: int, by_cell: bool = False) -> tuple[list[Session], list[Session]]:
+    """The seeded split of resolved sessions into (main, held out), by session id order; with
+    ``by_cell`` (issue #76), whole cells (a session id without its ``_r<n>``) are held out."""
     if not 0.0 <= share < 1.0:
         raise ConfigError(f"held_out.share: from 0 up to (not including) 1, got {share}")
     ordered = sorted(sessions, key=lambda session: session.session_id)
+    if by_cell:
+        cells = sorted({repeat_group(session.session_id) for session in ordered})
+        k = int(math.floor(len(cells) * share + 0.5))
+        held = set(random.Random(seed).sample(cells, k))
+        return ([s for s in ordered if repeat_group(s.session_id) not in held],
+                [s for s in ordered if repeat_group(s.session_id) in held])
     k = int(math.floor(len(ordered) * share + 0.5))
     chosen = set(random.Random(seed).sample([session.session_id for session in ordered], k))
     return [s for s in ordered if s.session_id not in chosen], [s for s in ordered if s.session_id in chosen]
 
 
 def build_tables(sessions: Sequence[Session], sources: Sequence[Source], encounter_type: str, share: float, seed: int,
-                 columns: int = 1) -> Tables:
+                 columns: int = 1, by_cell: bool = False) -> Tables:
     """The main and held-out agent tables and the failed sessions of one encounter type
-    (``columns``: the template's column set)."""
+    (``columns``: the template's column set; ``by_cell``: the split holds out whole cells)."""
     column_set(columns)
     mine = [session for session in sessions if session.encounter_type == encounter_type and session.completed]
     resolved = [session for session in mine if session.resolved]
     failed = sorted((session for session in mine if not session.resolved), key=lambda s: s.session_id)
-    main, held = held_out_split(resolved, share, seed)
+    main, held = held_out_split(resolved, share, seed, by_cell)
     order = sorted(mine, key=lambda s: (CONDITIONS.index(s.condition) if s.condition in CONDITIONS else 99, s.session_id))
     width = max(3, len(str(len(order))))
     label = {session.session_id: f"S{index:0{width}d}" for index, session in enumerate(order, start=1)}

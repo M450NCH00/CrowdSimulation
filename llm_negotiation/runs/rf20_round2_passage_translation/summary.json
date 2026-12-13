@@ -1,0 +1,1307 @@
+{
+  "experiment": "rf20_round2_passage_translation",
+  "status": "completed",
+  "client": "deepseek",
+  "rule_schema_version": 4,
+  "extraction": {
+    "folder": "runs/rf20_round2_passage",
+    "experiment": "rf20_round2_passage",
+    "statuses": [
+      "candidate"
+    ]
+  },
+  "rules": [
+    {
+      "extracted_rule_id": "x_single_file_segment_00c3ff905c",
+      "encounter_type": "single_file_segment",
+      "rule": "A person keeps to their own right through the narrow stretch, sidestepping or turning right early, and this is the dominant move that lets the pair pass right-to-right.",
+      "extracted_status": "candidate",
+      "extracted_category": "valid",
+      "extraction_stability": "2/3",
+      "target": "first_side",
+      "needs_communication": false,
+      "factor_losses": [
+        {
+          "column": "condition",
+          "status": "communication",
+          "field": "whether the two could signal or talk"
+        },
+        {
+          "column": "geometry",
+          "status": "no_field",
+          "field": "the layout (how far apart the two walking lines are): no format 3 field"
+        },
+        {
+          "column": "first_decision_distance_m",
+          "status": "readable",
+          "field": "pair.distance_m, in a condition"
+        },
+        {
+          "column": "other_speed_mps",
+          "status": "readable",
+          "field": "agent.speed_mps (the present speed), in a role by a condition or an order"
+        },
+        {
+          "column": "speed_vs_other",
+          "status": "readable",
+          "field": "roles by ordering agent.speed_mps (by: field, order, tie_within)"
+        },
+        {
+          "column": "own_mobility_aid",
+          "status": "readable",
+          "field": "mobility_aid (agent. in a role by a condition; either., both. in a condition)"
+        },
+        {
+          "column": "other_mobility_aid",
+          "status": "readable",
+          "field": "mobility_aid (agent. in a role by a condition; either., both. in a condition)"
+        },
+        {
+          "column": "own_distraction",
+          "status": "readable",
+          "field": "distraction (agent. in a role by a condition; either., both. in a condition)"
+        },
+        {
+          "column": "other_distraction",
+          "status": "readable",
+          "field": "distraction (agent. in a role by a condition; either., both. in a condition)"
+        },
+        {
+          "column": "own_assertiveness",
+          "status": "readable",
+          "field": "self.assertiveness, in the person's own-only condition"
+        },
+        {
+          "column": "own_load",
+          "status": "readable",
+          "field": "load (agent. in a role by a condition; either., both. in a condition)"
+        },
+        {
+          "column": "cell_stability",
+          "status": "behaviour",
+          "field": "what a person did or what happened"
+        }
+      ],
+      "action_flags": [],
+      "outcome": "completed",
+      "category": "valid",
+      "message": "loads, and both people can see everything it reads",
+      "lost": [
+        {
+          "part": "sidesteps right by 0.2-0.5 m, or turns right 10-15 degrees",
+          "kind": "turn",
+          "how": "approximated"
+        },
+        {
+          "part": "first decision at 8.0 m",
+          "kind": "start",
+          "how": "approximated"
+        },
+        {
+          "part": "held until the other passes",
+          "kind": "duration",
+          "how": "approximated"
+        },
+        {
+          "part": "condition: silent, non_verbal or talk",
+          "kind": "condition",
+          "how": "left_out"
+        },
+        {
+          "part": "geometry: the layout of the place in this session",
+          "kind": "condition",
+          "how": "left_out"
+        },
+        {
+          "part": "other_speed_mps and speed_vs_other",
+          "kind": "condition",
+          "how": "left_out"
+        },
+        {
+          "part": "own_mobility_aid, other_mobility_aid, own_distraction, other_distraction",
+          "kind": "condition",
+          "how": "left_out"
+        },
+        {
+          "part": "own_assertiveness, own_load",
+          "kind": "condition",
+          "how": "left_out"
+        },
+        {
+          "part": "cell_stability (coin_flip, stable, untested)",
+          "kind": "condition",
+          "how": "left_out"
+        },
+        {
+          "part": "Sessions resolved on the left show the rule is not universal",
+          "kind": "other",
+          "how": "left_out"
+        },
+        {
+          "part": "keeping right alone does not resolve; deadlocks, collisions and near-misses remain",
+          "kind": "other",
+          "how": "left_out"
+        }
+      ],
+      "note": "The rule is written as a symmetric single-file rule in which both keep right and sidestep right early, since the format cannot read the session's condition, geometry, speeds, aids, distraction, assertiveness, load or cell stability. The sidestep distance and start distance are approximated to the nearest values the format allows.",
+      "review_flags": [],
+      "loader_category": null,
+      "fields": [
+        "pair.min_corridor_width_m"
+      ],
+      "ignored_metadata": {},
+      "extraction": {
+        "experiment": "rf20_round2_passage",
+        "rule_id": "x_single_file_segment_00c3ff905c",
+        "version": 1,
+        "file": "runs/rf20_round2_passage/single_file_segment/extracted_rules/rules/x_single_file_segment_00c3ff905c.v1.yaml",
+        "sha256": "169b6114e7cebed97e3e98977b36bd1d03197d9355f8eec2f07b21b95ecbe797",
+        "status": "candidate",
+        "category": "valid",
+        "extraction_stability": "2/3",
+        "target": "first_side",
+        "held_out_accuracy": 0.7222,
+        "baseline_accuracy": 0.7222,
+        "beats_baseline": false
+      },
+      "cost_usd": 0.000515916,
+      "runnable_in_orca": true,
+      "staged_rule_id": "ext_single_file_segment_00c3ff905c",
+      "staged_file": "rule_db_staging/extracted/rules/ext_single_file_segment_00c3ff905c.v1.yaml",
+      "translated_rule": {
+        "encounter": "single_file_segment",
+        "when": {
+          "all": [
+            {
+              "field": "pair.min_corridor_width_m",
+              "op": "<",
+              "value": 1.0,
+              "unit": "m"
+            }
+          ]
+        },
+        "roles": "symmetric",
+        "directive": {
+          "both": {
+            "side_preference": "right",
+            "steps": [
+              {
+                "start": {
+                  "at_distance_m": 8.0
+                },
+                "sidestep": {
+                  "to": "right",
+                  "metres": 0.35
+                },
+                "until": "other_passes"
+              }
+            ]
+          }
+        },
+        "priority": 500,
+        "intent": "Each person keeps to their own right through the narrow stretch, stepping right early so the pair passes right-to-right."
+      },
+      "screening_version": 2,
+      "screening": [
+        {
+          "kind": "replay",
+          "experiment": "rf20_round2_passage_translation",
+          "scenario": "step1_sessions:single_file_segment",
+          "baseline": "plain_orca",
+          "case_id": null,
+          "seeds": [
+            68201
+          ],
+          "screened_utc": "2026-12-10T04:04:50+00:00",
+          "verdict": "recorded",
+          "reasons": [],
+          "results": {
+            "identity": {
+              "sessions": 24,
+              "plain_not_the_recorded_run": 0,
+              "trusted": 24,
+              "rule_matched": 24,
+              "all": {
+                "n": 24,
+                "rule_reproduces": 0.6667,
+                "rule_same_first": 0.7083,
+                "rule_same_sides": 0.8333,
+                "rule_resolved": 0.0,
+                "plain_reproduces": 0.0417,
+                "plain_same_first": 0.75,
+                "plain_same_sides": 0.125,
+                "plain_resolved": 0.0
+              },
+              "matched": {
+                "n": 24,
+                "rule_reproduces": 0.6667,
+                "rule_same_first": 0.7083,
+                "rule_same_sides": 0.8333,
+                "rule_resolved": 0.0,
+                "plain_reproduces": 0.0417,
+                "plain_same_first": 0.75,
+                "plain_same_sides": 0.125,
+                "plain_resolved": 0.0
+              }
+            },
+            "rows": "identity/ext_single_file_segment_00c3ff905c.csv",
+            "sessions_from": "x_single_file_segment_00c3ff905c"
+          }
+        },
+        {
+          "kind": "crowd",
+          "experiment": "rf20_round2_passage_translation",
+          "scenario": "bidirectional_flow",
+          "baseline": "orca_perturbed_v1",
+          "case_id": null,
+          "seeds": [
+            30901,
+            30902
+          ],
+          "screened_utc": "2026-12-10T04:07:24+00:00",
+          "verdict": "passed",
+          "reasons": [],
+          "results": {
+            "settings": {
+              "scenario": "configs/scenarios/bidirectional_flow.yaml",
+              "baseline": "orca_perturbed_v1",
+              "seed": 30900,
+              "repeats": 2,
+              "scenario_overrides": {}
+            },
+            "summary": {
+              "gridlocked_runs": 0,
+              "baseline_gridlocked_runs": 0,
+              "collision_episodes": [
+                86,
+                68
+              ],
+              "baseline_collision_episodes": [
+                86,
+                68
+              ],
+              "throughput_agents_per_min": [
+                115.3846,
+                75.662
+              ],
+              "baseline_throughput_agents_per_min": [
+                115.3846,
+                75.662
+              ],
+              "rule_fired": [
+                0,
+                0
+              ]
+            },
+            "per_seed": [
+              {
+                "seed": 30901,
+                "baseline": {
+                  "status": "completed",
+                  "gridlocked": false,
+                  "arrived": 100,
+                  "n_agents": 100,
+                  "sim_time_s": 52.0,
+                  "makespan_s": 52.0,
+                  "mean_time_to_goal_s": 35.029,
+                  "throughput_agents_per_min": 115.3846,
+                  "collision_episodes": 86,
+                  "max_overlap_m": 0.02397,
+                  "near_misses": 794,
+                  "yield_events": 19,
+                  "pair_exposure_time_s": 1544.8,
+                  "tiers": {
+                    "T0": 3043,
+                    "T1": 28,
+                    "T2": 997,
+                    "T3": 710,
+                    "T4": 81
+                  },
+                  "rule_fired": 0
+                },
+                "rule": {
+                  "status": "completed",
+                  "gridlocked": false,
+                  "arrived": 100,
+                  "n_agents": 100,
+                  "sim_time_s": 52.0,
+                  "makespan_s": 52.0,
+                  "mean_time_to_goal_s": 35.029,
+                  "throughput_agents_per_min": 115.3846,
+                  "collision_episodes": 86,
+                  "max_overlap_m": 0.02397,
+                  "near_misses": 794,
+                  "yield_events": 19,
+                  "pair_exposure_time_s": 1544.8,
+                  "tiers": {
+                    "T0": 3043,
+                    "T1": 28,
+                    "T2": 997,
+                    "T3": 710,
+                    "T4": 81
+                  },
+                  "rule_fired": 0
+                },
+                "folders": {
+                  "baseline": "screening/baseline/001_base_r1",
+                  "rule": "screening/ext_single_file_segment_00c3ff905c/001_base_r1"
+                }
+              },
+              {
+                "seed": 30902,
+                "baseline": {
+                  "status": "completed",
+                  "gridlocked": false,
+                  "arrived": 100,
+                  "n_agents": 100,
+                  "sim_time_s": 79.3,
+                  "makespan_s": 79.3,
+                  "mean_time_to_goal_s": 34.745,
+                  "throughput_agents_per_min": 75.662,
+                  "collision_episodes": 68,
+                  "max_overlap_m": 0.011365,
+                  "near_misses": 719,
+                  "yield_events": 3,
+                  "pair_exposure_time_s": 1548.0,
+                  "tiers": {
+                    "T0": 3947,
+                    "T1": 57,
+                    "T2": 107,
+                    "T3": 655,
+                    "T4": 62
+                  },
+                  "rule_fired": 0
+                },
+                "rule": {
+                  "status": "completed",
+                  "gridlocked": false,
+                  "arrived": 100,
+                  "n_agents": 100,
+                  "sim_time_s": 79.3,
+                  "makespan_s": 79.3,
+                  "mean_time_to_goal_s": 34.745,
+                  "throughput_agents_per_min": 75.662,
+                  "collision_episodes": 68,
+                  "max_overlap_m": 0.011365,
+                  "near_misses": 719,
+                  "yield_events": 3,
+                  "pair_exposure_time_s": 1548.0,
+                  "tiers": {
+                    "T0": 3947,
+                    "T1": 57,
+                    "T2": 107,
+                    "T3": 655,
+                    "T4": 62
+                  },
+                  "rule_fired": 0
+                },
+                "folders": {
+                  "baseline": "screening/baseline/002_base_r2",
+                  "rule": "screening/ext_single_file_segment_00c3ff905c/002_base_r2"
+                }
+              }
+            ],
+            "same_runs_as": null
+          }
+        }
+      ]
+    },
+    {
+      "extracted_rule_id": "x_single_file_segment_645ea73d35",
+      "encounter_type": "single_file_segment",
+      "rule": "When the other person is clearly slower, older, using a cane, pulling a suitcase, or looking at a phone, the other person is given extra clearance, i.e. the one giving way moves further to their side (0.15-0.6 m) and drops speed to about 0.3-1.0 m/s.",
+      "extracted_status": "candidate",
+      "extracted_category": "valid",
+      "extraction_stability": "2/3",
+      "target": "first_slowed",
+      "needs_communication": false,
+      "factor_losses": [
+        {
+          "column": "other_age",
+          "status": "readable",
+          "field": "age (either., both., agent.; pair.age_difference_years)"
+        },
+        {
+          "column": "other_mobility_aid",
+          "status": "readable",
+          "field": "mobility_aid (agent. in a role by a condition; either., both. in a condition)"
+        },
+        {
+          "column": "other_load",
+          "status": "readable",
+          "field": "load (agent. in a role by a condition; either., both. in a condition)"
+        },
+        {
+          "column": "other_distraction",
+          "status": "readable",
+          "field": "distraction (agent. in a role by a condition; either., both. in a condition)"
+        },
+        {
+          "column": "condition",
+          "status": "communication",
+          "field": "whether the two could signal or talk"
+        },
+        {
+          "column": "geometry",
+          "status": "no_field",
+          "field": "the layout (how far apart the two walking lines are): no format 3 field"
+        }
+      ],
+      "action_flags": [],
+      "outcome": "completed",
+      "category": "valid",
+      "message": "loads, and both people can see everything it reads",
+      "lost": [
+        {
+          "part": "own_mobility_aid = none (the giving-way person must not themselves use a cane)",
+          "kind": "condition",
+          "how": "left_out"
+        },
+        {
+          "part": "the other person is clearly slower",
+          "kind": "condition",
+          "how": "left_out"
+        },
+        {
+          "part": "the other person's age as this person was told it (other_age = 70, or not_told)",
+          "kind": "condition",
+          "how": "approximated"
+        },
+        {
+          "part": "the other's cane/load/phone as this person was told it (not_seen when not told)",
+          "kind": "condition",
+          "how": "approximated"
+        },
+        {
+          "part": "condition: silent, non_verbal or talk",
+          "kind": "condition",
+          "how": "left_out"
+        },
+        {
+          "part": "geometry: the layout of the place in this session",
+          "kind": "condition",
+          "how": "left_out"
+        },
+        {
+          "part": "sidestep 0.15-0.6 m to own side",
+          "kind": "turn",
+          "how": "approximated"
+        },
+        {
+          "part": "slowing to 0.3-1.0 m/s",
+          "kind": "speed",
+          "how": "approximated"
+        },
+        {
+          "part": "by the time the other is 0.8-2.0 m away",
+          "kind": "start",
+          "how": "approximated"
+        },
+        {
+          "part": "measured passing_side = right",
+          "kind": "other",
+          "how": "approximated"
+        },
+        {
+          "part": "exception: when the giving-way person is themselves urgent and holds_ground, they keep right and do not slow on the first plan",
+          "kind": "condition",
+          "how": "left_out"
+        },
+        {
+          "part": "exception: row 13 and row 1 show the older/cane user moving right rather than the younger person, the roles reversing",
+          "kind": "other",
+          "how": "left_out"
+        },
+        {
+          "part": "coin-flip cells cover most of these rows: do not claim certainty",
+          "kind": "other",
+          "how": "left_out"
+        }
+      ],
+      "note": "The rule is written as a single-file-segment rule in which the person with the cane, suitcase, phone or age 70 is the leader and the other gives way on the right with extra clearance, a sidestep and a slower speed. The told-about factors, the urgency/holds-ground exception and the role reversals cannot be expressed and are listed as lost.",
+      "review_flags": [],
+      "loader_category": null,
+      "fields": [
+        "pair.min_corridor_width_m",
+        "agent.mobility_aid",
+        "agent.load",
+        "agent.distraction",
+        "agent.age"
+      ],
+      "ignored_metadata": {},
+      "extraction": {
+        "experiment": "rf20_round2_passage",
+        "rule_id": "x_single_file_segment_645ea73d35",
+        "version": 1,
+        "file": "runs/rf20_round2_passage/single_file_segment/extracted_rules/rules/x_single_file_segment_645ea73d35.v1.yaml",
+        "sha256": "8738b644236c4814113a3d01493958df438905c26f522ce725a7339475365e80",
+        "status": "candidate",
+        "category": "valid",
+        "extraction_stability": "2/3",
+        "target": "first_slowed",
+        "held_out_accuracy": 0.6667,
+        "baseline_accuracy": 0.5,
+        "beats_baseline": true
+      },
+      "cost_usd": 0.000641184,
+      "runnable_in_orca": true,
+      "staged_rule_id": "ext_single_file_segment_645ea73d35",
+      "staged_file": "rule_db_staging/extracted/rules/ext_single_file_segment_645ea73d35.v1.yaml",
+      "translated_rule": {
+        "encounter": "single_file_segment",
+        "when": {
+          "all": [
+            {
+              "field": "pair.min_corridor_width_m",
+              "op": "<",
+              "value": 1.0,
+              "unit": "m"
+            }
+          ]
+        },
+        "roles": {
+          "by_condition": {
+            "when": {
+              "any": [
+                {
+                  "field": "agent.mobility_aid",
+                  "op": "==",
+                  "value": "cane"
+                },
+                {
+                  "field": "agent.load",
+                  "op": "==",
+                  "value": "large_suitcase"
+                },
+                {
+                  "field": "agent.distraction",
+                  "op": "==",
+                  "value": "phone"
+                },
+                {
+                  "field": "agent.age",
+                  "op": ">=",
+                  "value": 70,
+                  "unit": "years"
+                }
+              ]
+            },
+            "assign": [
+              "assisted",
+              "giver"
+            ],
+            "tie": "no_match"
+          }
+        },
+        "directive": {
+          "assisted": {
+            "passage_order": "leader"
+          },
+          "giver": {
+            "passage_order": "follower",
+            "side_preference": "right",
+            "clearance_margin": 0.4,
+            "steps": [
+              {
+                "start": {
+                  "at_distance_m": 2.0
+                },
+                "sidestep": {
+                  "to": "right",
+                  "metres": 0.4
+                },
+                "speed_mps": 0.6,
+                "until": "other_passes"
+              }
+            ]
+          }
+        },
+        "priority": 500,
+        "expiry": "passed",
+        "intent": "Give extra room and slow down for a slower, older, cane-using, suitcase-pulling or phone-distracted person coming the other way."
+      },
+      "screening_version": 2,
+      "screening": [
+        {
+          "kind": "replay",
+          "experiment": "rf20_round2_passage_translation",
+          "scenario": "step1_sessions:single_file_segment",
+          "baseline": "plain_orca",
+          "case_id": null,
+          "seeds": [
+            68201
+          ],
+          "screened_utc": "2026-12-10T04:08:02+00:00",
+          "verdict": "recorded",
+          "reasons": [],
+          "results": {
+            "identity": {
+              "sessions": 24,
+              "plain_not_the_recorded_run": 0,
+              "trusted": 24,
+              "rule_matched": 22,
+              "all": {
+                "n": 24,
+                "rule_reproduces": 0.6667,
+                "rule_same_first": 0.75,
+                "rule_same_sides": 0.7917,
+                "rule_resolved": 0.9167,
+                "plain_reproduces": 0.0417,
+                "plain_same_first": 0.75,
+                "plain_same_sides": 0.125,
+                "plain_resolved": 0.0
+              },
+              "matched": {
+                "n": 22,
+                "rule_reproduces": 0.7273,
+                "rule_same_first": 0.7727,
+                "rule_same_sides": 0.8636,
+                "rule_resolved": 1.0,
+                "plain_reproduces": 0.0455,
+                "plain_same_first": 0.7727,
+                "plain_same_sides": 0.1364,
+                "plain_resolved": 0.0
+              }
+            },
+            "rows": "identity/ext_single_file_segment_645ea73d35.csv",
+            "sessions_from": "x_single_file_segment_645ea73d35"
+          }
+        },
+        {
+          "kind": "crowd",
+          "experiment": "rf20_round2_passage_translation",
+          "scenario": "bidirectional_flow",
+          "baseline": "orca_perturbed_v1",
+          "case_id": null,
+          "seeds": [
+            30901,
+            30902
+          ],
+          "screened_utc": "2026-12-10T04:10:16+00:00",
+          "verdict": "passed",
+          "reasons": [],
+          "results": {
+            "settings": {
+              "scenario": "configs/scenarios/bidirectional_flow.yaml",
+              "baseline": "orca_perturbed_v1",
+              "seed": 30900,
+              "repeats": 2,
+              "scenario_overrides": {}
+            },
+            "summary": {
+              "gridlocked_runs": 0,
+              "baseline_gridlocked_runs": 0,
+              "collision_episodes": [
+                86,
+                68
+              ],
+              "baseline_collision_episodes": [
+                86,
+                68
+              ],
+              "throughput_agents_per_min": [
+                115.3846,
+                75.662
+              ],
+              "baseline_throughput_agents_per_min": [
+                115.3846,
+                75.662
+              ],
+              "rule_fired": [
+                0,
+                0
+              ]
+            },
+            "per_seed": [
+              {
+                "seed": 30901,
+                "baseline": {
+                  "status": "completed",
+                  "gridlocked": false,
+                  "arrived": 100,
+                  "n_agents": 100,
+                  "sim_time_s": 52.0,
+                  "makespan_s": 52.0,
+                  "mean_time_to_goal_s": 35.029,
+                  "throughput_agents_per_min": 115.3846,
+                  "collision_episodes": 86,
+                  "max_overlap_m": 0.02397,
+                  "near_misses": 794,
+                  "yield_events": 19,
+                  "pair_exposure_time_s": 1544.8,
+                  "tiers": {
+                    "T0": 3043,
+                    "T1": 28,
+                    "T2": 997,
+                    "T3": 710,
+                    "T4": 81
+                  },
+                  "rule_fired": 0
+                },
+                "rule": {
+                  "status": "completed",
+                  "gridlocked": false,
+                  "arrived": 100,
+                  "n_agents": 100,
+                  "sim_time_s": 52.0,
+                  "makespan_s": 52.0,
+                  "mean_time_to_goal_s": 35.029,
+                  "throughput_agents_per_min": 115.3846,
+                  "collision_episodes": 86,
+                  "max_overlap_m": 0.02397,
+                  "near_misses": 794,
+                  "yield_events": 19,
+                  "pair_exposure_time_s": 1544.8,
+                  "tiers": {
+                    "T0": 3043,
+                    "T1": 28,
+                    "T2": 997,
+                    "T3": 710,
+                    "T4": 81
+                  },
+                  "rule_fired": 0
+                },
+                "folders": {
+                  "baseline": "screening/baseline/001_base_r1",
+                  "rule": "screening/ext_single_file_segment_645ea73d35/001_base_r1"
+                }
+              },
+              {
+                "seed": 30902,
+                "baseline": {
+                  "status": "completed",
+                  "gridlocked": false,
+                  "arrived": 100,
+                  "n_agents": 100,
+                  "sim_time_s": 79.3,
+                  "makespan_s": 79.3,
+                  "mean_time_to_goal_s": 34.745,
+                  "throughput_agents_per_min": 75.662,
+                  "collision_episodes": 68,
+                  "max_overlap_m": 0.011365,
+                  "near_misses": 719,
+                  "yield_events": 3,
+                  "pair_exposure_time_s": 1548.0,
+                  "tiers": {
+                    "T0": 3947,
+                    "T1": 57,
+                    "T2": 107,
+                    "T3": 655,
+                    "T4": 62
+                  },
+                  "rule_fired": 0
+                },
+                "rule": {
+                  "status": "completed",
+                  "gridlocked": false,
+                  "arrived": 100,
+                  "n_agents": 100,
+                  "sim_time_s": 79.3,
+                  "makespan_s": 79.3,
+                  "mean_time_to_goal_s": 34.745,
+                  "throughput_agents_per_min": 75.662,
+                  "collision_episodes": 68,
+                  "max_overlap_m": 0.011365,
+                  "near_misses": 719,
+                  "yield_events": 3,
+                  "pair_exposure_time_s": 1548.0,
+                  "tiers": {
+                    "T0": 3947,
+                    "T1": 57,
+                    "T2": 107,
+                    "T3": 655,
+                    "T4": 62
+                  },
+                  "rule_fired": 0
+                },
+                "folders": {
+                  "baseline": "screening/baseline/002_base_r2",
+                  "rule": "screening/ext_single_file_segment_645ea73d35/002_base_r2"
+                }
+              }
+            ],
+            "same_runs_as": null
+          }
+        }
+      ]
+    },
+    {
+      "extracted_rule_id": "x_single_file_segment_9bbc4b7bd9",
+      "encounter_type": "single_file_segment",
+      "rule": "People do not stop or back up on their first plan; they slow (or keep their speed) and sidestep, resolving the conflict by one of them giving way later in the encounter.",
+      "extracted_status": "candidate",
+      "extracted_category": "valid",
+      "extraction_stability": "2/3",
+      "target": "first_stopped",
+      "needs_communication": false,
+      "factor_losses": [
+        {
+          "column": "condition",
+          "status": "communication",
+          "field": "whether the two could signal or talk"
+        },
+        {
+          "column": "first_decision_distance_m",
+          "status": "readable",
+          "field": "pair.distance_m, in a condition"
+        },
+        {
+          "column": "first_slowed",
+          "status": "behaviour",
+          "field": "what a person did or what happened"
+        },
+        {
+          "column": "stopped",
+          "status": "behaviour",
+          "field": "what a person did or what happened"
+        }
+      ],
+      "action_flags": [],
+      "outcome": "completed",
+      "category": "valid",
+      "message": "loads, and both people can see everything it reads",
+      "lost": [
+        {
+          "part": "first decision at 8.0 m",
+          "kind": "start",
+          "how": "approximated"
+        },
+        {
+          "part": "first_slowed = yes in 40 of 48 (not always)",
+          "kind": "condition",
+          "how": "approximated"
+        },
+        {
+          "part": "slowing begins on the first plan or at the pinch point (at_distance_m 0.5-3.0)",
+          "kind": "start",
+          "how": "approximated"
+        },
+        {
+          "part": "to 0.9-1.1 m/s",
+          "kind": "speed",
+          "how": "approximated"
+        },
+        {
+          "part": "sidestep",
+          "kind": "turn",
+          "how": "left_out"
+        },
+        {
+          "part": "resolving the conflict by one of them giving way later in the encounter",
+          "kind": "other",
+          "how": "left_out"
+        },
+        {
+          "part": "measured stopped = yes in about 34/48 rows, later in the stretch",
+          "kind": "duration",
+          "how": "left_out"
+        },
+        {
+          "part": "condition: silent, non_verbal or talk",
+          "kind": "condition",
+          "how": "left_out"
+        },
+        {
+          "part": "failed right/right deadlocks when neither slows",
+          "kind": "other",
+          "how": "left_out"
+        }
+      ],
+      "note": "The mechanical form predicts only that the first plan does not stop, which the format cannot express as a directive; I wrote the nearest movement rule: both slow and keep walking through the narrow stretch without stopping or backing up. The sidestep, the timing of slowing, and the communication condition are lost.",
+      "review_flags": [],
+      "loader_category": null,
+      "fields": [
+        "pair.min_corridor_width_m"
+      ],
+      "ignored_metadata": {},
+      "extraction": {
+        "experiment": "rf20_round2_passage",
+        "rule_id": "x_single_file_segment_9bbc4b7bd9",
+        "version": 1,
+        "file": "runs/rf20_round2_passage/single_file_segment/extracted_rules/rules/x_single_file_segment_9bbc4b7bd9.v1.yaml",
+        "sha256": "a2ca1ad8921c2c3fe18f6bb39f5f86cdeedc0e83b36fdf2db6f3cb7ce76edd62",
+        "status": "candidate",
+        "category": "valid",
+        "extraction_stability": "2/3",
+        "target": "first_stopped",
+        "held_out_accuracy": 1.0,
+        "baseline_accuracy": 1.0,
+        "beats_baseline": false
+      },
+      "cost_usd": 0.000401034,
+      "runnable_in_orca": true,
+      "staged_rule_id": "ext_single_file_segment_9bbc4b7bd9",
+      "staged_file": "rule_db_staging/extracted/rules/ext_single_file_segment_9bbc4b7bd9.v1.yaml",
+      "translated_rule": {
+        "encounter": "single_file_segment",
+        "when": {
+          "all": [
+            {
+              "field": "pair.min_corridor_width_m",
+              "op": "<",
+              "value": 1.0,
+              "unit": "m"
+            }
+          ]
+        },
+        "roles": "symmetric",
+        "directive": {
+          "both": {
+            "speed_scale": 0.9,
+            "steps": [
+              {
+                "start": {
+                  "at_distance_m": 3.0
+                },
+                "speed_mps": 1.0,
+                "until": {
+                  "at_distance_m": 0.5
+                }
+              }
+            ]
+          }
+        },
+        "priority": 500,
+        "intent": "Neither person stops or backs up on the first plan; both slow down and sidestep so the conflict is resolved later in the encounter."
+      },
+      "screening_version": 2,
+      "screening": [
+        {
+          "kind": "replay",
+          "experiment": "rf20_round2_passage_translation",
+          "scenario": "step1_sessions:single_file_segment",
+          "baseline": "plain_orca",
+          "case_id": null,
+          "seeds": [
+            68201
+          ],
+          "screened_utc": "2026-12-10T04:10:19+00:00",
+          "verdict": "recorded",
+          "reasons": [],
+          "results": {
+            "identity": {
+              "sessions": 24,
+              "plain_not_the_recorded_run": 0,
+              "trusted": 24,
+              "rule_matched": 24,
+              "all": {
+                "n": 24,
+                "rule_reproduces": 0.375,
+                "rule_same_first": 0.75,
+                "rule_same_sides": 0.5,
+                "rule_resolved": 0.0,
+                "plain_reproduces": 0.0417,
+                "plain_same_first": 0.75,
+                "plain_same_sides": 0.125,
+                "plain_resolved": 0.0
+              },
+              "matched": {
+                "n": 24,
+                "rule_reproduces": 0.375,
+                "rule_same_first": 0.75,
+                "rule_same_sides": 0.5,
+                "rule_resolved": 0.0,
+                "plain_reproduces": 0.0417,
+                "plain_same_first": 0.75,
+                "plain_same_sides": 0.125,
+                "plain_resolved": 0.0
+              }
+            },
+            "rows": "identity/ext_single_file_segment_9bbc4b7bd9.csv",
+            "sessions_from": "x_single_file_segment_9bbc4b7bd9"
+          }
+        },
+        {
+          "kind": "crowd",
+          "experiment": "rf20_round2_passage_translation",
+          "scenario": "bidirectional_flow",
+          "baseline": "orca_perturbed_v1",
+          "case_id": null,
+          "seeds": [
+            30901,
+            30902
+          ],
+          "screened_utc": "2026-12-10T04:11:39+00:00",
+          "verdict": "passed",
+          "reasons": [],
+          "results": {
+            "settings": {
+              "scenario": "configs/scenarios/bidirectional_flow.yaml",
+              "baseline": "orca_perturbed_v1",
+              "seed": 30900,
+              "repeats": 2,
+              "scenario_overrides": {}
+            },
+            "summary": {
+              "gridlocked_runs": 0,
+              "baseline_gridlocked_runs": 0,
+              "collision_episodes": [
+                86,
+                68
+              ],
+              "baseline_collision_episodes": [
+                86,
+                68
+              ],
+              "throughput_agents_per_min": [
+                115.3846,
+                75.662
+              ],
+              "baseline_throughput_agents_per_min": [
+                115.3846,
+                75.662
+              ],
+              "rule_fired": [
+                0,
+                0
+              ]
+            },
+            "per_seed": [
+              {
+                "seed": 30901,
+                "baseline": {
+                  "status": "completed",
+                  "gridlocked": false,
+                  "arrived": 100,
+                  "n_agents": 100,
+                  "sim_time_s": 52.0,
+                  "makespan_s": 52.0,
+                  "mean_time_to_goal_s": 35.029,
+                  "throughput_agents_per_min": 115.3846,
+                  "collision_episodes": 86,
+                  "max_overlap_m": 0.02397,
+                  "near_misses": 794,
+                  "yield_events": 19,
+                  "pair_exposure_time_s": 1544.8,
+                  "tiers": {
+                    "T0": 3043,
+                    "T1": 28,
+                    "T2": 997,
+                    "T3": 710,
+                    "T4": 81
+                  },
+                  "rule_fired": 0
+                },
+                "rule": {
+                  "status": "completed",
+                  "gridlocked": false,
+                  "arrived": 100,
+                  "n_agents": 100,
+                  "sim_time_s": 52.0,
+                  "makespan_s": 52.0,
+                  "mean_time_to_goal_s": 35.029,
+                  "throughput_agents_per_min": 115.3846,
+                  "collision_episodes": 86,
+                  "max_overlap_m": 0.02397,
+                  "near_misses": 794,
+                  "yield_events": 19,
+                  "pair_exposure_time_s": 1544.8,
+                  "tiers": {
+                    "T0": 3043,
+                    "T1": 28,
+                    "T2": 997,
+                    "T3": 710,
+                    "T4": 81
+                  },
+                  "rule_fired": 0
+                },
+                "folders": {
+                  "baseline": "screening/baseline/001_base_r1",
+                  "rule": "screening/ext_single_file_segment_9bbc4b7bd9/001_base_r1"
+                }
+              },
+              {
+                "seed": 30902,
+                "baseline": {
+                  "status": "completed",
+                  "gridlocked": false,
+                  "arrived": 100,
+                  "n_agents": 100,
+                  "sim_time_s": 79.3,
+                  "makespan_s": 79.3,
+                  "mean_time_to_goal_s": 34.745,
+                  "throughput_agents_per_min": 75.662,
+                  "collision_episodes": 68,
+                  "max_overlap_m": 0.011365,
+                  "near_misses": 719,
+                  "yield_events": 3,
+                  "pair_exposure_time_s": 1548.0,
+                  "tiers": {
+                    "T0": 3947,
+                    "T1": 57,
+                    "T2": 107,
+                    "T3": 655,
+                    "T4": 62
+                  },
+                  "rule_fired": 0
+                },
+                "rule": {
+                  "status": "completed",
+                  "gridlocked": false,
+                  "arrived": 100,
+                  "n_agents": 100,
+                  "sim_time_s": 79.3,
+                  "makespan_s": 79.3,
+                  "mean_time_to_goal_s": 34.745,
+                  "throughput_agents_per_min": 75.662,
+                  "collision_episodes": 68,
+                  "max_overlap_m": 0.011365,
+                  "near_misses": 719,
+                  "yield_events": 3,
+                  "pair_exposure_time_s": 1548.0,
+                  "tiers": {
+                    "T0": 3947,
+                    "T1": 57,
+                    "T2": 107,
+                    "T3": 655,
+                    "T4": 62
+                  },
+                  "rule_fired": 0
+                },
+                "folders": {
+                  "baseline": "screening/baseline/002_base_r2",
+                  "rule": "screening/ext_single_file_segment_9bbc4b7bd9/002_base_r2"
+                }
+              }
+            ],
+            "same_runs_as": null
+          }
+        }
+      ]
+    },
+    {
+      "extracted_rule_id": "x_single_file_segment_a47cdbdbf9",
+      "encounter_type": "single_file_segment",
+      "rule": "Speech and signalling are not used in the silent condition, and even where allowed they were not what resolved the conflict; people relied on movement alone.",
+      "extracted_status": "candidate",
+      "extracted_category": "valid",
+      "extraction_stability": "3/3",
+      "target": "signalled",
+      "needs_communication": false,
+      "factor_losses": [
+        {
+          "column": "condition",
+          "status": "communication",
+          "field": "whether the two could signal or talk"
+        },
+        {
+          "column": "signalled",
+          "status": "communication",
+          "field": "a signal"
+        },
+        {
+          "column": "spoke",
+          "status": "communication",
+          "field": "words"
+        },
+        {
+          "column": "first_slowed",
+          "status": "behaviour",
+          "field": "what a person did or what happened"
+        },
+        {
+          "column": "first_side",
+          "status": "behaviour",
+          "field": "what a person did or what happened"
+        }
+      ],
+      "action_flags": [
+        "signal_or_talk"
+      ],
+      "outcome": "completed",
+      "category": "not_expressible",
+      "message": "the translator said no part of the rule can be written in format 4",
+      "lost": [
+        {
+          "part": "Silent condition (signalling and speech impossible)",
+          "kind": "condition",
+          "how": "left_out"
+        },
+        {
+          "part": "No signal or speech",
+          "kind": "signal_or_talk",
+          "how": "left_out"
+        },
+        {
+          "part": "Resolution comes from slowing below 1.3 m/s",
+          "kind": "speed",
+          "how": "left_out"
+        },
+        {
+          "part": "Sidestepping 0.15-0.5 m",
+          "kind": "turn",
+          "how": "left_out"
+        },
+        {
+          "part": "Starting at 8.0 m",
+          "kind": "start",
+          "how": "left_out"
+        },
+        {
+          "part": "The predicted column signalled (yes / n/a in the silent condition)",
+          "kind": "other",
+          "how": "left_out"
+        }
+      ],
+      "note": "The rule's mechanical form only predicts whether a person signalled, and its condition (the silent condition) and its action (no signal, slowing and sidestepping) have no counterpart in the format's fields; the format cannot express a rule about signalling at all, so no part can be written.",
+      "review_flags": [],
+      "extraction": {
+        "experiment": "rf20_round2_passage",
+        "rule_id": "x_single_file_segment_a47cdbdbf9",
+        "version": 1,
+        "file": "runs/rf20_round2_passage/single_file_segment/extracted_rules/rules/x_single_file_segment_a47cdbdbf9.v1.yaml",
+        "sha256": "ca72de3ff472c97b080bf07a612b09c94ed29e250aca5ca2141a997a64cca9c7",
+        "status": "candidate",
+        "category": "valid",
+        "extraction_stability": "3/3",
+        "target": "signalled",
+        "held_out_accuracy": 1.0,
+        "baseline_accuracy": 1.0,
+        "beats_baseline": false
+      },
+      "cost_usd": 0.000231384,
+      "runnable_in_orca": false
+    }
+  ],
+  "counts": {
+    "rules": 4,
+    "translated": 4,
+    "outcomes": {
+      "completed": 4
+    },
+    "categories": {
+      "valid": 3,
+      "not_expressible": 1
+    },
+    "needs_communication_extracted": 0,
+    "needs_communication_written_not_runnable": 0,
+    "written": 3,
+    "runnable_in_orca": 3
+  },
+  "lost": {
+    "rules": 4,
+    "factor_status": {
+      "readable": 3,
+      "no_field": 2,
+      "communication": 4,
+      "behaviour": 3
+    },
+    "action_flags": {
+      "signal_or_talk": 1
+    },
+    "lost_kinds": {
+      "condition": 4,
+      "duration": 2,
+      "other": 4,
+      "signal_or_talk": 1,
+      "speed": 3,
+      "start": 4,
+      "turn": 4
+    }
+  },
+  "cost": {
+    "preview_usd": 0.0438678,
+    "actual_usd": 0.001789518,
+    "cap_usd": 0.05
+  }
+}

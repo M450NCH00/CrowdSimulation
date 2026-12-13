@@ -33,6 +33,16 @@ extractor's tables against RF-8's analysis on round 1's data.
   equal). The gate is recomputed over the pooled design sessions. A type that fails it is
   skipped, and the report says so. A mock rehearsal of sources that fixed no gate may go on with
   `gate.require: false`; a paid run may not.
+- **A failed gate, by decision** (issue #76, RF-20). `gate.extract_if_failed` holds one line
+  saying who decided to extract from a type that failed its gate, and why. The type is then
+  extracted; its gate status is `fails_extracted_anyway`, and the reason is stored in `split.json`
+  and printed in the report. Without that line a failed type is skipped, as before. Round 2's
+  extraction is the first use: the user decided on 2026-12-09 to extract from RF-68's resolved
+  sessions although the passage failed its gate (7 of 32 first runs).
+- **Every repeat** (issue #76). `sessions.repeats: all` pools every repeat of each cell, still
+  without counterfactual pairs, so that a round whose first runs resolve few sessions has more to
+  extract from. The gate is still computed on the first runs only. The held-out split is then by
+  cell (section 2).
 - **The rule is extracted from resolved sessions only.** The failed ones are shown separately
   (section 3), so that a rule can say where it does not hold.
 
@@ -42,6 +52,11 @@ Before anything is shown to the extractor, a seeded 25% of the type's resolved s
 aside (`held_out.share`, `held_out.seed`). The split is by session, so both people of a held-out
 session are held out. The extractor never sees them: neither in the table nor in the sample.
 They are used for one thing only, the fidelity score (section 6).
+
+With `sessions.repeats: all` the split is by cell instead: a seeded 25% of the cells with a
+resolved session (a cell's sessions share an id up to `_r<n>`) is held out with all of their
+repeats. A split by session would show the extractor other repeats of a held-out cell, with the
+same factors, and flatter the held-out score.
 
 ## 3. What the extractor is shown
 

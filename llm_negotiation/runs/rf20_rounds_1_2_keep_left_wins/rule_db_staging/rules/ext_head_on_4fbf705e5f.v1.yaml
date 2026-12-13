@@ -1,0 +1,50 @@
+schema_version: 4
+rule_id: ext_head_on_4fbf705e5f
+version: 1
+status: candidate
+description: Walkers who must pass head-on keep to their own left and sidestep left, passing right-shoulder
+  to right-shoulder.
+intent: Keep to one's own left and sidestep left so the two pass right-shoulder to right-shoulder.
+provenance:
+  source_type: extracted
+  source_ref: extracted rule x_head_on_4fbf705e5f v1 of rule-extraction experiment rf63_round1_head_on_thinking
+    (runs/rf63_round1_head_on_thinking/head_on/extracted_rules/rules/x_head_on_4fbf705e5f.v1.yaml, sha256
+    b2e4568326cfa65333dca57f9ee169043cac2f371531c637081309a6292632c4), translated by rule-translation
+    experiment rf64_round1_head_on_thinking (translations/x_head_on_4fbf705e5f.json)
+  created_at: '2026-12-07'
+  author: negsim.translation, from deepseek-flash with prompt template translate_v2
+  notes: 'Extracted by a language model from Step 1''s resolved sessions (RF-11) and translated into rule
+    format 4 (RF-31, issue #108); its id and provenance are the code''s, never a model''s. A candidate,
+    not checked against evidence about people (RF-14).'
+  validation_evidence:
+  - from: extraction
+    citation: Singapore keep-left convention on footpaths, escalators and walkways (as cited by participants)
+    locator: none — informal practice, not codified
+    source_kind: local_custom
+    claim: People here tend to keep left on walkways and escalators; several participants named this as
+      background.
+    status: unchecked
+encounter: head_on
+when:
+  all:
+  - field: pair.heading_difference_rad
+    op: '>'
+    value: 120
+    unit: deg
+  - field: pair.min_corridor_width_m
+    op: <=
+    value: 1.8
+    unit: m
+roles: symmetric
+directive:
+  both:
+    side_preference: left
+    steps:
+    - start:
+        at_distance_m: 9.8
+      sidestep:
+        to: left
+        metres: 0.4
+      speed_mps: 1.15
+      until: other_passes
+priority: 500

@@ -242,7 +242,7 @@ def test_missing_key_is_a_clear_fatal_error(tmp_path):
 def test_price_table_records_its_source_and_date():
     prices = PriceTable.from_yaml()
     assert prices.source_url == "https://api-docs.deepseek.com/quick_start/pricing"
-    assert prices.date_checked == "2026-12-09"  # the pricing check of issue #185 (docs/pricing-check.md)
+    assert prices.date_checked == "2026-12-10"  # the pricing check of issue #76's translation (docs/pricing-check.md)
     assert sorted(prices.models) == ["deepseek-flash", "deepseek-v4-pro"]
 
 

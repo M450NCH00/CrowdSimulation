@@ -35,7 +35,7 @@ SCENARIO_DIR = PACKAGE_ROOT / "configs" / "scenarios"
 def test_the_five_scenarios_issue_26_asks_for_are_registered_and_shipped():
     expected = {"wide_corridor_head_on", "open_crossing", "overtaking", "corridor_to_bottleneck", "bidirectional_flow"}
     assert expected == set(CROWD_SCENARIOS)
-    assert set(REGISTERED) == expected | {"passage_meeting", "group_head_on"}  # issue #32's sixth type; issue #110's seventh
+    assert set(REGISTERED) == expected | {"passage_meeting", "group_head_on", "passage_crowd"}  # issue #32's sixth type; issue #110's seventh; issue #76's eighth
     for name in expected:
         assert (SCENARIO_DIR / f"{name}.yaml").is_file()
     assert CROWD_SCHEMA_VERSION == 2
@@ -374,6 +374,8 @@ def test_the_parameters_document_lists_every_placeholder_and_every_source():
         ("bidirectional_flow", "spawn_spacing"),
         ("corridor_to_bottleneck", "bottleneck_width"),
         ("corridor_to_bottleneck", "bottleneck_length"),
+        ("passage_crowd_v1", "bottleneck_width"),  # issue #76
+        ("passage_crowd_v1", "bottleneck_length"),
         ("passage_from_ends_v1", "bottleneck_width"),  # issue #185
         ("passage_from_ends_v1", "bottleneck_length"),
         ("passage_from_ends_v2", "bottleneck_width"),

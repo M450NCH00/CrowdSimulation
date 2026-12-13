@@ -1,0 +1,290 @@
+rule_id: x_single_file_segment_7bcce5ef12
+version: 1
+status: unstable
+encounter_type: single_file_segment
+category: valid
+extraction_stability: 1/3
+rule: On first deciding, a person turns to their own right (or holds the right side) when facing someone
+  in the narrow stretch, unless something about the other (age, cane, suitcase, phone, or the other already
+  moving) makes them give the other the right-hand wall instead.
+applies_when: silent condition, any geometry, first_decision_distance_m of 8.0 m, both walking at 1.30
+  m/s (speed_vs_other = same), other_seen = yes.
+action: first plan turns or sidesteps to the person's own right by about 0.2-0.6 m, or holds the right
+  side, starting now (at 8.0 m), with most first_slowed = yes and first_stopped/backed_up = no; measured
+  outcome passing_side = right in 20 of 24 resolved sessions.
+exceptions:
+- When the other person is older or has a cane or a large suitcase, some people turn left instead (rows
+  1, 15, 36, 37/39, 47) or do "both" (row 13); those still resolved with passing_side right because the
+  younger person took the right.
+- In sessions where both kept right, the result was a deadlock in 28 failed sessions (silent, right/right,
+  deadlock), so keeping right does not by itself resolve; it needs at least one person to slow.
+- Where the first sides were left/right, 17 failed sessions ended in collisions and 9 in deadlock, so
+  a right-turn alone gives no guarantee.
+factors_used:
+- condition
+- geometry
+- first_decision_distance_m
+- speed_vs_other
+- own_age
+- own_mobility_aid
+- own_load
+- other_mobility_aid
+- other_load
+- other_distraction
+needs_communication: false
+debrief_support:
+  share: 0.6
+  note: Debriefs call it "common sense", "everyday habit in Singapore", "keep to my right", e.g. rows
+    9, 11, 12, 19, 31; a few (rows 1, 15) describe giving the older/cane user the wall side instead.
+coverage: all 48 resolved rows; describes first_side = right in 38 rows and first_side in {left, both}
+  in 10.
+references:
+- citation: Highway Code / conventional keep-left (or keep-right) walking custom
+  locator: general rule of the road, keep to the side you would drive on
+  kind: local_custom
+  claim: People walking towards each other pass on a preferred side; in Singapore the habit is keep-left,
+    which for a head-on encounter forces a rightward offset.
+  check_status: unchecked
+predict:
+  target: first_side
+  if:
+  - when:
+      condition: silent
+      first_decision_distance_m:
+        '>=': 7.5
+      other_mobility_aid: cane
+    then: left
+  - when:
+      condition: silent
+      first_decision_distance_m:
+        '>=': 7.5
+    then: right
+  default: right
+measured:
+  fidelity:
+    target: first_side
+    held_out:
+      rows: 18
+      correct: 13
+      accuracy: 0.7222
+    baseline_value: right
+    baseline_accuracy: 0.7222
+    beats_baseline: false
+    main:
+      rows: 48
+      correct: 30
+      accuracy: 0.625
+  debrief_kinds_where_it_holds:
+    common_sense: 29
+    habit: 1
+  matched_in_runs:
+  - run: 2
+    rule_index: 1
+    agreement_with_first: 1.0
+    rule: On first deciding, a person turns to their own right (or holds the right side) when facing someone
+      in the narrow stretch, unless something about the other (age, cane, suitcase, phone, or the other
+      already moving) makes them give the other the right-hand wall instead.
+    fidelity:
+      target: first_side
+      held_out:
+        rows: 18
+        correct: 13
+        accuracy: 0.7222
+      baseline_value: right
+      baseline_accuracy: 0.7222
+      beats_baseline: false
+      main:
+        rows: 48
+        correct: 30
+        accuracy: 0.625
+provenance:
+  source_type: extracted
+  experiment: rf20_round2_passage
+  created_utc: '2026-12-09T14:03:23+00:00'
+  author: negsim.extraction, from deepseek-flash with prompt template extract_v2
+  notes: 'Extracted by a language model from the resolved sessions of Step 1 (RF-11, issue #66); its id,
+    status, measured values and provenance are the code''s, never the model''s. A candidate, not checked
+    against evidence about people (RF-14).'
+  sources:
+  - runs/rf68_round2_passage_from_ends
+  sessions_used:
+  - S_bottleneck_717becf7_0a569b90_r4
+  - S_bottleneck_717becf7_1d712282_r4
+  - S_bottleneck_717becf7_69e0f9de_r1
+  - S_bottleneck_717becf7_69e0f9de_r3
+  - S_bottleneck_717becf7_74cb78c1_r2
+  - S_bottleneck_717becf7_74cb78c1_r3
+  - S_bottleneck_717becf7_75657714_r3
+  - S_bottleneck_717becf7_82756f08_r2
+  - S_bottleneck_717becf7_82756f08_r3
+  - S_bottleneck_717becf7_82756f08_r4
+  - S_bottleneck_717becf7_a45c7039_r4
+  - S_bottleneck_717becf7_bce1985f_r3
+  - S_bottleneck_717becf7_d9f4d641_r3
+  - S_bottleneck_8a3b1bd7_75657714_r3
+  - S_bottleneck_8a3b1bd7_75657714_r4
+  - S_bottleneck_8a3b1bd7_8f8bf1a6_r3
+  - S_bottleneck_8a3b1bd7_8f8bf1a6_r4
+  - S_bottleneck_8a3b1bd7_a45c7039_r1
+  - S_bottleneck_8a3b1bd7_a45c7039_r3
+  - S_bottleneck_8a3b1bd7_a45c7039_r4
+  - S_bottleneck_8a3b1bd7_cfec6c50_r1
+  - S_bottleneck_8a3b1bd7_cfec6c50_r3
+  - S_bottleneck_8a3b1bd7_d9f4d641_r1
+  - S_bottleneck_8a3b1bd7_f3d10c2c_r2
+  held_out_sessions:
+  - S_bottleneck_717becf7_8f8bf1a6_r1
+  - S_bottleneck_717becf7_cfec6c50_r1
+  - S_bottleneck_717becf7_cfec6c50_r4
+  - S_bottleneck_8a3b1bd7_69e0f9de_r2
+  - S_bottleneck_8a3b1bd7_69e0f9de_r4
+  - S_bottleneck_8a3b1bd7_74cb78c1_r1
+  - S_bottleneck_8a3b1bd7_74cb78c1_r2
+  - S_bottleneck_8a3b1bd7_82756f08_r2
+  - S_bottleneck_8a3b1bd7_82756f08_r4
+  failed_sessions_shown:
+  - S_bottleneck_717becf7_0a569b90_r1
+  - S_bottleneck_717becf7_0a569b90_r2
+  - S_bottleneck_717becf7_0a569b90_r3
+  - S_bottleneck_717becf7_1d712282_r1
+  - S_bottleneck_717becf7_1d712282_r2
+  - S_bottleneck_717becf7_1d712282_r3
+  - S_bottleneck_717becf7_69e0f9de_r2
+  - S_bottleneck_717becf7_69e0f9de_r4
+  - S_bottleneck_717becf7_74cb78c1_r1
+  - S_bottleneck_717becf7_74cb78c1_r4
+  - S_bottleneck_717becf7_75657714_r1
+  - S_bottleneck_717becf7_75657714_r2
+  - S_bottleneck_717becf7_75657714_r4
+  - S_bottleneck_717becf7_759e82dd_r1
+  - S_bottleneck_717becf7_759e82dd_r2
+  - S_bottleneck_717becf7_759e82dd_r3
+  - S_bottleneck_717becf7_759e82dd_r4
+  - S_bottleneck_717becf7_82756f08_r1
+  - S_bottleneck_717becf7_8f8bf1a6_r2
+  - S_bottleneck_717becf7_8f8bf1a6_r3
+  - S_bottleneck_717becf7_8f8bf1a6_r4
+  - S_bottleneck_717becf7_a3383966_r1
+  - S_bottleneck_717becf7_a3383966_r2
+  - S_bottleneck_717becf7_a3383966_r3
+  - S_bottleneck_717becf7_a3383966_r4
+  - S_bottleneck_717becf7_a45c7039_r1
+  - S_bottleneck_717becf7_a45c7039_r2
+  - S_bottleneck_717becf7_a45c7039_r3
+  - S_bottleneck_717becf7_b977cc22_r1
+  - S_bottleneck_717becf7_b977cc22_r2
+  - S_bottleneck_717becf7_b977cc22_r3
+  - S_bottleneck_717becf7_b977cc22_r4
+  - S_bottleneck_717becf7_bce1985f_r1
+  - S_bottleneck_717becf7_bce1985f_r2
+  - S_bottleneck_717becf7_bce1985f_r4
+  - S_bottleneck_717becf7_cfec6c50_r2
+  - S_bottleneck_717becf7_cfec6c50_r3
+  - S_bottleneck_717becf7_d9f4d641_r1
+  - S_bottleneck_717becf7_d9f4d641_r2
+  - S_bottleneck_717becf7_d9f4d641_r4
+  - S_bottleneck_717becf7_de67ce10_r1
+  - S_bottleneck_717becf7_de67ce10_r2
+  - S_bottleneck_717becf7_de67ce10_r3
+  - S_bottleneck_717becf7_de67ce10_r4
+  - S_bottleneck_717becf7_f3d10c2c_r1
+  - S_bottleneck_717becf7_f3d10c2c_r2
+  - S_bottleneck_717becf7_f3d10c2c_r3
+  - S_bottleneck_717becf7_f3d10c2c_r4
+  - S_bottleneck_8a3b1bd7_0a569b90_r1
+  - S_bottleneck_8a3b1bd7_0a569b90_r2
+  - S_bottleneck_8a3b1bd7_0a569b90_r3
+  - S_bottleneck_8a3b1bd7_0a569b90_r4
+  - S_bottleneck_8a3b1bd7_1d712282_r1
+  - S_bottleneck_8a3b1bd7_1d712282_r2
+  - S_bottleneck_8a3b1bd7_1d712282_r3
+  - S_bottleneck_8a3b1bd7_1d712282_r4
+  - S_bottleneck_8a3b1bd7_69e0f9de_r1
+  - S_bottleneck_8a3b1bd7_69e0f9de_r3
+  - S_bottleneck_8a3b1bd7_74cb78c1_r3
+  - S_bottleneck_8a3b1bd7_74cb78c1_r4
+  - S_bottleneck_8a3b1bd7_75657714_r1
+  - S_bottleneck_8a3b1bd7_75657714_r2
+  - S_bottleneck_8a3b1bd7_759e82dd_r1
+  - S_bottleneck_8a3b1bd7_759e82dd_r2
+  - S_bottleneck_8a3b1bd7_759e82dd_r3
+  - S_bottleneck_8a3b1bd7_759e82dd_r4
+  - S_bottleneck_8a3b1bd7_82756f08_r1
+  - S_bottleneck_8a3b1bd7_82756f08_r3
+  - S_bottleneck_8a3b1bd7_8f8bf1a6_r1
+  - S_bottleneck_8a3b1bd7_8f8bf1a6_r2
+  - S_bottleneck_8a3b1bd7_a3383966_r1
+  - S_bottleneck_8a3b1bd7_a3383966_r2
+  - S_bottleneck_8a3b1bd7_a3383966_r3
+  - S_bottleneck_8a3b1bd7_a3383966_r4
+  - S_bottleneck_8a3b1bd7_a45c7039_r2
+  - S_bottleneck_8a3b1bd7_b977cc22_r1
+  - S_bottleneck_8a3b1bd7_b977cc22_r2
+  - S_bottleneck_8a3b1bd7_b977cc22_r3
+  - S_bottleneck_8a3b1bd7_b977cc22_r4
+  - S_bottleneck_8a3b1bd7_bce1985f_r1
+  - S_bottleneck_8a3b1bd7_bce1985f_r2
+  - S_bottleneck_8a3b1bd7_bce1985f_r3
+  - S_bottleneck_8a3b1bd7_bce1985f_r4
+  - S_bottleneck_8a3b1bd7_cfec6c50_r2
+  - S_bottleneck_8a3b1bd7_cfec6c50_r4
+  - S_bottleneck_8a3b1bd7_d9f4d641_r2
+  - S_bottleneck_8a3b1bd7_d9f4d641_r3
+  - S_bottleneck_8a3b1bd7_d9f4d641_r4
+  - S_bottleneck_8a3b1bd7_de67ce10_r1
+  - S_bottleneck_8a3b1bd7_de67ce10_r2
+  - S_bottleneck_8a3b1bd7_de67ce10_r3
+  - S_bottleneck_8a3b1bd7_de67ce10_r4
+  - S_bottleneck_8a3b1bd7_f3d10c2c_r1
+  - S_bottleneck_8a3b1bd7_f3d10c2c_r3
+  - S_bottleneck_8a3b1bd7_f3d10c2c_r4
+  sampled_sessions:
+    run_1:
+    - S_bottleneck_717becf7_0a569b90_r4
+    - S_bottleneck_717becf7_69e0f9de_r3
+    - S_bottleneck_717becf7_75657714_r3
+    - S_bottleneck_717becf7_82756f08_r2
+    - S_bottleneck_717becf7_82756f08_r3
+    - S_bottleneck_717becf7_82756f08_r4
+    - S_bottleneck_717becf7_a45c7039_r4
+    - S_bottleneck_717becf7_bce1985f_r3
+    - S_bottleneck_8a3b1bd7_8f8bf1a6_r3
+    - S_bottleneck_8a3b1bd7_8f8bf1a6_r4
+    - S_bottleneck_8a3b1bd7_a45c7039_r1
+    - S_bottleneck_8a3b1bd7_a45c7039_r4
+    - S_bottleneck_8a3b1bd7_cfec6c50_r1
+    - S_bottleneck_8a3b1bd7_cfec6c50_r3
+    - S_bottleneck_8a3b1bd7_d9f4d641_r1
+    run_2:
+    - S_bottleneck_717becf7_0a569b90_r4
+    - S_bottleneck_717becf7_69e0f9de_r1
+    - S_bottleneck_717becf7_74cb78c1_r2
+    - S_bottleneck_717becf7_74cb78c1_r3
+    - S_bottleneck_717becf7_75657714_r3
+    - S_bottleneck_717becf7_82756f08_r2
+    - S_bottleneck_717becf7_82756f08_r4
+    - S_bottleneck_717becf7_d9f4d641_r3
+    - S_bottleneck_8a3b1bd7_75657714_r3
+    - S_bottleneck_8a3b1bd7_75657714_r4
+    - S_bottleneck_8a3b1bd7_8f8bf1a6_r3
+    - S_bottleneck_8a3b1bd7_8f8bf1a6_r4
+    - S_bottleneck_8a3b1bd7_a45c7039_r1
+    - S_bottleneck_8a3b1bd7_d9f4d641_r1
+    - S_bottleneck_8a3b1bd7_f3d10c2c_r2
+    run_3:
+    - S_bottleneck_717becf7_0a569b90_r4
+    - S_bottleneck_717becf7_1d712282_r4
+    - S_bottleneck_717becf7_74cb78c1_r2
+    - S_bottleneck_717becf7_74cb78c1_r3
+    - S_bottleneck_717becf7_82756f08_r2
+    - S_bottleneck_717becf7_82756f08_r3
+    - S_bottleneck_717becf7_82756f08_r4
+    - S_bottleneck_717becf7_bce1985f_r3
+    - S_bottleneck_717becf7_d9f4d641_r3
+    - S_bottleneck_8a3b1bd7_75657714_r3
+    - S_bottleneck_8a3b1bd7_75657714_r4
+    - S_bottleneck_8a3b1bd7_8f8bf1a6_r3
+    - S_bottleneck_8a3b1bd7_a45c7039_r3
+    - S_bottleneck_8a3b1bd7_cfec6c50_r1
+    - S_bottleneck_8a3b1bd7_d9f4d641_r1
+  debrief_sources_status: unchecked
