@@ -199,3 +199,11 @@ Re-testing a scripted pass at 1.4 m found two more faults, both in what "until o
 - In the 49 never-got-past sessions the one behind fell in behind, by choice from the start or after trying; the one in
   front was never asked in 32 of them.
 - Report: `runs/rf21_round3_overtaking_screening/comparison_report.md`. README row updated. Committed 730a4ddaf.
+
+### 2026-12-13 07:20 UTC - repo checks; PR
+
+- RF-21's tests with RF-72's, RF-70's, `test_resolution`, `test_encounter_protocol`, `test_perceive`, `test_factors`,
+  `test_ethnicity`, `test_llm` and `test_repo_hygiene` (06:33 to 07:17 UTC): 409 passed, 35 skipped, **2 failed**, both in
+  `test_ethnicity`'s list of configs written after #92: `llm_view_v3.yaml` and RF-21's screening config were not on it
+  (as round 2's runs were added in turn). Added; `test_ethnicity` again: 63 passed, 37 skipped.
+- PR opened into `main`.
