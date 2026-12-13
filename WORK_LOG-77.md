@@ -60,7 +60,7 @@ Chosen by the user on 2026-12-13 (AskUserQuestion, all four recommended options)
 - Mock smoke test (48 sessions, the three conditions, `runs_mock/rf21_smoke`): every session completed. As expected
   before footsteps exist, the person in front is never asked in silent or non-verbal.
 
-### 2026-12-13 03:12 UTC - stage 2 planned: footsteps and headphones
+### 2026-12-13 02:55 UTC - stage 2 planned: footsteps and headphones
 
 What the code has and lacks (read before building):
 - The person in front is already asked only once D4 holds for them (sees the other, or hears them speak to them);
