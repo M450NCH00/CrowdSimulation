@@ -17,6 +17,7 @@ from typing import Any, Mapping, Optional
 from ..configutil import ConfigError, deep_merge, load_yaml, resolve_path
 from .base import Scenario, ScenarioSpec
 from .bidirectional_flow import BidirectionalFlowScenario
+from .corridor_overtaking import CorridorOvertakingScenario
 from .corridor_to_bottleneck import CorridorToBottleneckScenario
 from .crowd_base import CrowdScenario, CrowdScenarioSpec
 from .doorway import DoorwayScenario
@@ -44,6 +45,7 @@ CROWD_SCENARIOS: dict[str, type[CrowdScenario]] = {
         PassageMeetingScenario,  # issue #32
         GroupHeadOnScenario,  # issue #110
         PassageCrowdScenario,  # issue #76
+        CorridorOvertakingScenario,  # issue #77
     )
 }
 

@@ -1,0 +1,78 @@
+"""Round 3's scenario (``docs/resolution.md``, D17; issue #77, RF-21): someone behind says "excuse me".
+
+A faster walker comes up behind a slower one in a corridor (``corridor_overtaking``). It is a passing
+scenario: the conflict prediction, the conflict zone (a disc round the closest approach, since the corridor
+is wide enough for two once the one in front moves over), "resolved", and the events ``other_passes`` and
+``other_stops`` are :class:`~negsim.resolution.scenarios.passing.PassingScenario`'s, unchanged. Its own
+template, ``scenario_overtaking_v1``, words ``other_passes`` for two people walking the same way and adds
+one event:
+
+- ``they_have_moved_aside``: the partner has left room beside them for this agent to pass: on one side of the
+  partner, the free width between the partner's body and the nearest wall (measured square to the partner's
+  direction of travel, out to ``ROOM_LOOK_M``) is at least this agent's body width and the scenario's safety
+  margin. With no wall within reach on a side, that side counts as room. **[design, WORK_LOG-77.md]** It reads
+  the state at the start of a step, as the other events do.
+
+Its outcome columns add, for the analysis round 2 showed it needs (how far people step aside): each member's
+largest distance from the corridor's centre line during the encounter (``max_aside_m_<agent>``).
+"""
+
+from __future__ import annotations
+
+import math
+from typing import Any, Mapping, Optional, Sequence
+
+from ..scenario import EventContext
+from .passing import PassingScenario
+
+#: How far to each side of the partner the room test looks for a wall (m). Beyond it a side counts as open.
+#: **[design]** Twice the 1.75 m corridor of round 1, so any corridor of the rounds so far is seen whole.
+ROOM_LOOK_M = 3.5
+
+
+def _ray_to_rect(origin: tuple[float, float], direction: tuple[float, float], rect: Any) -> Optional[float]:
+    """Distance along a ray to an axis-aligned rectangle (slab method), or ``None`` if it misses."""
+    t_near, t_far = -math.inf, math.inf
+    for o, d, lo, hi in ((origin[0], direction[0], rect.xmin, rect.xmax), (origin[1], direction[1], rect.ymin, rect.ymax)):
+        if abs(d) < 1e-12:
+            if o < lo or o > hi:
+                return None
+            continue
+        t1, t2 = (lo - o) / d, (hi - o) / d
+        t_near, t_far = max(t_near, min(t1, t2)), min(t_far, max(t1, t2))
+    if t_near > t_far or t_far < 0.0:
+        return None
+    return max(t_near, 0.0)
+
+
+def side_room(simulation: Any, agent: Any) -> tuple[float, float]:
+    """The free width to the left and to the right of ``agent``'s body, square to its direction of travel,
+    up to ``ROOM_LOOK_M`` (an open side reads as ``ROOM_LOOK_M``)."""
+    heading = agent.spec.path.heading_at(agent.path_s)
+    left = (-math.sin(heading), math.cos(heading))
+    out = []
+    for direction in (left, (-left[0], -left[1])):
+        hits = [t for rect in simulation.spec.obstacles if (t := _ray_to_rect(agent.pose.xy, direction, rect)) is not None]
+        out.append(min([ROOM_LOOK_M, *hits]) - agent.spec.radius)
+    return out[0], out[1]
+
+
+class OvertakingScenario(PassingScenario):
+    TEMPLATE = "scenario_overtaking_v1"
+    CASE_TYPES = ("corridor_overtaking",)
+
+    def happened(self, event: str, context: EventContext) -> bool:
+        if event == "they_have_moved_aside":
+            me, other = context.agent, context.partner
+            if other.goal_time is not None:
+                return True
+            need = 2.0 * me.spec.radius + context.simulation.spec.single_file_safety_margin
+            return max(side_room(context.simulation, other)) >= need
+        return super().happened(event, context)
+
+    def outcome_columns(self, simulation: Any, track: Sequence[Any], agents: Sequence[int], start_step: int, general: Mapping[str, Any]) -> dict[str, Any]:
+        columns = super().outcome_columns(simulation, track, agents, start_step, general)
+        rows = [row for row in track if row.step >= start_step]
+        for agent in agents:
+            columns[f"max_aside_m_{agent}"] = round(max((abs(row.bodies[agent].xy[1]) for row in rows), default=0.0), 3)
+        return columns

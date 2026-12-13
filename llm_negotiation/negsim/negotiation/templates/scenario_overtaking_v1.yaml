@@ -1,0 +1,40 @@
+# Prompt template scenario_overtaking, version 1.  FROZEN — do not edit.
+# The hash of this file is pinned in MANIFEST.json and checked every time it is loaded.
+# To change any wording, copy the file to scenario_overtaking_v2.yaml, change it there, freeze
+# it, and record the reason in the work log.
+template_id: scenario_overtaking
+version: 1
+kind: resolution_scenario
+description: >-
+  The description side of round 3 of track #55 (someone behind says "excuse me"): a faster walker
+  comes up behind a slower one in a corridor 1.2 m wide (docs/resolution.md, D1 and D16; issue #77,
+  RF-21). The place lines are scenario_passing_v1's; the events add they_have_moved_aside.
+provenance: >-
+  Issue #77 (RF-21). scenario_passing_v1's place lines word for word. Events: other_passes and
+  other_stops as scenario_passing_v1's, but other_passes reworded for someone walking the same way
+  ("until one of you has passed the other": for the one behind it is "I have passed them", for the one
+  in front "they have passed me"); i_am_out_of_the_stretch dropped (the corridor has no narrow
+  stretch); they_have_moved_aside added, the user's choice of 2026-12-13 (WORK_LOG-77.md). No extra
+  block and no factor lines.
+
+place:
+  passage: "- You are in a passage {width} m wide. The wall on your left is {left} m from you, the wall on your right {right} m."
+  wall: "- The nearest wall is {distance} m from you."
+  open: "- There are no walls near you."
+  narrowing: "- {distance} m ahead of you, the passage narrows to {width} m for {length} m."
+  inside_narrowing: "- You are inside a stretch of the passage {width} m wide and {length} m long."
+  inside_passage: "- You have walked {travelled} m into this stretch. Its end ahead of you is {ahead} m away, and the end behind you {behind} m."
+
+# The until events of an overtaking encounter, in the order the reply format lists them, each with
+# the words that tell the agent what it means. Their geometric definitions are in
+# negsim/resolution/scenarios/overtaking.py.
+events:
+  other_passes: until one of you has passed the other
+  other_stops: until the other person stops
+  they_have_moved_aside: until the other person has moved to one side of the passage
+
+# Blocks of this scenario's own beyond WHERE YOU ARE: none.
+extra_blocks: {}
+
+# This scenario's own factor lines: none.
+factor_lines: {}

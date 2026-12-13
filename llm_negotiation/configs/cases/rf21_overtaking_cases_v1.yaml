@@ -1,0 +1,22 @@
+# Issue #77 (RF-21): round 3's cases, a faster walker coming up behind a slower one in a corridor 1.2 m
+# wide (rf21_source_corridor_overtaking.yaml).
+#
+#   python -m negsim.rulegen.cases extract configs/cases/rf21_overtaking_cases_v1.yaml
+#
+# The rules are rf68_passage_cases_v2.yaml's (round 2's), word for word: pair interactions of the primary
+# baseline, plain ORCA, at tier T1 or above, whose two agents perceived each other when the pair formed;
+# one case per layout, drawn over both repeats. The one in front cannot see the one behind, so the
+# one-sided formation is expected here; see WORK_LOG-77.md if it is refused.
+schema_version: 1
+case_set: rf21_overtaking_v1
+description: "Round 3's cases (issue #77, RF-21): a faster walker coming up behind a slower one in a corridor 1.2 m wide, both on the centre line; one per layout, from the primary baseline."
+sources:
+  - runs/rf21_source_corridor_overtaking
+eligibility:
+  baseline: orca_perturbed_v1
+  min_tier: T1
+  formation_classes: [head_on, crossing, overtaking, single_file_segment]
+strata:
+  by: [experiment, variant]
+  per_stratum: 1
+  seed: 77

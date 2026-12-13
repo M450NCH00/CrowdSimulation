@@ -66,6 +66,7 @@ SCENARIO_SHORT = {
     "bidirectional_flow": "flow",
     "passage_meeting": "passage",  # issue #32
     "group_head_on": "group",  # issue #110
+    "corridor_overtaking": "overtake",  # issue #77
 }
 #: What a stratum may be made of. ``experiment``, the source experiment (issue #32), tells apart
 #: two scenarios of one type whose experiments name their levels alike.

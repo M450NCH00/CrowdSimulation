@@ -39,4 +39,23 @@ Chosen by the user on 2026-12-13 (AskUserQuestion, all four recommended options)
 
 ## Log
 
-### 2026-12-13 02:49 UTC - decisions recorded; plan
+### 2026-12-13 02:43 UTC - decisions recorded; plan
+
+### 2026-12-13 03:32 UTC - stage 1: the corridor, the cases and the plug-in
+
+- New avoidance scenario `corridor_overtaking` (`negsim/scenarios/corridor_overtaking.py`): issue #26's overtaking with
+  two walls; one line each in `scenarios/registry.py` and `rulegen/cases.py` (short name `overtake`).
+- `configs/scenarios/corridor_overtaking_v1.yaml`: 1.2 m wide, headway 4.0 m, 40 m, speeds 1.48 and 1.10 m/s
+  (overtaking.yaml's). Plain ORCA source runs (`configs/cases/rf21_source_corridor_overtaking.yaml`, 2 repeats): both
+  completed, the faster past at 13.2 s, with a near miss (min separation about 0). Case set `rf21_overtaking_v1`: one
+  case, `overtake_30b75d35`.
+- New scenario template `scenario_overtaking_v1` (frozen in the manifest): passing's place lines; events `other_passes`
+  (reworded: "until one of you has passed the other"), `other_stops`, and the new `they_have_moved_aside`. The core
+  template does not change: the reply format lists the scenario's events.
+- New plug-in `overtaking` (`negsim/resolution/scenarios/overtaking.py`, one line in the plug-in registry), a
+  `PassingScenario` with `they_have_moved_aside` (room beside the partner for this agent's body and the 0.1 m margin,
+  measured square to the partner's direction to the nearest wall) and outcome columns `max_aside_m_<agent>`.
+- **Design choice:** round 3 needs `protocol.always_heard: false`. Round 1 and 2 (from RF-40) let everyone in the
+  encounter hear a message whatever the distance; here hearing range is the point (headphones), so it is off.
+- Mock smoke test (48 sessions, the three conditions, `runs_mock/rf21_smoke`): every session completed. As expected
+  before footsteps exist, the person in front is never asked in silent or non-verbal.
