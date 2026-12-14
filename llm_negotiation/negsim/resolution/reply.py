@@ -68,6 +68,9 @@ MAX_SIDESTEP_M = 3.0
 SIDES = ("left", "right")
 STEP_KEYS = ("start", "speed_mps", "turn", "back_up_m", "until")
 SIDESTEP_KEY = "sidestep"  # a step key only under a template with the sidestep flag (resolve_v8)
+#: Issue #199 (RF-73): a step key only under a template with the make_way flag (resolve_v13). A step
+#: with it is expanded into steps of the kinds above (``negsim.resolution.make_way``).
+MAKE_WAY_KEY = "make_way"
 START_NOW = "now"
 START_AT_DISTANCE = "at_distance_m"
 START_AFTER_SECONDS = "after_seconds"
@@ -200,6 +203,10 @@ class ReplyContext:
     #: Issue #137: the wall on the agent's own left now (``view.WALLS``), for a menu whose moves are
     #: named by the walls; None otherwise.
     left_wall: Optional[str] = None
+    #: Issue #199 (RF-73): where the agent is, for a make-way step (a
+    #: :class:`negsim.resolution.make_way.MakeWayPlace`); None: the template has no make-way step, and
+    #: a step with the key is read as before (its key unknown).
+    make_way: Optional[Any] = None
 
     def __post_init__(self) -> None:
         if self.condition not in ALL_CONDITIONS:
@@ -409,12 +416,30 @@ def parse_reply(raw: Optional[str], context: ReplyContext) -> ParsedReply:
         raise _fail("missing_steps")
     if not isinstance(data["steps"], list):
         raise _fail("steps_not_a_list", f"got {type(data['steps']).__name__}")
-    steps = tuple(_step(i, step, context, flags) for i, step in enumerate(data["steps"]))
+    steps: tuple[Step, ...] = ()
+    for i, step in enumerate(data["steps"]):
+        if context.make_way is not None and isinstance(step, dict) and MAKE_WAY_KEY in step:  # issue #199
+            steps += _make_way(i, step, context, flags)
+        else:
+            steps += (_step(i, step, context, flags),)
 
     reason = _text(data, "reason", required=False)
     if reason is None:
         flags.append("no_reason")
     return ParsedReply(context.condition, message, signal, intent, steps, reason or "", tuple(flags))
+
+
+def _make_way(index: int, data: Mapping[str, Any], context: ReplyContext, flags: list[str]) -> tuple[Step, ...]:
+    """Issue #199 (RF-73): a make-way step, expanded into the steps it stands for (back out, stand
+    aside, wait), for the agent where it is now. Any other key in the step is ignored, and flagged."""
+    from . import make_way
+
+    where = f"steps[{index}]"
+    side = _enum(data[MAKE_WAY_KEY], SIDES, "unknown_make_way_side", f"{where}.{MAKE_WAY_KEY}")
+    flags.extend(f"make_way_key_ignored:{where}.{key}" for key in data if key != MAKE_WAY_KEY)
+    steps, more = make_way.steps_for(side, context.make_way)
+    flags.extend(more)
+    return steps
 
 
 def _menu_reply(

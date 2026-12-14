@@ -204,6 +204,12 @@ class CoreTemplate:
         return bool(self.data.get("sidestep", False))
 
     @property
+    def make_way(self) -> bool:
+        """Whether a step may be a fixed make-way step: back out of the narrow stretch, stand aside,
+        wait until the other has passed (``resolve_v13``, issue #199)."""
+        return bool(self.data.get("make_way", False))
+
+    @property
     def exchange(self) -> Optional[str]:
         """The exchange the template's wording is written for (``resolve_v9``, issue #129:
         ``turn_taking``), or None for the earlier templates, written for speech in real time."""

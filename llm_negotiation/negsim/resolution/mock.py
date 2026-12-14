@@ -198,9 +198,45 @@ def resolution_menu_abs_rehearsal_v1(request: LLMRequest) -> str:
     return menu_abs_paths_v1(replace(request, metadata={**meta, "path_index": index}))
 
 
+#: Issue #199 (RF-73): the paths of ``make_way_paths_v1``, for a template with a make-way step
+#: (``resolve_v13``): ``resolve_paths_v1``'s, then a make-way step to each side, one with another key
+#: (ignored, flagged), one after a short walk, and one to a side that does not exist.
+MAKE_WAY_PATHS: dict[str, Any] = {
+    **RESOLVE_PATHS,
+    "make_way_left": _reply("Back out and let them through.", [{"make_way": "left"}]),
+    "make_way_right": _reply("Back out and let them through.", [{"make_way": "right"}]),
+    "make_way_extra_key": _reply("Make way for them.", [{"make_way": "right", "speed_mps": 0.5}]),
+    "walk_then_make_way": _reply(
+        "Walk on a little, then make way.", [{"speed_mps": 1.0, "until": {"seconds": 1}}, {"make_way": "left"}],
+    ),
+    "make_way_bad_side": _reply("Make way.", [{"make_way": "back"}]),
+}
+MAKE_WAY_PATH_NAMES = tuple(MAKE_WAY_PATHS)
+
+
+def make_way_paths_v1(request: LLMRequest) -> str:
+    meta = request.metadata
+    path = MAKE_WAY_PATH_NAMES[int(meta.get("path_index", 0)) % len(MAKE_WAY_PATH_NAMES)]
+    if path == "unreadable_then_carry_on":
+        return UNREADABLE if int(meta.get("attempt", 1)) == 1 else CARRY_ON
+    return MAKE_WAY_PATHS[path]
+
+
+def resolution_make_way_rehearsal_v1(request: LLMRequest) -> str:
+    """``resolution_rehearsal_v1`` for a template with a make-way step (issue #199): a debrief as
+    there, and a decision point one of ``make_way_paths_v1``, chosen in the same way."""
+    meta = request.metadata
+    slot, number = int(meta.get("agent_slot", 0)), int(meta.get("decision_point") or 1)
+    index = int(meta.get("path_index", 0)) + 7 * slot + 3 * (number - 1)
+    if meta.get("kind") == "debrief":
+        return _debrief_answer(request, int(meta.get("path_index", 0)) + slot)
+    return make_way_paths_v1(replace(request, metadata={**meta, "path_index": index}))
+
+
 POLICIES: dict[str, Callable[[LLMRequest], str]] = {
     "resolve_paths_v1": resolve_paths_v1, "debrief_paths_v1": debrief_paths_v1,
     "resolution_rehearsal_v1": resolution_rehearsal_v1,
     "menu_paths_v1": menu_paths_v1, "resolution_menu_rehearsal_v1": resolution_menu_rehearsal_v1,
     "menu_abs_paths_v1": menu_abs_paths_v1, "resolution_menu_abs_rehearsal_v1": resolution_menu_abs_rehearsal_v1,
+    "make_way_paths_v1": make_way_paths_v1, "resolution_make_way_rehearsal_v1": resolution_make_way_rehearsal_v1,
 }

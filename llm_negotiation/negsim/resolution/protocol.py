@@ -776,6 +776,10 @@ class EncounterSession:
         menu = self.core.menu
         if menu is not None:  # issue #136: the reply names an option, turned into steps for this agent now
             context = replace(context, menu=menu, **menu_context(sim, agent, frame=self.core.walls is not None))
+        if self.core.make_way:  # issue #199: a make-way step is turned into steps for this agent now
+            from .make_way import context_of as make_way_context
+
+            context = replace(context, **make_way_context(sim, agent))
         metadata = {
             **self.labels, "kind": "decision", "agent_id": agent, "agent_slot": member.slot,
             "decision_point": member.prompts + 1, "step": step,
