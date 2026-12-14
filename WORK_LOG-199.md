@@ -113,6 +113,15 @@
 - Order: make-way from the ends (pilot 10, then the rest), the baseline (pilot 10, then the rest), make-way inside
   (pilot 10, then the rest); RF-68's stop rule on each pilot.
 
+### 2026-12-14 13:28 to 13:46 UTC - pilot (20 sessions) and the user's choice to run the rest
+- Pilot 1 (13:28 to 13:36, `--limit 10`): USD 0.0259; first replies unreadable 3 of 20 (0.15), over RF-68's stop rule
+  (0.10), all `sidestep_standing_still`. The make-way step was used in 8 of 20 first plans and 38 of 113 replies (29 to
+  the right, 9 to the left); in most sessions both made way at some point. Asked the user: "Pilot 10 more first".
+- Pilot 2 (13:37 to 13:45): 20 sessions, USD 0.0501 in all; first replies unreadable 5 of 40 (0.125), none about the
+  new step (3 `sidestep_standing_still`, 1 `missing_until`, 1 `unknown_start`). Resolved 2 of 20 (RF-70, same sessions,
+  old model: 1 of 20). Asked the user: "Run the rest (Recommended)".
+- The model's fingerprint changed too: `73542ed2...` (RF-70: `bc19ba97...`).
+
 ## Open questions / risks
 - The place is measured when deciding (see above).
 - The side effect above (making way to one's left collides from the ends) comes from the scenario's paths, not the step.
