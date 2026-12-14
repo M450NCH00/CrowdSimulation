@@ -22,6 +22,7 @@ the factors. 6. The full simulation. 7. Method, limits and cost. 8. What round 2
 | --- | --- |
 | Can the agents resolve a meeting at a narrow passage? | **No.** The gate failed in every set-up: 0 to 7 of 32. Round 1's corridor, same set-up: 232 of 256 (RF-61) |
 | Why not? | With thinking off, both walk in as if two could pass; with thinking on, both wait for the other. When one does wait, they stop before the passage but too near its centre line, in the way of the one coming out |
+| Did anyone back out to let the other through? | Almost never with thinking off (at most 1 session a run; none in RF-19, where backing out is the only way). With thinking on, someone walked back in 67 of 128 sessions, never in a first plan, but only 5 of those resolved: the one who backed out stayed on the centre line, or the other was waiting too |
 | Did any protocol change help? | No: asking again at a stand-off (RF-70), asking one at a time (RF-71) and talk (RF-72) all left the gate at 5 to 7 of 32 |
 | Did talk help? | They talk like people ("Excuse me, coming through" / "Of course, go ahead"), and the one who asks usually goes first, but the plans do not follow the words |
 | What rule lies behind it? | Extracted from the 33 resolved sessions (the user's decision, although the gate failed): keep right, and give extra room to someone older or aided. Only extra room resolves the passage in a simulator |
@@ -97,6 +98,42 @@ before the stretch, and got at least 0.6 m off the centre line (two body radii a
 The sidesteps the agents plan are 0.3 to 0.5 m, in a corridor 1.75 m wide. Standing clear is close to necessary but
 not enough: in RF-72's 33 failures with the waiter clear, 13 passed with a near miss, 8 collided and 12 ended stuck.
 
+**Backing out** (`runs/rf72_round2_passage_talk/analysis/backing_up.md`, from the decision logs, the replays and
+RF-69's reasoning; asked by the user on 2026-12-14). The reply format lets a step walk backwards (`back_up_m`). A
+person counts as having walked back if they moved at least 0.2 m back along the corridor.
+
+| Run | Plans that walk back | Sessions where someone walked back | Of those, resolved |
+| --- | --- | --- | --- |
+| RF-19 (face to face inside) | 0 of 194 | 0 | – |
+| RF-68 | 1 of 1,015 | 0 | – |
+| RF-69 (thinking on) | 147 of 1,312 | 67 (one person 42, both 25) | 5 |
+| RF-70 | 1 of 1,090 | 1 | 0 |
+| RF-71 | 5 of 865 | 1 | 0 |
+| RF-72 (talk) | 0 of 1,115 | 1 | 0 |
+
+- **No first plan walks back, in any run.** With thinking off, few replies even mention it: of 101 mentions of backing
+  in RF-68 and RF-70 to RF-72's replies, 21 are "pick my pace back up" and 55 describe the other person as walking
+  backwards (mostly a description error; section 7). The other 25 include "step back toward the middle" (a sidestep)
+  and the one RF-71 session that did back out. In RF-19, where both start inside the stretch and backing out is the
+  only way through, no plan walks back and every session collides.
+- **With thinking on, it comes late.** RF-69's 147 plans that walk back come at decision points 2 to 6, 100 of them at
+  the last two; they follow a plan that was failing. A typical plan: "back out of the narrow stretch" about 1.0 m,
+  then stand still until the other passes (98 of 147).
+- **It rarely clears the way.** Where one person walked back (42 sessions), they usually started just inside the
+  stretch (median 0.21 m) and ended a median 0.75 m before it, but straight back along the centre line: only 5 then
+  stood at least 0.6 m off it. If the other came through and the backer stood clear, 3 of 5 resolved; on the centre
+  line, 1 of 22 (14 collisions). In 15 sessions the other never came: they were waiting too (14 deadlocks). Where both
+  walked back (25), 1 resolved. Of 45 plans that followed a back-up with a sidestep, the median sidestep was 0.45 m
+  (11 asked for 0.6 m or more); one step cannot both walk back and sidestep, so the reply needs two.
+- **Why so rarely, as far as the logs show.** The first plan is made 5 to 10 m before the passage, when walking back
+  is not needed; thinking-off agents then believe both fit. Thinking-on agents weigh it and mostly decide waiting is
+  enough: 795 of 1,643 reasonings mention backing or walking backwards, and 56 of those say within a few words that it
+  is not needed ("Could we yield by backing up? Not needed. Stop before entrance and step aside"). That the model
+  rarely thinks of walking backwards at all is an inference, not measured.
+- **The outcome column overstates it.** `backed_up_*` in each run's outcomes counts any movement against the path's
+  heading, so a diagonal sidestep counts (RF-69: 69 sessions by the column, 67 by movement). The numbers above use
+  movement along the corridor.
+
 **Who passes first** follows who is nearer the passage: where one starts 1 m from it and the other 3 m, the nearer one
 passed first in 16 of 17 resolved sessions in RF-68 and 10 of 11 in RF-69.
 
@@ -156,6 +193,15 @@ orders on none. Round 1's keep left and round 2's keep right clash at the passag
 - **The near-miss line (0.1 m) counts passing that close as unresolved.** In RF-72, 22 sessions completed with a near
   miss; people do pass closer than that at narrow gaps, so "resolved" is strict here.
 - **The 0.6 m clearance line** in section 3 is geometric, not measured.
+- **Backing out is measured from movement** (at least 0.2 m back along the corridor), not from the outcomes'
+  `backed_up_*` column, which also counts diagonal sidesteps. The reasoning counts in section 3 are word counts, not a
+  reading.
+- **The description can say "walking backwards" when the other person sidesteps.** `negsim/resolution/perceive.py`
+  (line 172) calls a moving person backing whenever their velocity points at all against their own path, so a slow
+  diagonal sidestep reads "They are walking backwards at 0.07 m/s". Prompts with it, and how many give a speed below
+  0.3 m/s (almost certainly a sidestep): RF-68 15 (15), RF-70 16 (11), RF-71 24 (20), RF-72 34 (34), RF-69 326 (37).
+  Thinking-off agents repeat it ("He is elderly, using a cane, and walking backwards toward the narrow section"). Its
+  effect on the outcomes is not measured; changing it would be a new perception option, earlier configs unchanged.
 - **The message classes in RF-72** come from a keyword reading checked by hand on 21 messages.
 - **Cost.** Round 2's paid calls: USD 5.2863 over 8,607 calls (`llm_negotiation/spend_ledger.jsonl`, by experiment
   name), each run under its own cap: RF-19 0.0859, RF-68 0.2666, RF-20 0.0162 + 0.0018, RF-69 4.0448, RF-70 0.2761,
@@ -165,5 +211,12 @@ orders on none. Round 1's keep left and round 2's keep right clash at the passag
 
 - **Turn-taking is the missing behaviour.** Round 1's meeting can be solved side by side; round 2's needs one person to
   wait clear of the other's way, and the agents rarely do both parts.
+- **Backing out, as a fixed option, is untested.** A reply that walks back can already be written, but it must be put
+  together from two steps and sized by the agent, and it nearly always stops on the centre line. RF-49's corridor menu
+  had a fixed "step back" (0.5 m; 0 of 6,095 decisions chose it, in a corridor where it is never needed). A fixed
+  option "back out of the narrow stretch and stand to one side until they have come through" would test whether the
+  model picks the right move when the move is offered whole. It needs a new template version and a paid run; whether
+  to build it is the user's decision (the assistant's suggestion: RF-19's face-to-face layout, where it is the only
+  way, and RF-68's, with re-asks one at a time so the two do not both choose it).
 - **Round 3** (someone behind says "excuse me", #77) needs the person in front to move over far enough for the other to
   pass. Its analysis should measure how far people step aside, not only whether they do.

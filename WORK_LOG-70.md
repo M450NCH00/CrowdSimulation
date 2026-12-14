@@ -214,3 +214,21 @@ planned work; the summary will need a third version if round 2 finishes before J
 - New `llm_negotiation/docs/round2-results.md`: round 2's Step 1 to Step 4 results, the full simulation, limits and
   cost (USD 5.2863 over 8,607 calls, from the ledger by experiment name), every number with its source file. No model
   call. README rows for RF-15, RF-13 (closed as not planned) and RF-20 (done) updated.
+
+### 2026-12-14 04:36 UTC - backing out, added to the round 2 version
+
+- The user asked whether any round 2 agent backed up until the other had passed ("I think that is the only way to
+  resolve this conflict"), then asked for it in the write-up and the slides.
+- New `llm_negotiation/runs/rf72_round2_passage_talk/analysis/backing_up.py` and its output `backing_up.md` (no model
+  call): plans with `back_up_m`, real movement back along the corridor (at least 0.2 m) from the `plan_only` replays,
+  RF-69's one-backer sessions (where, how far, stood clear, did the other come), RF-69's reasoning (word counts), and
+  RF-49's corridor menu for comparison.
+- `docs/round2-results.md`: a row in "In short", a "Backing out" part in section 3, two limits in section 7 (the
+  outcome column `backed_up_*` counts diagonal sidesteps; the description can say "walking backwards" for a slow
+  sidestep, `perceive.py` line 172), and a point in section 8 on offering backing out as a fixed option (the user's
+  decision; not built).
+- Findings: no first plan walks back in any run; with thinking off, someone walked back in at most 1 session a run;
+  with thinking on (RF-69), in 67 of 128, 5 resolved. The one who backs out stays on the centre line (5 of 42 stood
+  clear; 3 of those 5 resolved), or the other was waiting too.
+- Tests (finished 05:25 UTC): `test_repo_hygiene.py`, 7 passed (48 min). No package code changed; the new script is an
+  analysis script beside `where_they_wait.py`.
