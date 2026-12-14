@@ -128,3 +128,16 @@
   Changing the paths would change every round 2 baseline; left as is and reported.
 - The amounts (0.30 m, 75 degrees, 0.05 m) are placeholders with no source.
 - Paid runs not approved: each needs the user's approval and a cap recorded in `CLAUDE.md`.
+
+## 2026-12-14 13:47 to 15:23 UTC - make-way run from the ends done; baseline pilot over the stop rule; paused by the user
+
+- **Make-way from the ends (`rf73_round2_passage_make_way`)**: the other 108 sessions ran 13:47 to 15:11 UTC. All 128 sessions: USD 0.3153 in the ledger (cap 0.60 over both make-way runs).
+  - First replies unreadable over all 128: 15 of 256 (0.059); 104 of 1,442 decision points overall.
+  - Gate: 3 of 32 first runs resolved (RF-70 on the old model: 7 of 32). All sessions: 10 of 128 resolved (RF-70: 34). Fails: 72 deadlocks, 34 collisions, 12 near misses (RF-70: 34, 45, 15).
+  - Paired with RF-70 on the same sessions: 9 resolved only with make-way, 33 only in RF-70, 1 in both, 85 in neither.
+  - Make-way was used in 139 of 256 first plans. In 94 of 128 sessions both people made way at some point (6 resolved, 50 deadlocks); in 32 only one did (3 resolved, 21 deadlocks: the other person usually also planned to wait, a stop until the other passes, so both waited).
+  - Read as: the option moved the agents from "both go" to "both wait"; it is used, but both choose it. Not yet separated from the model change (the baseline is not run).
+- **Same-model baseline (`rf73_round2_passage_standoff_baseline`)** pilot, 15:11 to 15:20 UTC: 10 sessions, USD 0.0244. First replies unreadable 4 of 20 (0.20), over the stop rule; RF-70 on the same 10 sessions had 1 of 20. The four: `sidestep_standing_still`, `missing_until`, `unknown_start` (other_passes), `unknown_until` (after_seconds). Resolved 1 of 10 (RF-70 on the same 10: 2).
+- **Make-way face to face inside (`rf73_round2_passage_inside_make_way`)**: cap set to USD 0.28 (what remains of the 0.60 after 0.3153). Its pilot started at 15:21 UTC while the baseline question was open; stopped by me at 15:22 after 2 sessions (USD 0.0024) when the user answered.
+- **The user's answer** to the baseline's stop rule: "Let's run tomorrow, but tell me results of the run just now". No more paid calls today. Tomorrow: the baseline's decision (rest, 10 more, or stop), then the inside pilot from session 3.
+- Balance: **USD 3.28**, checked 15:23 UTC (3.62 before the first pilot).
