@@ -13,7 +13,7 @@
   then: "Yes do that for me": open an issue and build it on the mock client. No paid run until approved.
 
 ## Plan
-1. `resolve_v13`: `resolve_v12` plus a step key `make_way`; the parser expands it; the protocol supplies where the
+1. `resolve_v14`: `resolve_v12` plus a step key `make_way`; the parser expands it; the protocol supplies where the
    agent is. Off for every earlier template.
 2. A mock policy that uses it; tests; two configs (RF-70's layout, RF-19's layout), cap 0.0; mock rehearsals.
 3. Then ask for approval and a cap.
@@ -39,7 +39,7 @@
   - Protocol: RF-70's (the stand-off re-ask at 1.0 s, both asked together), not RF-71's one at a time (5 of 32, worse).
     The RF-19-layout config therefore changes two things against RF-19 (the template and the stand-off re-ask); its
     header says so.
-- `resolve_v13` frozen (sha256 6eac47f7...). Its wording is my draft: one step-format line, and the until sentence's
+- `resolve_v14` (first frozen as `resolve_v13`, sha256 6eac47f7...; renamed at 08:10, see below). Its wording is my draft: one step-format line, and the until sentence's
   exception now ends "walks backwards, sidesteps or makes way". It is the first core template to name a narrow stretch.
 - Checked the system message the agent is sent carries the new line (the recorded prompt stores it JSON-escaped, so a
   plain search of the record missed it at first).
@@ -65,7 +65,7 @@
   it); the place at the start of both layouts; in the simulator, right passes and left collides from the ends, and
   backing out of the stretch passes when the other waits; `resolve_v12`'s prompts and plans are unchanged; the mock
   policy keeps every old path; each config is its baseline but for the template, the mock policy and (RF-19's) the
-  stand-off re-ask; no other config names `resolve_v13`; the caps are 0.0 until `CLAUDE.md` records an approval.
+  stand-off re-ask; no other config names `resolve_v14`; the caps are 0.0 until `CLAUDE.md` records an approval.
 - Both configs added to `test_ethnicity`'s list of configs written after issue #92 and to RF-70's list of configs
   that use the stand-off re-ask.
 - `test_rf73_make_way.py`, `test_ethnicity.py`, `test_rf70_standoff_reask.py`: 94 passed, 37 skipped.
@@ -84,6 +84,22 @@
   step first; to count in the paid run's analysis.
 - Estimate (thinking off, from measured costs): RF-70's layout about USD 0.25 to 0.40 (RF-70 cost USD 0.28 for 128);
   RF-19's layout about USD 0.10 to 0.20 (RF-19 cost USD 0.09). A cap of USD 0.60 for both would cover it.
+
+### 2026-12-14 08:10 UTC - template renamed to resolve_v14; full suite
+- **Name clash found.** Round 3's branch (issue #77, PR #198) already froze a different `resolve_v13` (the footsteps line,
+  sha256 dc84cde8...), and its paid run records that name. Two frozen templates cannot share a key, so this issue's
+  template is renamed `resolve_v14`: the file, its `version` line (13 to 14), the manifest key, both configs, the
+  code's docstrings and the tests. Only the `version` line changed in the file, so it is re-frozen with a new sha256
+  (6e28f51a..., was 6eac47f7...); no paid call ever used the old one. The wording sent to the model is unchanged, so the
+  mock rehearsals above (run under the old name) stand.
+- **Full suite** (before the rename, 06:39 to 08:03 UTC): 5 failed, 2708 passed, 37 skipped.
+  - `test_resolution.py::test_the_debrief_mock_paths`: caused by this issue (its list of mock policies lacked the two
+    new ones). Fixed.
+  - `test_encounter_protocol.py::test_stop_at_cap_...`: also fails on `main`; the test compares spend priced at two
+    moments, and the run crossed into DeepSeek's weekday peak (06:00 UTC). Not this issue's.
+  - `test_rf53_pilot_config.py`, `test_rf57_trait_words.py`, `test_rf61_full_detail.py`: each keeps a list of configs
+    allowed a newer setting, and RF-68's and RF-69's configs (already on `main`) are not on them. Checked on a clean
+    copy of `main`.
 
 ## Open questions / risks
 - The place is measured when deciding (see above).

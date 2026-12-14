@@ -68,7 +68,7 @@ MAX_SIDESTEP_M = 3.0
 SIDES = ("left", "right")
 STEP_KEYS = ("start", "speed_mps", "turn", "back_up_m", "until")
 SIDESTEP_KEY = "sidestep"  # a step key only under a template with the sidestep flag (resolve_v8)
-#: Issue #199 (RF-73): a step key only under a template with the make_way flag (resolve_v13). A step
+#: Issue #199 (RF-73): a step key only under a template with the make_way flag (resolve_v14). A step
 #: with it is expanded into steps of the kinds above (``negsim.resolution.make_way``).
 MAKE_WAY_KEY = "make_way"
 START_NOW = "now"

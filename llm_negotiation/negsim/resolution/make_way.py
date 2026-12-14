@@ -1,4 +1,4 @@
-"""A fixed "make way" step (issue #199, RF-73; ``resolve_v13``).
+"""A fixed "make way" step (issue #199, RF-73; ``resolve_v14``).
 
 Under a core template with ``make_way: true``, a step may be ``{"make_way": "left"}`` (or
 ``"right"``) in place of a move the agent builds itself. This module turns it into steps the

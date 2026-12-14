@@ -199,7 +199,7 @@ def resolution_menu_abs_rehearsal_v1(request: LLMRequest) -> str:
 
 
 #: Issue #199 (RF-73): the paths of ``make_way_paths_v1``, for a template with a make-way step
-#: (``resolve_v13``): ``resolve_paths_v1``'s, then a make-way step to each side, one with another key
+#: (``resolve_v14``): ``resolve_paths_v1``'s, then a make-way step to each side, one with another key
 #: (ignored, flagged), one after a short walk, and one to a side that does not exist.
 MAKE_WAY_PATHS: dict[str, Any] = {
     **RESOLVE_PATHS,

@@ -206,7 +206,7 @@ class CoreTemplate:
     @property
     def make_way(self) -> bool:
         """Whether a step may be a fixed make-way step: back out of the narrow stretch, stand aside,
-        wait until the other has passed (``resolve_v13``, issue #199)."""
+        wait until the other has passed (``resolve_v14``, issue #199)."""
         return bool(self.data.get("make_way", False))
 
     @property

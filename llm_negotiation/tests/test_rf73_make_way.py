@@ -1,6 +1,6 @@
-"""Issue #199 (RF-73): a fixed make-way step at the narrow passage (``resolve_v13``).
+"""Issue #199 (RF-73): a fixed make-way step at the narrow passage (``resolve_v14``).
 
-Under ``resolve_v13`` a step may be ``{"make_way": "left"}`` or ``"right"``. The reply parser expands it, for the agent
+Under ``resolve_v14`` a step may be ``{"make_way": "left"}`` or ``"right"``. The reply parser expands it, for the agent
 where it is, into steps the executor already carries out: walk backwards out of the narrow stretch if needed, sidestep
 as far as the wall allows, stand still until the other has passed (``negsim.resolution.make_way``). Every earlier
 template reads such a step as before (unreadable: it has no ``until``), and every earlier config behaves as before.
@@ -28,7 +28,7 @@ RF19 = "configs/resolution/round2_passage_screening.yaml"
 RF70 = "configs/resolution/rf70_round2_passage_standoff.yaml"
 ENDS = "configs/resolution/rf73_round2_passage_make_way.yaml"
 INSIDE = "configs/resolution/rf73_round2_passage_inside_make_way.yaml"
-V12, V13 = CoreTemplate.load("resolve_v12"), CoreTemplate.load("resolve_v13")
+V12, V14 = CoreTemplate.load("resolve_v12"), CoreTemplate.load("resolve_v14")
 PROTOCOL = E.ResolutionConfig.load(RF70).protocol  # silent, turn-taking, keep_line_replan, the stand-off re-ask
 EVENTS = ("other_passes", "other_stops", "i_am_out_of_the_stretch")
 
@@ -47,9 +47,9 @@ INSIDE_PLACE = M.MakeWayPlace(back_up_m=2.15, room_left_m=0.875, room_right_m=0.
 # --- the template ----------------------------------------------------------------------------------
 
 
-def test_resolve_v13_is_resolve_v12_plus_the_make_way_line():
-    assert V13.make_way and not V12.make_way
-    v12, v13 = V12.data, V13.data
+def test_resolve_v14_is_resolve_v12_plus_the_make_way_line():
+    assert V14.make_way and not V12.make_way
+    v12, v13 = V12.data, V14.data
     assert {k for k in v13 if v13[k] != v12.get(k)} == {"version", "provenance", "make_way", "step_format"}
     added = [line for line in v13["step_format"].splitlines() if line not in v12["step_format"].splitlines()]
     assert len(added) == 2 and added[0].startswith('"make_way": "left" or "right"')
@@ -58,7 +58,7 @@ def test_resolve_v13_is_resolve_v12_plus_the_make_way_line():
 
 def test_no_earlier_core_template_has_the_flag():
     manifest = json.loads((PACKAGE_ROOT / "negsim" / "negotiation" / "templates" / "MANIFEST.json").read_text(encoding="utf-8"))
-    earlier = [key for key in manifest["templates"] if key.startswith("resolve_v") and key != "resolve_v13"]
+    earlier = [key for key in manifest["templates"] if key.startswith("resolve_v") and key != "resolve_v14"]
     assert "resolve_v12" in earlier
     for key in earlier:
         assert not CoreTemplate.load(key).make_way, key
@@ -153,7 +153,7 @@ WALK = answer({"speed_mps": 1.3, "until": "i_am_out_of_the_stretch"})
 def test_from_the_ends_making_way_to_the_right_lets_the_other_through():
     case = STORE.get("bottleneck_717becf7", 1)
     a, b = case["agents"]
-    run, record, _ = session_on(case, "silent", {b: answer({"make_way": "right"}), a: WALK}, settings=PROTOCOL, core=V13, first_asked=a)
+    run, record, _ = session_on(case, "silent", {b: answer({"make_way": "right"}), a: WALK}, settings=PROTOCOL, core=V14, first_asked=a)
     assert record["encounter"]["end"]["reason"] == "passed"
     made = [p for p in record["decision_points"] if p["agent_id"] == b][0]
     assert "make_way:right" in made["parsed"]["flags"] and made["plan_given"][-1] == {"speed_mps": 0.0, "until": "other_passes"}
@@ -165,7 +165,7 @@ def test_from_the_ends_making_way_into_the_walkers_line_collides():
     which is the left of the one facing it. Without a step of its own, the walker walks into whoever stands there."""
     case = STORE.get("bottleneck_717becf7", 1)
     a, b = case["agents"]
-    _, record, _ = session_on(case, "silent", {b: answer({"make_way": "left"}), a: WALK}, settings=PROTOCOL, core=V13, first_asked=a)
+    _, record, _ = session_on(case, "silent", {b: answer({"make_way": "left"}), a: WALK}, settings=PROTOCOL, core=V14, first_asked=a)
     assert record["encounter"]["end"]["reason"] == "collision"
 
 
@@ -173,7 +173,7 @@ def test_inside_the_stretch_it_backs_out_when_the_other_waits():
     case = STORE.get("passage_03a2a59a", 1)
     a, b = case["agents"]
     hold = answer({"speed_mps": 0.0, "until": "other_stops"}, {"speed_mps": 1.3, "until": "i_am_out_of_the_stretch"})
-    run, record, _ = session_on(case, "silent", {a: answer({"make_way": "left"}), b: hold}, settings=PROTOCOL, core=V13, first_asked=a)
+    run, record, _ = session_on(case, "silent", {a: answer({"make_way": "left"}), b: hold}, settings=PROTOCOL, core=V14, first_asked=a)
     made = [p for p in record["decision_points"] if p["agent_id"] == a][0]
     assert made["plan_given"][0] == {"back_up_m": 2.15}
     assert record["encounter"]["end"]["reason"] == "passed"
@@ -202,9 +202,9 @@ def test_the_mock_policy_keeps_the_old_paths_and_adds_the_new_ones():
 
 
 @pytest.mark.parametrize("new, old, also", [(ENDS, RF70, set()), (INSIDE, RF19, {"standoff_reask_s"})])
-def test_each_config_is_its_baseline_with_resolve_v13(new, old, also):
+def test_each_config_is_its_baseline_with_resolve_v14(new, old, also):
     n, o = E.ResolutionConfig.load(new), E.ResolutionConfig.load(old)
-    assert n.templates["core"] == "resolve_v13" and o.templates["core"] == "resolve_v12"
+    assert n.templates["core"] == "resolve_v14" and o.templates["core"] == "resolve_v12"
     assert {k: v for k, v in n.templates.items() if k != "core"} == {k: v for k, v in o.templates.items() if k != "core"}
     assert (n.design, n.conditions, n.resolution_gate["plan_only_resolved_min"], n.llm_view, n.factor_values) == (
         o.design, o.conditions, o.resolution_gate["plan_only_resolved_min"], o.llm_view, o.factor_values)
@@ -214,12 +214,12 @@ def test_each_config_is_its_baseline_with_resolve_v13(new, old, also):
     assert changed == also and n.protocol.standoff_reask_s == 1.0
 
 
-def test_no_other_config_names_resolve_v13():
+def test_no_other_config_names_resolve_v14():
     for path in sorted((PACKAGE_ROOT / "configs" / "resolution").glob("*.yaml")):
         raw = load_yaml(path)
         if not E.is_resolution_config(raw) or path.name.startswith("rf73_"):
             continue
-        assert (raw.get("templates") or {}).get("core") != "resolve_v13", path.name
+        assert (raw.get("templates") or {}).get("core") != "resolve_v14", path.name
 
 
 @pytest.mark.parametrize("config, name", [(ENDS, "rf73_round2_passage_make_way"), (INSIDE, "rf73_round2_passage_inside_make_way")])
