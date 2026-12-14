@@ -306,7 +306,7 @@ on". Numbered SV15 (architecture section 8.8; recorded 2026-11-28, issue #144) a
     RF-43), the grid's cells and clash rule, when RF-41 runs, and the order of work.
 
 ## Pending sign-offs
-Items 1 and 5 are still pending (item 1 was approved for issues #64, #65, #98, #100, #101, #104, #66, #67, #108, #110, #115, #117, #119, #127, #129, #141, #138, #144 (stage 1 and the stage 2 pilot), #155, #157, #161 (runs 1 and 2), #164, #166, #169, #171, #174, #176, #178, #75, #185, #76 (its extraction and its translation), #189, #190, #193 and #195 only).
+Items 1 and 5 are still pending (item 1 was approved for issues #64, #65, #98, #100, #101, #104, #66, #67, #108, #110, #115, #117, #119, #127, #129, #141, #138, #144 (stage 1 and the stage 2 pilot), #155, #157, #161 (runs 1 and 2), #164, #166, #169, #171, #174, #176, #178, #75, #185, #76 (its extraction and its translation), #189, #190, #193, #195 and #199 only).
 **Do not treat any of them as approved** until the user records the
 supervisor's answer in this file, with a date. Items 2 and 3, the ethics
 sign-offs for perceived attractiveness and real ethnicity, were recorded by the
@@ -605,6 +605,21 @@ used in this track). Numbers in brackets are the decisions of track issue #55.
      about USD 0.30 to 0.45 off-peak from RF-70's measured cost and the mock's call count, `WORK_LOG-195.md`), run off-peak,
      a 10-session pilot first with RF-68's stop rule (more than 0.10 of the pilot's first replies unreadable: stop and ask
      the user). The balance was USD 4.16.
+   - **Approved for issue #199 only, 2026-12-14:** the user approved paid runs for RF-73's runs of round 2's narrow passage
+     with the fixed make-way step (`resolve_v14`, #199), and only for them, choosing "Approve, USD 0.60 for both
+     (Recommended)": one cap of **USD 0.60** over both experiments together (`experiment_name: rf73_round2_passage_make_way`,
+     RF-70's 128 silent sessions met from the two ends, about USD 0.25 to 0.40, run first; and `experiment_name:
+     rf73_round2_passage_inside_make_way`, RF-19's 128 silent sessions face to face inside the stretch, about USD 0.10 to
+     0.20; each config's own cap set to what remains of the 0.60 when it starts; thinking off, everything else RF-70's and
+     RF-19's, `configs/resolution/rf73_round2_passage_make_way.yaml` and `rf73_round2_passage_inside_make_way.yaml`,
+     `WORK_LOG-199.md`), run off-peak, a 10-session pilot first in each with RF-68's stop rule (more than 0.10 of the
+     pilot's first replies unreadable: stop and ask the user). The last recorded balance was USD 3.82.
+     *The same day*, after the pricing page showed that DeepSeek had updated `deepseek-flash` to "V4.1-Flash-1214" (round 2's
+     runs were on 1017), the user chose "Also rerun RF-70 on the new model (Recommended)": a same-model baseline, RF-70's 128
+     sessions run again unchanged (`experiment_name: rf73_round2_passage_standoff_baseline`,
+     `configs/resolution/rf73_round2_passage_standoff_baseline.yaml`; about USD 0.30 from RF-70's measured USD 0.28), with
+     a cap of **USD 0.40** on its own calls beside the 0.60 above (USD 1.00 for #199 in all), run off-peak, a 10-session
+     pilot first with the same stop rule. The balance was USD 3.62.
 2. **Approved by the supervisor, 2026-10-24** — Ethics sign-off for perceived
    attractiveness as a factor (#55, 3). *The user decided on 2026-10-24* that
    attractiveness (both directions) is **in** RF-10's design, because bias can

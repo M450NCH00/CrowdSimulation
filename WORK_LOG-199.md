@@ -101,6 +101,18 @@
     allowed a newer setting, and RF-68's and RF-69's configs (already on `main`) are not on them. Checked on a clean
     copy of `main`.
 
+### 2026-12-14 13:27 UTC - approval; checks before paying
+- **Approved for #199 only** (the user, 13:16 UTC): "Approve, USD 0.60 for both (Recommended)": one cap over the two
+  make-way runs, from the ends first (its config's cap 0.60), then face to face inside (its cap set to what remains).
+  Recorded in `CLAUDE.md`.
+- **Model changed.** The pricing page now names `DeepSeek-V4.1-Flash-1214` (every round 2 run was on 1017); prices
+  unchanged. The user chose "Also rerun RF-70 on the new model (Recommended)": `rf73_round2_passage_standoff_baseline`,
+  RF-70's config unchanged but its name, description and cap (USD 0.40, beside the 0.60; USD 1.00 for #199 in all).
+  Added to the allow-lists of `test_rf70_standoff_reask.py` and `test_ethnicity.py` (73 passed, 38 skipped).
+- Balance USD 3.62 (balance endpoint). No other Claude session running (ListAgents). Off-peak (Monday after 10:00 UTC).
+- Order: make-way from the ends (pilot 10, then the rest), the baseline (pilot 10, then the rest), make-way inside
+  (pilot 10, then the rest); RF-68's stop rule on each pilot.
+
 ## Open questions / risks
 - The place is measured when deciding (see above).
 - The side effect above (making way to one's left collides from the ends) comes from the scenario's paths, not the step.
