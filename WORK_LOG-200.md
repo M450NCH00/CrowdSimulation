@@ -37,7 +37,7 @@ otherwise (Please always ask me first before deciding prior to each experiment r
   (`runs_mock/rf74b`).
 
 ### 2026-12-15 03:27 to 03:41 UTC — mock rehearsal on the fixed code
-- \`runs_mock/rf74b\`: 128 sessions, USD 0, 841 decision points.
+- `runs_mock/rf74b`: 128 sessions, USD 0, 841 decision points.
 - No two questions at the same moment: first questions 0 of 128 sessions, any question 0 of 452 decision points
   (RF-73: 858 of 1,442 shared a moment). Gap between the two first questions: 1.0 s in 115 sessions, 1.4 to 5.0 s in
   the rest (the held person was asked once D4 held again for them).
