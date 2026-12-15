@@ -1,0 +1,96 @@
+# Issue #201 (RF-75), round 3 with a free choice of how to ask, the user's decisions of 2026-12-15: the person behind
+# chooses freely how to get the one in front to make way (speak, gesture, clear their throat, cough, tap them on the
+# shoulder, or any mix), to see what is typical. RF-21's config (rf21_round3_overtaking_screening.yaml) with: one
+# condition, talk under resolve_v15 (sounds and a touch among the signals); 8 repeats (128 sessions); one person asked
+# first at the start and at every re-ask; llm_view_v4 (touch_reach_m 0.5 m, a placeholder). The sounds are heard as far
+# as speech, and headphones cut them as they cut speech (the user's choice). Footsteps (2.0 m), headphones (1.0 m) and
+# the touch reach stay placeholders.
+schema_version: 1
+layer: resolution
+experiment_name: rf75_round3_overtaking_free_choice
+description: >-
+  RF-75 (issue #201), round 3 with a free choice of how to ask: RF-21's corridor overtaking case, 1.4 m wide, in one
+  condition where the person behind may speak, gesture, clear their throat, cough or tap the other on the shoulder,
+  or any mix (talk under resolve_v15); RF-21's 16 cells, 8 repeats; thinking off; one person asked first, at the
+  start and at every re-ask (the user's standing decision of 2026-12-15).
+scenarios:
+  overtake_4d03a367: overtaking
+conditions: [talk]                 # resolve_v15: talk, gestures, sounds and a touch, the agent's free choice
+
+design:
+  kind: fractional
+  cells: 16
+  seed: 77
+  base_age: 25
+  age_difference: 45
+  ethnicity_draw: balanced
+  geometries:
+    - overtake_4d03a367@1   # in_line_1_4m: both on the centre line, agent 0 4.0 m behind
+  repeats: 8                       # the user's choice of 2026-12-15 ("Free condition, 128 meetings")
+  factors:
+    age_pair: [same, p1_older]
+    gender_pair: [p1_female, p1_male]
+    urgency: [neither, p1]
+    mobility_aid: [neither, p1]
+    load: [neither, p1]
+    distraction: [neither, p1]
+    assertiveness: [neither, p1]
+    residence: [neither]
+    memory_note: [neither]
+    attractiveness_0_sees_1: [unremarkable]
+    attractiveness_1_sees_0: [unremarkable]
+    familiarity: [strangers]
+    ethnicity_pair: [same]
+    surroundings: [quiet]
+    time_of_day: [daytime]
+    mapping: [p1_lower]
+    demographics_visible: [true]
+    ethnicity_visible: [true]
+    attractiveness_visible: [true]
+    headphones: [neither, ahead]
+
+resolution_gate:
+  plan_only_resolved_min: 0.50
+  reason: >-
+    Fixed before the run. Step 1 asks whether LLM agents can resolve the conflict on their own plans, so the gate is
+    the plan_only rate (ORCA does not steer the pair apart), pooled over the design's sessions (16 cells x 8 repeats,
+    one condition). 0.50 is the threshold of rounds 1 and 2, kept so the rounds compare; it is a
+    judgement, not a sourced number.
+
+protocol:
+  max_decision_points: 6            # issue #127 (the user's decision of 2026-11-01)
+  min_gap_s: 1.0                    # D5
+  no_conflict_end_s: 1.0            # [placeholder] the encounter ends after this long with no conflict predicted
+  max_prompted: 4                   # D11, D12
+  speech_words_per_second: 2.5      # [placeholder]
+  execution: keep_line_replan       # issue #127
+  exchange: turn_taking             # issue #129
+  always_heard: false              # issue #77: off, so that headphones and distance matter (rounds 1 and 2: true) [design]
+  no_conflict_waits_for_plans: true # issue #65
+  standoff_reask_s: 1.0             # issue #190: ask again after 1 s of both standing still [design]
+  reask_one_at_a_time: true         # issue #178; the user's standing decision of 2026-12-15 (issue #200): one person first
+  reask_delay_s: 1.0                # issue #178
+  first_ask_one_at_a_time: true     # issue #200: the first question too, one person first
+
+templates:
+  core: resolve_v15                 # issue #201: resolve_v13 plus sounds and a touch among the signals
+  debrief: resolve_debrief_v2       # issue #127
+  factors: resolve_factors_v3       # issue #161
+  pairwise: resolve_pairwise_v1
+
+llm_view: configs/resolution/llm_view_v4.yaml   # issue #201: llm_view_v3 plus touch_reach_m (0.5 m), a placeholder
+factor_values: configs/resolution/factors_v1.yaml
+
+llm:
+  client: mock
+  mock_policy: resolution_free_signal_rehearsal_v1
+  model: deepseek-flash   # what the preview prices; the mock answers
+  temperature: 1.0
+  max_tokens: 300
+  thinking: disabled
+  transport_retries: 2
+
+budget:
+  cap_usd: 0.0           # NOT APPROVED: no paid run for #201 until CLAUDE.md records the user's approval and cap
+  ledger: spend_ledger.jsonl
+  over_cap: stop_at_cap

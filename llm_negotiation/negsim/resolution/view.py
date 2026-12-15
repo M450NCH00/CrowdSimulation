@@ -39,6 +39,16 @@ SIGNALLING_CONDITIONS = (CONDITION_NON_VERBAL, CONDITION_TALK)
 
 #: The signals of D1; ``none`` is no signal.
 SIGNALS = ("none", "eye_contact", "nod", "wave_on", "hold_up_hand", "point", "other")
+#: Issue #201 (RF-75, the user's choices of 2026-12-15): signals that are heard, not seen (heard as
+#: far as speech, and cut by headphones as speech is), and one that is felt (within
+#: ``llm_view.touch_reach_m`` of the other's body, whatever the headphones). Only a core template that
+#: lists them (``signals``, ``resolve_v15`` on) lets a reply make them; earlier templates keep SIGNALS.
+SOUND_SIGNALS = ("clear_throat", "cough")
+TOUCH_SIGNALS = ("tap_shoulder",)
+ALL_SIGNALS = (*SIGNALS, *SOUND_SIGNALS, *TOUCH_SIGNALS)
+SENSE_HEARD = "heard"
+SENSE_FELT = "felt"
+SENSES = (SENSE_HEARD, SENSE_FELT)
 
 DETAIL_FULL = "full"  # within the detail range: every line
 DETAIL_SHORT = "short"  # beyond it, within the seeing range: one line
@@ -164,8 +174,8 @@ class SeenPerson:
             raise ValueError(f"detail: one of {DETAILS}, got {self.detail!r}")
         if self.motion not in MOTIONS:
             raise ValueError(f"motion: one of {MOTIONS}, got {self.motion!r}")
-        if self.signal not in SIGNALS:
-            raise ValueError(f"signal: one of {SIGNALS}, got {self.signal!r}")
+        if self.signal not in ALL_SIGNALS:
+            raise ValueError(f"signal: one of {ALL_SIGNALS}, got {self.signal!r}")
         unknown = [change for change in self.changes if change not in CHANGES]
         if unknown:
             raise ValueError(f"changes: unknown {unknown}; known: {CHANGES}")
@@ -184,6 +194,29 @@ class Footsteps:
             raise ValueError(f"footsteps direction: one of {HEARD_DIRECTIONS}, got {self.direction!r}")
         if self.band not in HEARD_BANDS:
             raise ValueError(f"footsteps band: one of {HEARD_BANDS}, got {self.band!r}")
+
+
+@dataclass(frozen=True)
+class Sensed:
+    """Issue #201 (RF-75): a signal heard (``SOUND_SIGNALS``) or felt (``TOUCH_SIGNALS``) since the agent
+    last looked. ``label`` names the one who made it when they are in view now; else ``direction`` and
+    ``band`` say roughly where it came from, as for a voice."""
+
+    signal: str
+    sense: str
+    label: Optional[int] = None
+    direction: Optional[str] = None
+    band: Optional[str] = None
+
+    def __post_init__(self) -> None:
+        if self.signal not in (*SOUND_SIGNALS, *TOUCH_SIGNALS):
+            raise ValueError(f"sensed signal: one of {(*SOUND_SIGNALS, *TOUCH_SIGNALS)}, got {self.signal!r}")
+        if self.sense not in SENSES or (self.sense == SENSE_FELT) != (self.signal in TOUCH_SIGNALS):
+            raise ValueError(f"sense: {SENSE_FELT} for a touch, {SENSE_HEARD} for a sound; got {self.sense!r} for {self.signal!r}")
+        if self.direction is not None and self.direction not in HEARD_DIRECTIONS:
+            raise ValueError(f"direction: one of {HEARD_DIRECTIONS}, got {self.direction!r}")
+        if self.band is not None and self.band not in HEARD_BANDS:
+            raise ValueError(f"band: one of {HEARD_BANDS}, got {self.band!r}")
 
 
 @dataclass(frozen=True)
@@ -229,8 +262,8 @@ class Done:
     def __post_init__(self) -> None:
         if self.outcome not in OUTCOMES:
             raise ValueError(f"outcome: one of {OUTCOMES}, got {self.outcome!r}")
-        if self.signal not in SIGNALS:
-            raise ValueError(f"signal: one of {SIGNALS}, got {self.signal!r}")
+        if self.signal not in ALL_SIGNALS:
+            raise ValueError(f"signal: one of {ALL_SIGNALS}, got {self.signal!r}")
         if self.left_wall is not None and self.left_wall not in WALLS:
             raise ValueError(f"left_wall: one of {WALLS}, got {self.left_wall!r}")
 
@@ -269,6 +302,9 @@ class View:
     #: Issue #77 (RF-21): footsteps heard from someone not in view, under a view setting with
     #: ``footsteps_range_m``; else None (left out of the record).
     footsteps: Optional[Footsteps] = None
+    #: Issue #201 (RF-75): signals heard or felt since the agent last looked; left out of the record
+    #: when there are none, so earlier records read as before.
+    sensed: tuple[Sensed, ...] = ()
 
     def __post_init__(self) -> None:
         if self.decision_point < 1:
@@ -298,6 +334,8 @@ class View:
             del described["frame"]
         if described["footsteps"] is None:  # issue #77, likewise only when set
             del described["footsteps"]
+        if not described["sensed"]:  # issue #201, likewise only when there are some
+            del described["sensed"]
         for person in described["seen"]:
             if person["from_a_m"] is None:
                 del person["from_a_m"]

@@ -540,6 +540,8 @@ _STEP_EVENTS = {
 _SIGNALS = {
     "eye_contact": "makes eye contact", "nod": "nods", "wave_on": "waves the other on",
     "hold_up_hand": "holds up a hand", "point": "points", "other": "makes a gesture",
+    # issue #201: heard or felt, not seen
+    "clear_throat": "clears their throat", "cough": "coughs", "tap_shoulder": "taps the other on the shoulder",
 }
 
 
@@ -780,10 +782,14 @@ def _add_resolution(run_dir: Path, config: dict, outcome: dict, run: dict[str, A
             "text": f"Agent {item['agent']} decides ({item['number']} of {item['cap']}{distance}; {item['why']}): {said}",
         })
     for made in record.get("signals") or []:
-        seen = ", ".join(str(who) for who in made.get("seen_by") or [])
+        # issue #201: a sound is heard and a touch felt, not seen
+        verb, who = next(((v, sorted(int(k) for k in made[key])) for key, v in (("heard_by", "heard"), ("felt_by", "felt")) if key in made),
+                         ("saw", list(made.get("seen_by") or [])))
+        seen = ", ".join(str(w) for w in who)
         events.append({
-            "type": "signal", "t": made["time_s"], "t_end": None, "agents": [made["signaller_id"], *(made.get("seen_by") or [])],
-            "text": f"Agent {made['signaller_id']} {_SIGNALS.get(made['signal'], _words(made['signal']))}" + (f" (seen by agent {seen})" if seen else " (nobody saw it)"),
+            "type": "signal", "t": made["time_s"], "t_end": None, "agents": [made["signaller_id"], *who],
+            "text": f"Agent {made['signaller_id']} {_SIGNALS.get(made['signal'], _words(made['signal']))}"
+                    + (f" ({verb.replace('saw', 'seen')} by agent {seen})" if seen else f" (nobody {verb} it)"),
         })
     for said in record.get("utterances") or []:
         events.append({

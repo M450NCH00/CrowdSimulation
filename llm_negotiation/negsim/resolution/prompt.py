@@ -26,7 +26,14 @@ from ..negotiation.prompts import load_template_data
 from ..rulegen.describe import _direction, _heading, across, along, fill, speed
 from .menu import Menu, load_menu
 from .scenario import Scenario
-from .view import ALL_CONDITIONS, CONDITIONS, DETAIL_FULL, MOTION_BACKING, MOTION_STILL, WALL_A, WALLS, Frame, View, other_wall
+from .view import (
+    ALL_CONDITIONS, ALL_SIGNALS, CONDITIONS, DETAIL_FULL, MOTION_BACKING, MOTION_STILL, SENSE_FELT, SENSE_HEARD, SIGNALS,
+    SOUND_SIGNALS, TOUCH_SIGNALS, WALL_A, WALLS, Frame, View, other_wall,
+)
+
+#: Issue #201: the wording a template that lists sounds or a touch among its signals must have.
+_SENSED_KEYS = {SENSE_HEARD: ("sounds_heard", "sound_heard_seen", "sound_heard_unseen"),
+                SENSE_FELT: ("felt_header", "touch_felt_seen", "touch_felt_unseen")}
 
 KIND_CORE = "resolution"
 KIND_DEBRIEF = "resolution_debrief"
@@ -168,6 +175,16 @@ class CoreTemplate:
                 raise ConfigError(f"prompt template {key!r}: walls names wall a and wall b, two different names")
             if not isinstance(data.get("frame_place"), Mapping):
                 raise ConfigError(f"prompt template {key!r}: a template with walls has frame_place, its WHERE YOU ARE lines")
+        if "signals" in data:  # issue #201: the signals a reply may make, and the wording for the new ones
+            listed = data["signals"]
+            if not isinstance(listed, list) or "none" not in listed or any(s not in ALL_SIGNALS for s in listed) or len(set(listed)) != len(listed):
+                raise ConfigError(f"prompt template {key!r}: signals lists some of {ALL_SIGNALS}, none among them, each once")
+            needed = [k for sense, kinds in ((SENSE_HEARD, SOUND_SIGNALS), (SENSE_FELT, TOUCH_SIGNALS))
+                      if any(s in kinds for s in listed) for k in _SENSED_KEYS[sense] if k not in data["view"]]
+            needed += [f"signals_made.{s}" for s in listed if s != "none" and s not in data["view"]["signals_made"]]
+            needed += [f"sounds_heard.{s}" for s in listed if s in SOUND_SIGNALS and s not in data["view"].get("sounds_heard", {})]
+            if needed:
+                raise ConfigError(f"prompt template {key!r} lists {listed} but has no wording for {needed}")
         self.key, self.data, self.sha256 = key, data, sha256
 
     @classmethod
@@ -187,6 +204,13 @@ class CoreTemplate:
     def hears_footsteps(self) -> bool:
         """Whether this template has wording for footsteps heard (``resolve_v13``, issue #77)."""
         return "footsteps_heard" in self.data["view"]
+
+    @property
+    def signals(self) -> tuple[str, ...]:
+        """The signals a reply may make (issue #201): the template's ``signals`` list (``resolve_v15``:
+        sounds and a touch as well), else ``view.SIGNALS``."""
+        listed = self.data.get("signals")
+        return SIGNALS if listed is None else tuple(str(s) for s in listed)
 
     @property
     def later_step_start(self) -> bool:
@@ -324,7 +348,7 @@ class CoreTemplate:
         v = self.data["view"]
         blocks = [self._me(view), self._notes(view), self._place(view)]
         blocks += [[block.header, *block.lines] for block in view.extra_blocks]
-        blocks += [self._seen(view), self._heard(view), self._history(view)]
+        blocks += [self._seen(view), self._heard(view), self._felt(view), self._history(view)]
         if view.time_to_meet is not None:
             blocks.append([fill(v["time_to_meet"], n=view.time_to_meet.label, seconds=seconds(view.time_to_meet.seconds))])
         return "\n\n".join("\n".join(block) for block in blocks if block)
@@ -478,7 +502,8 @@ class CoreTemplate:
     def _heard(self, view: View) -> list[str]:
         v = self.data["view"]
         footsteps = view.footsteps if "footsteps_heard" in v else None  # issue #77: resolve_v13 on
-        if not view.heard and footsteps is None:
+        sounds = [s for s in view.sensed if s.sense == SENSE_HEARD]  # issue #201: resolve_v15 on
+        if not view.heard and footsteps is None and not sounds:
             return []
         lines = [v["heard_header"]]
         frame, walls = self._frame(view)
@@ -499,7 +524,26 @@ class CoreTemplate:
                 lines.append(fill(v[f"heard_seen_{heard.frame}"], n=heard.label, message=heard.message))
             else:
                 lines.append(fill(v["heard_seen"], n=heard.label, message=heard.message))
+        for sound in sounds:  # issue #201: a throat cleared or a cough, after what was said
+            lines.append(self._sensed_line(view, sound, "sound_heard", sound=v["sounds_heard"][sound.signal]))
         return lines
+
+    def _felt(self, view: View) -> list[str]:
+        """Issue #201 (RF-75): a tap on the shoulder, under its own header."""
+        touches = [s for s in view.sensed if s.sense == SENSE_FELT]
+        if not touches:
+            return []
+        return [self.data["view"]["felt_header"], *(self._sensed_line(view, t, "touch_felt") for t in touches)]
+
+    def _sensed_line(self, view: View, sensed, key: str, **more: str) -> str:
+        v = self.data["view"]
+        if sensed.label is not None:
+            return fill(v[f"{key}_seen"], n=sensed.label, **more)
+        frame, walls = self._frame(view)
+        direction = v["heard_directions"][sensed.direction]
+        if frame is not None and sensed.direction in ("left", "right"):
+            direction = fill(direction, wall=walls[frame.wall_on(sensed.direction)])
+        return fill(v[f"{key}_unseen"], direction=direction, band=v["heard_bands"][sensed.band], **more)
 
     def _history(self, view: View) -> list[str]:
         v = self.data["view"]

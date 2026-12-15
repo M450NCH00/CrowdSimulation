@@ -203,6 +203,9 @@ class ReplyContext:
     #: Issue #137: the wall on the agent's own left now (``view.WALLS``), for a menu whose moves are
     #: named by the walls; None otherwise.
     left_wall: Optional[str] = None
+    #: Issue #201 (RF-75): the signals a reply may make: the core template's (``CoreTemplate.signals``),
+    #: ``view.SIGNALS`` for every template before ``resolve_v15``.
+    signals: tuple[str, ...] = SIGNALS
     #: Issue #199 (RF-73): where the agent is, for a make-way step (a
     #: :class:`negsim.resolution.make_way.MakeWayPlace`); None: the template has no make-way step, and
     #: a step with the key is read as before (its key unknown).
@@ -403,7 +406,7 @@ def parse_reply(raw: Optional[str], context: ReplyContext) -> ParsedReply:
             if not (isinstance(data["signal"], str) and data["signal"].strip().lower() == "none"):
                 flags.append("signal_ignored")
         else:
-            signal = _enum(data["signal"], SIGNALS, "unknown_signal", "signal")
+            signal = _enum(data["signal"], context.signals, "unknown_signal", "signal")
 
     intent = _text(data, "intent", required=True)
     if not intent:

@@ -79,7 +79,11 @@ def render(record: Mapping[str, Any]) -> str:
     for said in record.get("utterances") or []:
         lines.append(f"- {said['time_s']} s, agent {said['speaker_id']} said \"{said['message']}\"; heard by {sorted(said['heard_by'])}")
     for made in record.get("signals") or []:
-        lines.append(f"- {made['time_s']} s, agent {made['signaller_id']} signalled {made['signal']}; seen by {made['seen_by']}")
+        if "heard_by" in made or "felt_by" in made:  # issue #201: a sound or a touch
+            key = "heard_by" if "heard_by" in made else "felt_by"
+            lines.append(f"- {made['time_s']} s, agent {made['signaller_id']} signalled {made['signal']}; {key.replace('_', ' ')} {sorted(int(k) for k in made[key])}")
+        else:
+            lines.append(f"- {made['time_s']} s, agent {made['signaller_id']} signalled {made['signal']}; seen by {made['seen_by']}")
     if record.get("utterances") or record.get("signals"):
         lines.append("")
     for debrief in record.get("debriefs") or []:

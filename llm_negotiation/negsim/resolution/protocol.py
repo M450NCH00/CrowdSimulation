@@ -109,7 +109,7 @@ from .menu import menu_context
 from .prompt import CoreTemplate, DebriefTemplate, RenderedPrompt, debrief_messages, render
 from .reply import START_AFTER_SECONDS, START_AT_DISTANCE, ParsedReply, ReplyContext, Step, parse_debrief, reply_parser
 from .scenario import Scenario
-from .view import ALL_CONDITIONS, CONDITION_INDEPENDENT, CONDITION_TALK
+from .view import ALL_CONDITIONS, CONDITION_INDEPENDENT, CONDITION_TALK, SOUND_SIGNALS, TOUCH_SIGNALS
 
 # How a session can end.
 SESSION_COMPLETED = "completed"  # an encounter took place and was recorded to its end
@@ -614,9 +614,14 @@ class EncounterSession:
         return bodies, {body.agent_id: body for body in bodies}
 
     def _heard_from(self, listener: int, speaker: int, since_s: float) -> bool:
+        """Whether ``listener`` heard ``speaker`` say something, or (issue #201) heard or felt a signal of theirs."""
+        now = self.sim.world.time + _EPS
         return any(
-            said.speaker_id == speaker and listener in said.heard_by and since_s < said.time_s <= self.sim.world.time + _EPS
+            said.speaker_id == speaker and listener in said.heard_by and since_s < said.time_s <= now
             for said in self.exchange.utterances
+        ) or any(
+            made.signaller_id == speaker and (listener in made.heard_by or listener in made.felt_by) and since_s < made.time_s <= now
+            for made in self.exchange.signals
         )
 
     def _d4(self, observer: int, other: int, since_s: float = -math.inf) -> bool:
@@ -684,7 +689,7 @@ class EncounterSession:
             elif other in self.members:
                 reasons += [f"{REASON_OTHER}{change}:{other}" for change in changes_since(seen_then[other], body, observer.facing_rad, settings)]
         for made in self.exchange.signals:
-            if made.signaller_id != agent and agent in made.seen_by and since < made.time_s <= sim.world.time + _EPS:
+            if made.signaller_id != agent and made.reaches(agent) and since < made.time_s <= sim.world.time + _EPS:  # seen, or heard or felt (issue #201)
                 reasons.append(f"{REASON_SIGNALLED}:{made.signaller_id}")
         for said in self.exchange.utterances:
             if said.speaker_id != agent and agent in said.heard_by and since < said.time_s <= sim.world.time + _EPS:
@@ -786,7 +791,7 @@ class EncounterSession:
             turn += 1
             for other in self.order:
                 why = []
-                if signal is not None and other in signal.seen_by:
+                if signal is not None and signal.reaches(other):  # seen, or heard or felt (issue #201)
                     why.append(f"{REASON_SIGNALLED}:{agent}")
                 if said is not None and other in said.heard_by:
                     why.append(f"{REASON_HEARD}:{agent}")
@@ -822,6 +827,8 @@ class EncounterSession:
         )
         if self.settings.distance_to_partner:
             context = replace(context, distance_m=self._partner_distance(member, context.distance_m))
+        if self.core.signals != context.signals:  # issue #201: a template that lists more signals
+            context = replace(context, signals=self.core.signals)
         menu = self.core.menu
         if menu is not None:  # issue #136: the reply names an option, turned into steps for this agent now
             context = replace(context, menu=menu, **menu_context(sim, agent, frame=self.core.walls is not None))
@@ -1122,7 +1129,10 @@ class EncounterSession:
                 for u in self.exchange.utterances
             ],
             "signals": [
-                {"time_s": round(s.time_s, 6), "signaller_id": s.signaller_id, "signal": s.signal, "seen_by": sorted(s.seen_by)}
+                {"time_s": round(s.time_s, 6), "signaller_id": s.signaller_id, "signal": s.signal, "seen_by": sorted(s.seen_by),
+                 # issue #201: a sound's listeners and a touch's, only for those signals, so earlier records read as before
+                 **({"heard_by": {str(k): list(v) for k, v in sorted(s.heard_by.items())}} if s.signal in SOUND_SIGNALS else {}),
+                 **({"felt_by": {str(k): list(v) for k, v in sorted(s.felt_by.items())}} if s.signal in TOUCH_SIGNALS else {})}
                 for s in self.exchange.signals
             ],
             "decisions": [] if driver is None else driver.decisions_record(),

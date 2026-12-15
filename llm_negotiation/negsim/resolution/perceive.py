@@ -62,6 +62,7 @@ from .scenario import Scenario
 from .view import (
     CHANGES, DETAIL_FULL, DETAIL_SHORT, FRAME_FACING, FRAME_SAME_WAY, MOTION_BACKING, MOTION_STILL, MOTION_WALKING,
     OUTCOMES, SIGNALS, WALL_A, WALL_B, Block, Done, Footsteps, Frame, Heard, Me, SeenPerson, Sideways, TimeToMeet, View,
+    ALL_SIGNALS, SENSE_FELT, SENSE_HEARD, SOUND_SIGNALS, TOUCH_SIGNALS, Sensed,
 )
 
 LLM_VIEW_CONFIG = PACKAGE_ROOT / "configs" / "resolution" / "llm_view_v1.yaml"
@@ -83,6 +84,10 @@ def _still(speed_mps: float) -> bool:
 # --- settings -----------------------------------------------------------------------------------
 
 
+#: The optional distances of the ``llm_view`` block: footsteps and headphones (issue #77), touch (issue #201).
+_OPTIONAL_DISTANCES = ("footsteps_range_m", "headphones_hearing_m", "touch_reach_m")
+
+
 @dataclass(frozen=True)
 class LLMViewSettings:
     """The ``llm_view`` block. ``docs/parameters.md``, section 8, says which values are sourced."""
@@ -102,6 +107,9 @@ class LLMViewSettings:
     #: hearing range of a person wearing headphones (for speech and footsteps). Both placeholders.
     footsteps_range_m: Optional[float] = None
     headphones_hearing_m: Optional[float] = None
+    #: Issue #201 (RF-75; off unless set): how near, body edge to body edge, someone must be to tap a
+    #: person on the shoulder (``view.TOUCH_SIGNALS``). A placeholder.
+    touch_reach_m: Optional[float] = None
 
     def __post_init__(self) -> None:
         if not 0.0 < self.half_angle_deg <= 180.0:
@@ -112,7 +120,7 @@ class LLMViewSettings:
             raise ConfigError("llm_view.eye_contact_range_m: must not exceed range_m (a signal is seen only in view)")
         if self.heard_close_m > self.hearing_range_m:
             raise ConfigError("llm_view.heard_close_m: must not exceed hearing_range_m")
-        for name in ("footsteps_range_m", "headphones_hearing_m"):
+        for name in _OPTIONAL_DISTANCES:
             value = getattr(self, name)
             if value is not None and (isinstance(value, bool) or not isinstance(value, (int, float)) or value <= 0.0):
                 raise ConfigError(f"llm_view.{name}: a distance above 0, or left out, got {value!r}")
@@ -122,7 +130,7 @@ class LLMViewSettings:
     @classmethod
     def from_mapping(cls, block: Any, where: str = "llm_view") -> "LLMViewSettings":
         numbers = ("half_angle_deg", "range_m", "detail_range_m", "hearing_range_m", "heard_close_m", "eye_contact_range_m")
-        optional = ("footsteps_range_m", "headphones_hearing_m")  # issue #77
+        optional = _OPTIONAL_DISTANCES  # issue #77, and touch_reach_m (issue #201)
         check_keys(block, where, (*numbers, "occlusion", "walls_block_sight", "change_thresholds"), ("max_people", *optional))
         changes = check_keys(block["change_thresholds"], f"{where}.change_thresholds", ("speed_fraction", "direction_deg"))
         values = {name: as_number(block[name], f"{where}.{name}", minimum=0.0, strict_minimum=True) for name in numbers}
@@ -145,7 +153,7 @@ class LLMViewSettings:
 
     def as_dict(self) -> dict[str, Any]:
         described = asdict(self)
-        for name in ("footsteps_range_m", "headphones_hearing_m"):  # issue #77: only when set, so earlier records read as before
+        for name in _OPTIONAL_DISTANCES:  # issue #77 and #201: only when set, so earlier records read as before
             if described[name] is None:
                 del described[name]
         return described
@@ -295,6 +303,14 @@ class SignalMade:
     signaller_id: int
     signal: str
     seen_by: frozenset[int]
+    #: Issue #201 (RF-75): for a sound, who heard it and from where (as ``Utterance.heard_by``); for a
+    #: touch, who felt it. Empty for the signals that are seen (``view.SIGNALS``).
+    heard_by: Mapping[int, tuple[str, str]] = field(default_factory=dict)
+    felt_by: Mapping[int, tuple[str, str]] = field(default_factory=dict)
+
+    def reaches(self, agent: int) -> bool:
+        """Whether ``agent`` perceived the signal: saw, heard or felt it."""
+        return agent in self.seen_by or agent in self.heard_by or agent in self.felt_by
 
 
 class Exchange:
@@ -330,12 +346,26 @@ class Exchange:
         return utterance
 
     def signal(self, time_s: float, signaller: int, signal: str, bodies: Sequence[Body], walls: Sequence[Rect]) -> Optional[SignalMade]:
-        if signal not in SIGNALS:
-            raise ValueError(f"signal: one of {SIGNALS}, got {signal!r}")
+        if signal not in ALL_SIGNALS:
+            raise ValueError(f"signal: one of {ALL_SIGNALS}, got {signal!r}")
         if signal == "none":
             return None
         by_id = {b.agent_id: b for b in bodies}
         maker = by_id[signaller]
+        if signal in SOUND_SIGNALS:  # issue #201: heard as far as speech is, headphones included
+            heard_by = {b.agent_id: voice_from(b, maker, self.settings) for b in bodies if b.agent_id != signaller
+                        and math.dist(b.position, maker.position) <= self.hearing_m(b.agent_id) + _EPS}
+            made = SignalMade(time_s, signaller, signal, frozenset(), heard_by=heard_by)
+            self.signals.append(made)
+            return made
+        if signal in TOUCH_SIGNALS:  # issue #201: felt by whoever is within reach, whatever they hear or see
+            reach = self.settings.touch_reach_m
+            felt_by = {} if reach is None else {
+                b.agent_id: voice_from(b, maker, self.settings) for b in bodies if b.agent_id != signaller
+                and math.dist(b.position, maker.position) - b.radius_m - maker.radius_m <= reach + _EPS}
+            made = SignalMade(time_s, signaller, signal, frozenset(), felt_by=felt_by)
+            self.signals.append(made)
+            return made
         seen_by = frozenset(
             b.agent_id
             for b in bodies
@@ -471,6 +501,7 @@ class Perceiver:
             self._seen_person(observer, body, time_s, last, since, exchange, factor_lines, pairwise_lines) for body in visible
         )
         heard = self._heard(time_s, since, exchange, {b.agent_id: b for b in visible}, observer)
+        sensed = self._sensed(time_s, since, exchange, {b.agent_id for b in visible})
         footsteps = None
         if self.settings.footsteps_range_m is not None:  # issue #77: the nearest walker not in view who is heard
             hearing = exchange.hearing_m(self.agent_id) if exchange is not None else self.settings.hearing_range_m
@@ -509,6 +540,7 @@ class Perceiver:
             time_to_meet=meet,
             frame=frame,
             footsteps=footsteps,
+            sensed=sensed,
             labels={
                 **dict(labels or {}),
                 "time_s": time_s,
@@ -577,6 +609,24 @@ class Perceiver:
             else:
                 heard.append(Heard(said.message, None, *said.heard_by[self.agent_id]))
         return tuple(heard)
+
+    def _sensed(self, time_s: float, since: float, exchange: Optional[Exchange], in_view: Collection[int]) -> tuple[Sensed, ...]:
+        """Issue #201 (RF-75): the sounds heard and touches felt since the agent last looked. One who
+        is in view now is named; one who is not, by where it came from when it was made."""
+        if exchange is None:
+            return ()
+        sensed = []
+        for made in exchange.signals:
+            if not since < made.time_s <= time_s:
+                continue
+            for sense, by in ((SENSE_HEARD, made.heard_by), (SENSE_FELT, made.felt_by)):
+                if self.agent_id not in by:
+                    continue
+                if made.signaller_id in in_view:
+                    sensed.append(Sensed(made.signal, sense, self.labels[made.signaller_id]))
+                else:
+                    sensed.append(Sensed(made.signal, sense, None, *by[self.agent_id]))
+        return tuple(sensed)
 
     def _done(self, decision: Decision, outcome: str, observer: Body, time_s: float) -> Done:
         dx, dy = observer.position[0] - decision.position[0], observer.position[1] - decision.position[1]

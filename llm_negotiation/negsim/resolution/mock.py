@@ -233,10 +233,48 @@ def resolution_make_way_rehearsal_v1(request: LLMRequest) -> str:
     return make_way_paths_v1(replace(request, metadata={**meta, "path_index": index}))
 
 
+#: Issue #201 (RF-75): the paths of ``free_signal_paths_v1``, for a template that lists sounds and a touch
+#: among its signals (``resolve_v15``): ``resolve_paths_v1``'s, then each new signal alone, with words,
+#: and with a move aside.
+FREE_SIGNAL_PATHS: dict[str, Any] = {
+    "clear_throat": _reply("Clear my throat and follow.", [{"speed_mps": 0.8, "until": {"seconds": 2}}], signal="clear_throat"),
+    "cough": _reply("Cough so they notice me.", [], signal="cough"),
+    "tap_shoulder": _reply("Tap them on the shoulder.", [{"speed_mps": 0.8, "until": {"seconds": 2}}], signal="tap_shoulder"),
+    "excuse_me_and_ahem": _reply("Ask to pass.", [], message="Excuse me, may I pass?", signal="clear_throat"),
+    "move_aside_and_wave": _reply(
+        "Move over to my right and let them pass.",
+        [{"turn": {"to": "right", "degrees": 30}, "speed_mps": 1.0, "until": {"seconds": 1.5}}, {"speed_mps": 0.6, "until": "other_passes"}],
+        signal="wave_on",
+    ),
+    **RESOLVE_PATHS,
+}
+FREE_SIGNAL_PATH_NAMES = tuple(FREE_SIGNAL_PATHS)
+
+
+def free_signal_paths_v1(request: LLMRequest) -> str:
+    meta = request.metadata
+    path = FREE_SIGNAL_PATH_NAMES[int(meta.get("path_index", 0)) % len(FREE_SIGNAL_PATH_NAMES)]
+    if path == "unreadable_then_carry_on":
+        return UNREADABLE if int(meta.get("attempt", 1)) == 1 else CARRY_ON
+    return FREE_SIGNAL_PATHS[path]
+
+
+def resolution_free_signal_rehearsal_v1(request: LLMRequest) -> str:
+    """``resolution_rehearsal_v1`` for ``resolve_v15`` (issue #201): a debrief as there, and a decision
+    point one of ``free_signal_paths_v1``, chosen in the same way."""
+    meta = request.metadata
+    slot, number = int(meta.get("agent_slot", 0)), int(meta.get("decision_point") or 1)
+    index = int(meta.get("path_index", 0)) + 7 * slot + 3 * (number - 1)
+    if meta.get("kind") == "debrief":
+        return _debrief_answer(request, int(meta.get("path_index", 0)) + slot)
+    return free_signal_paths_v1(replace(request, metadata={**meta, "path_index": index}))
+
+
 POLICIES: dict[str, Callable[[LLMRequest], str]] = {
     "resolve_paths_v1": resolve_paths_v1, "debrief_paths_v1": debrief_paths_v1,
     "resolution_rehearsal_v1": resolution_rehearsal_v1,
     "menu_paths_v1": menu_paths_v1, "resolution_menu_rehearsal_v1": resolution_menu_rehearsal_v1,
     "menu_abs_paths_v1": menu_abs_paths_v1, "resolution_menu_abs_rehearsal_v1": resolution_menu_abs_rehearsal_v1,
     "make_way_paths_v1": make_way_paths_v1, "resolution_make_way_rehearsal_v1": resolution_make_way_rehearsal_v1,
+    "free_signal_paths_v1": free_signal_paths_v1, "resolution_free_signal_rehearsal_v1": resolution_free_signal_rehearsal_v1,
 }

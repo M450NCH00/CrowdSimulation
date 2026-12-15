@@ -491,6 +491,7 @@ def test_the_debrief_mock_paths():
         "menu_paths_v1", "resolution_menu_rehearsal_v1",  # issue #136 (RF-47): replies with an action, for resolve_menu_v1
         "menu_abs_paths_v1", "resolution_menu_abs_rehearsal_v1",  # issue #137 (RF-48): the same, by the walls, for resolve_menu_abs_v1
         "make_way_paths_v1", "resolution_make_way_rehearsal_v1",  # issue #199 (RF-73): replies with a make-way step, for resolve_v14
+        "free_signal_paths_v1", "resolution_free_signal_rehearsal_v1",  # issue #201 (RF-75): sounds and a touch, for resolve_v15
     }
 
 

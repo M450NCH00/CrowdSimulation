@@ -61,7 +61,8 @@ def test_the_option_is_off_by_default_and_left_out_of_the_record():
 def test_every_earlier_resolution_config_leaves_it_off():
     for path in sorted((PACKAGE_ROOT / "configs" / "resolution").glob("*.yaml")):
         raw = load_yaml(path)
-        if not E.is_resolution_config(raw) or path.name.startswith("rf74_"):
+        # issue #201: RF-75 asks one person first too (the user's standing decision of 2026-12-15)
+        if not E.is_resolution_config(raw) or path.name.startswith(("rf74_", "rf75_")):
             continue
         assert not E.ResolutionConfig.load(path).protocol.first_ask_one_at_a_time, path.name
 
