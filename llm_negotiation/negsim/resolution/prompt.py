@@ -184,6 +184,11 @@ class CoreTemplate:
         return detail == DETAIL_FULL or "seen_short_extra" in self.data["view"]
 
     @property
+    def hears_footsteps(self) -> bool:
+        """Whether this template has wording for footsteps heard (``resolve_v13``, issue #77)."""
+        return "footsteps_heard" in self.data["view"]
+
+    @property
     def later_step_start(self) -> bool:
         """Whether a later step of a reply may have a ``start`` (``resolve_v5``, issue #64)."""
         return bool(self.data.get("later_step_start", False))
@@ -472,10 +477,16 @@ class CoreTemplate:
 
     def _heard(self, view: View) -> list[str]:
         v = self.data["view"]
-        if not view.heard:
+        footsteps = view.footsteps if "footsteps_heard" in v else None  # issue #77: resolve_v13 on
+        if not view.heard and footsteps is None:
             return []
         lines = [v["heard_header"]]
         frame, walls = self._frame(view)
+        if footsteps is not None:
+            direction = v["heard_directions"][footsteps.direction]
+            if frame is not None and footsteps.direction in ("left", "right"):
+                direction = fill(direction, wall=walls[frame.wall_on(footsteps.direction)])
+            lines.append(fill(v["footsteps_heard"], direction=direction, band=v["heard_bands"][footsteps.band]))
         for heard in view.heard:
             if heard.label is None and heard.direction is not None and "heard_unseen_from" in v:
                 direction, band = v["heard_directions"][heard.direction], v["heard_bands"][heard.band]

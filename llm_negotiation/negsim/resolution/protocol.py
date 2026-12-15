@@ -102,7 +102,8 @@ from ..negotiation.protocol import MAX_ATTEMPTS_PER_TURN, request_with_retry
 from ..rulegen.protocol import LLMSettings
 from .execute import COMPLETED, EXECUTION_RF4, EXECUTIONS, MODE_PLAN_ONLY, RUNNING, WAITING, PlanRun
 from .perceive import (
-    Exchange, LLMViewSettings, Perceiver, bodies_in, changes_since, in_sight, perceiver_for, safety_distance, sees, view_in,
+    Exchange, LLMViewSettings, Perceiver, bodies_in, changes_since, footsteps_heard, in_sight, perceiver_for, safety_distance, sees,
+    view_in,
 )
 from .menu import menu_context
 from .prompt import CoreTemplate, DebriefTemplate, RenderedPrompt, debrief_messages, render
@@ -625,7 +626,8 @@ class EncounterSession:
             return False
         bodies, by_id = self._bodies()
         me, them = by_id[observer], by_id[other]
-        if not (sees(me, them, bodies, self.sim.world.obstacles, self.view_settings) or self._heard_from(observer, other, since_s)):
+        if not (sees(me, them, bodies, self.sim.world.obstacles, self.view_settings) or self._heard_from(observer, other, since_s)
+                or footsteps_heard(me, them, self.view_settings, self.exchange.hearing_m(observer)) is not None):  # issue #77
             return False
         rx, ry = them.position[0] - me.position[0], them.position[1] - me.position[1]
         vx, vy = them.velocity[0] - me.velocity[0], them.velocity[1] - me.velocity[1]

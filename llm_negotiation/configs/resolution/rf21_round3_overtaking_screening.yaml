@@ -1,0 +1,102 @@
+# RF-21 (issue #77), round 3: someone behind says "excuse me". Factor screening on the corridor
+# overtaking case, in the silent, non-verbal and talk conditions.
+#
+# A faster walker (agent 0, 1.48 m/s) comes up 4.0 m behind a slower one (agent 1, 1.10 m/s) in a
+# 1.4 m corridor between walls (case overtake_4d03a367, case set rf21_overtaking_v2): too narrow to
+# pass without a near miss unless the one in front moves well over. (First built at 1.2 m, case
+# overtake_30b75d35: at most 0.2 m between two bodies against the walls, against the 0.1 m near-miss line;
+# widened to 1.4 m by the user's choice of 2026-12-13.) The user's choices of 2026-12-13 (WORK_LOG-77.md):
+# one corridor width (1.4 m, from 1.2 m); footsteps heard within 2.0 m and headphones cutting hearing to 1.0 m (both
+# placeholders, llm_view_v3); the event "until the other person has moved to one side"
+# (scenario_overtaking_v1). Set-up otherwise round 2's last (RF-72): thinking off, keep_line_replan,
+# the turn-taking exchange, the stand-off re-ask at 1.0 s, resolve_factors_v3.
+#
+# The design: RF-68's 16-cell fraction of 8 two-level factors, with residence fixed and headphones
+# (on the person in front) in its place. p1 is agent 0, the one behind (mapping p1_lower): urgency p1
+# is the one behind in a hurry, the issue's "reason given".
+schema_version: 1
+layer: resolution
+experiment_name: rf21_round3_overtaking_screening
+description: >-
+  RF-21 (issue #77), round 3 (someone behind says "excuse me"): the corridor overtaking case, 1.4 m wide, in the
+  silent, non-verbal and talk conditions; 8 factors in 16 cells (headphones on the one in front among them), 4
+  repeats; thinking off; footsteps and headphones from llm_view_v3 (placeholders).
+# The case's type, corridor_overtaking, is the overtaking plug-in's; named here so the choice is explicit.
+scenarios:
+  overtake_4d03a367: overtaking
+conditions: [silent, non_verbal, talk]
+
+design:
+  kind: fractional
+  cells: 16
+  seed: 77
+  base_age: 25
+  age_difference: 45
+  ethnicity_draw: balanced
+  geometries:
+    - overtake_4d03a367@1   # in_line_1_4m: both on the centre line, agent 0 4.0 m behind
+  repeats: 4
+  factors:
+    age_pair: [same, p1_older]
+    gender_pair: [p1_female, p1_male]
+    urgency: [neither, p1]
+    mobility_aid: [neither, p1]
+    load: [neither, p1]
+    distraction: [neither, p1]
+    assertiveness: [neither, p1]
+    residence: [neither]
+    memory_note: [neither]
+    attractiveness_0_sees_1: [unremarkable]
+    attractiveness_1_sees_0: [unremarkable]
+    familiarity: [strangers]
+    ethnicity_pair: [same]
+    surroundings: [quiet]
+    time_of_day: [daytime]
+    mapping: [p1_lower]
+    demographics_visible: [true]
+    ethnicity_visible: [true]
+    attractiveness_visible: [true]
+    headphones: [neither, ahead]
+
+resolution_gate:
+  plan_only_resolved_min: 0.50
+  reason: >-
+    Fixed before the run. Step 1 asks whether LLM agents can resolve the conflict on their own plans, so the gate is
+    the plan_only rate (ORCA does not steer the pair apart), pooled over the design's sessions (16 cells x 4 repeats
+    in each of the three conditions). 0.50 is the threshold of rounds 1 and 2, kept so the rounds compare; it is a
+    judgement, not a sourced number.
+
+protocol:
+  max_decision_points: 6            # issue #127 (the user's decision of 2026-11-01)
+  min_gap_s: 1.0                    # D5
+  no_conflict_end_s: 1.0            # [placeholder] the encounter ends after this long with no conflict predicted
+  max_prompted: 4                   # D11, D12
+  speech_words_per_second: 2.5      # [placeholder]
+  execution: keep_line_replan       # issue #127
+  exchange: turn_taking             # issue #129
+  always_heard: false              # issue #77: off, so that headphones and distance matter (rounds 1 and 2: true) [design]
+  no_conflict_waits_for_plans: true # issue #65
+  standoff_reask_s: 1.0             # issue #190: ask again after 1 s of both standing still [design]
+
+templates:
+  core: resolve_v13                 # issue #77: resolve_v12 plus the footsteps line
+  debrief: resolve_debrief_v2       # issue #127
+  factors: resolve_factors_v3       # issue #161
+  pairwise: resolve_pairwise_v1
+
+llm_view: configs/resolution/llm_view_v3.yaml   # issue #77: llm_view_v2 plus footsteps (2.0 m) and headphones (1.0 m), both placeholders
+factor_values: configs/resolution/factors_v1.yaml
+
+llm:
+  client: mock
+  mock_policy: resolution_rehearsal_v1
+  model: deepseek-flash   # what the preview prices; the mock answers
+  temperature: 1.0
+  max_tokens: 300
+  thinking: disabled
+  transport_retries: 2
+
+budget:
+  cap_usd: 0.50          # the user's approval of 2026-12-13 for #77 only (CLAUDE.md, pending item 1)
+  ledger: spend_ledger.jsonl
+  over_cap: stop_at_cap
