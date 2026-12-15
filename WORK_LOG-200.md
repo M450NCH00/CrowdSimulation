@@ -45,6 +45,11 @@ otherwise (Please always ask me first before deciding prior to each experiment r
 - Next: ask the user to confirm the asking method, and for approval and a cap, before any paid call. RF-73 and RF-74
   both run on deepseek-flash 1214, so they compare on the same model.
 
+### 2026-12-15 03:49 UTC — the user's answers before a paid run
+- Asking method: "Yes, one person first (Recommended)", as built.
+- Paid run: "Not now". No approval or cap recorded; the config's cap stays 0.0.
+- RF-73's same-model baseline (paused after its pilot): "Decide later".
+
 ## Open questions / risks
 - If the first person backs away at once, the distance stops shrinking, D4 no longer holds for the held person, and
   they are not asked until it does: they keep walking their path meanwhile. That is the point (they see the move), but
