@@ -205,6 +205,9 @@ Budget:
   before it).
   After issue #77's run with its pilot (USD 0.1976 in the ledger, cap 0.50): **USD 3.62**, checked 2026-12-13 (3.82 just
   before it).
+  After issue #199's make-way run with its pilot, the baseline's pilot and 2 sessions of the inside run's pilot (USD 0.3421
+  in the ledger: 0.3153, 0.0244 and 0.0024; caps 0.60 and 0.40), paused by the user on 2026-12-14: **USD 3.28**, checked
+  2026-12-14 (3.62 just before it).
 
 ### Phase 1 (on hold): the behaviour dataset
 The task from the first supervisor meeting, on hold since the second meeting.

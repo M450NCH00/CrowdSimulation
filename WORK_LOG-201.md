@@ -66,11 +66,30 @@ The user's choices of 2026-12-15:
   behind first asked, every way used, whether the person in front perceived it, outcomes by headphones, and RF-21's
   talk condition beside it. Run on the rehearsal: it works (the mock's canned replies give no real numbers).
 
+### 2026-12-15 05:13 UTC — decisions recorded; paid run later
+- The user: "Ok help me record all the decisions first, and I will ask you to help me run it later." No paid call
+  made or approved. Recorded: this log, the README (RF-73's run, RF-74 and RF-75 rows), `docs/parameters.md`
+  section 8.2 (`touch_reach_m`), `docs/encounter-protocol.md` (heard and felt signals), `CLAUDE.md` Budget
+  (USD 3.28 after #199), a comment on #201 and memory.
+
+## The user's decisions (2026-12-15)
+- **Free choice of how to ask** (the user's words above, "Understanding the issue"): one condition in which the person
+  behind may speak, gesture, make a sound or touch, in any mix.
+- **The new signals:** clear throat ("ahem"), cough, tap on the shoulder ("Clear throat ("ahem") (Recommended), Cough,
+  Tap on the shoulder").
+- **How far the sounds carry:** as far as speech ("Same as speech (Recommended)"); headphones cut them as speech.
+- **Design:** one free condition, 128 meetings ("Free condition, 128 meetings"): RF-21's 16 cells, 8 repeats.
+- **Asking:** one person first, at the start and at every re-ask (the standing decision of #200, `CLAUDE.md`).
+- **Run later:** record first; the user will ask for the run.
+
 ## Decisions (mine, the user can change them)
 - `touch_reach_m` 0.5 m body edge to body edge, a placeholder (no source looked for).
 - A heard or felt signal counts for D4, as speech does (above).
 - The sounds are not seen; the touch has its own block, WHAT YOU FEEL.
 
-## Open questions
-- Before any paid run: confirm the asking method (one person first; and whether a reply to a heard signal or words
-  comes in the same pause, as built, or a second later), and approval and cap for #201.
+## Open questions (to ask the user before the paid run)
+1. A reply to a heard signal or words: in the same pause, as built (the turn-taking exchange; 32 times in the
+   rehearsal), or a second later, after seeing the other move (new code, mock first).
+2. Approval of a paid run for #201 only, and its cap: proposed USD 0.40 (estimate USD 0.10 to 0.25 from RF-21's
+   measured cost per session), off-peak, a 10-session pilot first with RF-68's stop rule.
+3. Whether my two design choices stand: a heard or felt signal counts for D4; `touch_reach_m` 0.5 m.

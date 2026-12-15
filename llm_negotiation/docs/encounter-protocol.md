@@ -97,7 +97,10 @@ nearest member for whom D4 holds.
   - `other_<change>:<id>`: a member it saw then and sees now changed noticeably
     (`perceive.changes_since`: slowed down, sped up, stopped, started walking, started backing
     up, moved over, turned; RF-17's thresholds, 7% of speed and 2°);
-  - `signalled:<id>`: someone made a signal it could see;
+  - `signalled:<id>`: someone made a signal it could see, or (issue #201, `resolve_v15` on) a sound it
+    heard (`clear_throat`, `cough`: as far as speech, headphones included) or a tap on the shoulder it
+    felt (within `llm_view.touch_reach_m`). A heard or felt signal also counts as perceiving its maker
+    for D4, as heard speech does;
   - `heard:<id>`: it heard someone speak;
   - `came_into_view:<id>`: someone it did not see then is in view now (anyone, as D5 says);
   - `plan_failing`: the closest approach to its partner at the present velocities is below the
