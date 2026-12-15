@@ -51,6 +51,12 @@ condition, and records everything they were told and replied:
    encounter's order) and the others are asked ``reask_delay_s`` later, with the reasons they were due
    for and any new ones, if the conflict still matters for them and they have decision points left.
    So the second sees the first one's new move before choosing. First decision points are unchanged.
+5c. **First questions one at a time** (issue #200, RF-74, the user's decision of 2026-12-15, "asking 1 person
+   first"; off by default; needs ``reask_one_at_a_time``). With ``first_ask_one_at_a_time``, when two or more
+   members are due their *first* decision point at the same step, one is asked now (``reask_first``, then the
+   encounter's order) and the others are held for ``reask_delay_s``; a held member is asked when its hold ends
+   if D4 still holds for it, recorded with ``deferred_s``. A re-ask due at the step a first question is asked is
+   put off as in 5b. So nobody is ever asked on the same state as another.
 6. **The end.** The encounter ends when every conflict pair has passed (or one of the pair has
    arrived), when no conflict between members has been predicted for ``no_conflict_end_s``
    (with ``no_conflict_waits_for_plans``, issue #65: and no member's plan is still waiting or
@@ -190,11 +196,14 @@ class ProtocolSettings:
     #: Issue #190 (RF-70; off by default): point 3a. RF-69: in 12 of 48 deadlocks both stood still waiting for the
     #: other, no conflict was predicted at zero speed, and nobody was asked again before the deadlock window.
     standoff_reask_s: Optional[float] = None
+    #: Issue #200 (RF-74, the user's decision of 2026-12-15; off by default): point 5c. RF-73: both people asked
+    #: their first question at the same moment gave way together in 60 of 128 meetings.
+    first_ask_one_at_a_time: bool = False
 
     KEYS = (
         "max_decision_points", "min_gap_s", "no_conflict_end_s", "max_prompted", "speech_words_per_second", "execution",
         "no_conflict_waits_for_plans", "orca_within_groups", "distance_to_partner", "exchange", "always_heard",
-        "reask_one_at_a_time", "reask_delay_s", "standoff_reask_s",
+        "reask_one_at_a_time", "reask_delay_s", "standoff_reask_s", "first_ask_one_at_a_time",
     )
 
     def __post_init__(self) -> None:
@@ -225,6 +234,10 @@ class ProtocolSettings:
         if self.standoff_reask_s is not None and (isinstance(self.standoff_reask_s, bool) or not isinstance(self.standoff_reask_s, (int, float))
                                                   or not self.standoff_reask_s > 0.0):
             raise ConfigError(f"protocol.standoff_reask_s: more than 0 seconds, or null, got {self.standoff_reask_s!r}")
+        if not isinstance(self.first_ask_one_at_a_time, bool):
+            raise ConfigError(f"protocol.first_ask_one_at_a_time: true or false, got {self.first_ask_one_at_a_time!r}")
+        if self.first_ask_one_at_a_time and not self.reask_one_at_a_time:
+            raise ConfigError("protocol.first_ask_one_at_a_time: only with protocol.reask_one_at_a_time (issue #200)")
 
     @classmethod
     def from_mapping(cls, raw: Any, where: str = "protocol") -> "ProtocolSettings":
@@ -246,6 +259,7 @@ class ProtocolSettings:
             reask_delay_s=as_number(block.get("reask_delay_s", default.reask_delay_s), f"{where}.reask_delay_s", minimum=0.0, strict_minimum=True),
             standoff_reask_s=(None if block.get("standoff_reask_s") is None else
                               as_number(block["standoff_reask_s"], f"{where}.standoff_reask_s", minimum=0.0, strict_minimum=True)),
+            first_ask_one_at_a_time=block.get("first_ask_one_at_a_time", default.first_ask_one_at_a_time),
         )
 
     def decision_points_for(self, condition: str) -> int:
@@ -270,6 +284,8 @@ class ProtocolSettings:
             del described["reask_one_at_a_time"], described["reask_delay_s"]
         if self.standoff_reask_s is None:  # issue #190: likewise
             del described["standoff_reask_s"]
+        if not self.first_ask_one_at_a_time:  # issue #200: likewise
+            del described["first_ask_one_at_a_time"]
         return described
 
     @property
@@ -411,6 +427,8 @@ class EncounterSession:
         self._last_conflict_s = -math.inf
         self._not_prompted_after_release: set[int] = set()
         self._waited: dict[int, tuple[int, float]] = {}  # issue #178: agent -> (step, seconds it was put off)
+        #: Issue #200: members held back from their first decision point: agent -> (held since, held until).
+        self._first_held: dict[int, tuple[float, float]] = {}
         #: Issue #190: since when every encounter member who has not arrived has been still (None: someone moves).
         self._still_since: Optional[float] = None
         standoff = self.settings.standoff_reask_s
@@ -487,6 +505,8 @@ class EncounterSession:
                     reasons = self._d5(member)
                     if reasons:
                         due.append((agent, member.partner, reasons))
+            if self.settings.first_ask_one_at_a_time and self.run.driver.released_step is None:
+                due = self._one_first_at_a_time(due)
             if self.settings.reask_one_at_a_time and self.run.driver.released_step is None:
                 due = self._one_reask_at_a_time(due)
             if due and self.run.driver.released_step is not None:
@@ -509,6 +529,33 @@ class EncounterSession:
         self.end = self._end_record(reason)
         for member in self.members.values():
             self._close(member, reason)
+
+    def _one_first_at_a_time(self, due: list[tuple[int, int, list[str]]]) -> list[tuple[int, int, list[str]]]:
+        """Issue #200, point 5c: of the members due their first decision point at this step, ask one; hold the
+        others for ``reask_delay_s``. A held member is due again only while D4 holds for it (``_first_partner``),
+        so it is asked when its hold ends if it still matters. Re-asks pass through."""
+        now = self.sim.world.time
+        firsts = [entry for entry in due if self.members[entry[0]].prompts == 0]
+        others = [entry for entry in due if self.members[entry[0]].prompts > 0]
+        ready = [entry for entry in firsts if now >= self._first_held.get(entry[0], (now, -math.inf))[1] - _EPS]
+        if not ready:
+            return others
+        chosen = min(ready, key=lambda entry: (entry[0] != self.reask_first, self.order.index(entry[0])))
+        for agent, _, _ in ready:
+            if agent != chosen[0]:
+                since = self._first_held.get(agent, (now, 0.0))[0]
+                self._first_held[agent] = (since, now + self.settings.reask_delay_s)
+        held = self._first_held.pop(chosen[0], None)
+        if held is not None:  # recorded on its decision point as ``deferred_s``
+            self._waited[chosen[0]] = (self.sim.world.step_index, round(now - held[0], 6))
+        for agent, _, reasons in others:  # a re-ask due now waits too (point 5b's hold), so nobody shares the step
+            member = self.members[agent]
+            if member.deferred_at_s is None:
+                member.deferred_at_s = now
+            member.deferred_until_s = max(member.deferred_until_s if member.deferred_until_s != math.inf else now,
+                                          now + self.settings.reask_delay_s)
+            member.deferred_reasons = list(dict.fromkeys([*member.deferred_reasons, *reasons]))
+        return [chosen]
 
     def _one_reask_at_a_time(self, due: list[tuple[int, int, list[str]]]) -> list[tuple[int, int, list[str]]]:
         """Issue #178, point 5b: of the members due to be asked again at this step, and those put off

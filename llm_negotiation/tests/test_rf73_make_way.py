@@ -217,7 +217,7 @@ def test_each_config_is_its_baseline_with_resolve_v14(new, old, also):
 def test_no_other_config_names_resolve_v14():
     for path in sorted((PACKAGE_ROOT / "configs" / "resolution").glob("*.yaml")):
         raw = load_yaml(path)
-        if not E.is_resolution_config(raw) or path.name.startswith("rf73_"):
+        if not E.is_resolution_config(raw) or path.name.startswith(("rf73_", "rf74_")):  # issue #200: RF-74 is RF-73 asking one first
             continue
         assert (raw.get("templates") or {}).get("core") != "resolve_v14", path.name
 

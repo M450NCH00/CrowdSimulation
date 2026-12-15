@@ -96,6 +96,14 @@ Constraints for every RF issue (from #55):
 - *Added 2026-11-25 (issue #131, AS1), the user's decision:* the grid environment
   (RF-50 to RF-52) is an add-on. It must not modify the current environment's code;
   ask the user before changing any existing file for it.
+- *Added 2026-12-15 (issue #200, RF-74), the user's decision:* **ask one person first.** Every new
+  experiment asks one person at a time, never both on the same state: the first question
+  (`protocol.first_ask_one_at_a_time: true`) and every re-ask, the stand-off re-ask included
+  (`protocol.reask_one_at_a_time: true`), the second person `reask_delay_s` later, unless the user
+  states otherwise. And before each experiment run, ask the user to confirm the asking method
+  (and anything else to decide) before running it. The user's words: "in future sessions, we should
+  always go with the method of asking 1 person first, unless I state otherwise (Please always ask me
+  first before deciding prior to each experiment run)". Earlier configs keep their own asking, unchanged.
 
 Budget:
 - LLM used for dataset generation: **DeepSeek API** (~$2 credit budget; current
