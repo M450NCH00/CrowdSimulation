@@ -79,7 +79,8 @@ def test_every_earlier_resolution_config_leaves_it_off():
                                                          "rf72_round2_passage_talk.yaml",  # issue #195: RF-70's, talk
                                                          "rf73_round2_passage_make_way.yaml",  # issue #199
                                                          "rf73_round2_passage_inside_make_way.yaml",  # issue #199
-                                                         "rf73_round2_passage_standoff_baseline.yaml"):  # issue #199: RF-70's, new model
+                                                         "rf73_round2_passage_standoff_baseline.yaml",  # issue #199: RF-70's, new model
+                                                         "rf74_round2_passage_make_way_one_first.yaml"):  # issue #200: RF-73's
             continue
         assert E.ResolutionConfig.load(path).protocol.standoff_reask_s is None, path.name
 
