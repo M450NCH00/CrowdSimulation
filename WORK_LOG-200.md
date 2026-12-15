@@ -36,6 +36,15 @@ otherwise (Please always ask me first before deciding prior to each experiment r
 - A first mock rehearsal started before the step-sharing fix; stopped and restarted on the fixed code
   (`runs_mock/rf74b`).
 
+### 2026-12-15 03:27 to 03:41 UTC — mock rehearsal on the fixed code
+- \`runs_mock/rf74b\`: 128 sessions, USD 0, 841 decision points.
+- No two questions at the same moment: first questions 0 of 128 sessions, any question 0 of 452 decision points
+  (RF-73: 858 of 1,442 shared a moment). Gap between the two first questions: 1.0 s in 115 sessions, 1.4 to 5.0 s in
+  the rest (the held person was asked once D4 held again for them).
+- The mock's outcomes (11 of 128 resolved) mean nothing: its policy is a fixed script.
+- Next: ask the user to confirm the asking method, and for approval and a cap, before any paid call. RF-73 and RF-74
+  both run on deepseek-flash 1214, so they compare on the same model.
+
 ## Open questions / risks
 - If the first person backs away at once, the distance stops shrinking, D4 no longer holds for the held person, and
   they are not asked until it does: they keep walking their path meanwhile. That is the point (they see the move), but
